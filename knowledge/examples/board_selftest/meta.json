@@ -1,0 +1,29 @@
+{
+  "title": "보드 자가 점검 (강사용 · 고장 확인)",
+  "description": "센서를 모두 뺀 NU40DK를 점검합니다: 칩·부트로더 설정, 헤더 GPIO 단락, 이웃 핀 납땜 브리지, I2C 충전 IC(0x6A)와 레지스터, 배터리 전압(A0), 버튼 초기 상태. LED 극성과 버튼은 눈과 손으로 확인합니다. 결과 끝줄 'SELFTEST SUMMARY: PASS n / WARN n / FAIL n'.",
+  "sensors": [],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Wire (코어 내장)"
+  ],
+  "pins": {
+    "LED1": 13,
+    "LED2": 14,
+    "LED3": 15,
+    "LED4": 16,
+    "S1": 11,
+    "S2": 12,
+    "S3": 24,
+    "S4": 25,
+    "VBAT_SENSE": 2,
+    "SDA": 26,
+    "SCL": 27
+  },
+  "verified": {
+    "compile": true,
+    "hardware": true,
+    "note": "2026-12-09 실보드(V2) 업로드·출력 확인: PASS 10 / WARN 0 / FAIL 0, LED 1개 점등, 버튼 4개 [BTN] 확인 (nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

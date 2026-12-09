@@ -1,0 +1,92 @@
+{
+  "id": "ky-027",
+  "name": "매직 라이트 컵",
+  "name_en": "Magic Light Cup Module (KY-027)",
+  "aliases": [
+    "KY-027",
+    "KY027",
+    "매직 라이트 컵",
+    "매직컵",
+    "magic light cup",
+    "수은 스위치 LED"
+  ],
+  "category": "motion",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-in",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "G",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "전원 +"
+    },
+    {
+      "name": "S",
+      "role": "digital",
+      "description": "수은 스위치 신호 (기울기)"
+    },
+    {
+      "name": "L",
+      "role": "signal",
+      "description": "모듈 LED (PWM 으로 밝기 조절)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "G",
+      "board": "GND"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "기울기 입력"
+    },
+    {
+      "module_pin": "L",
+      "board": 43,
+      "note": "LED 출력 (PWM)"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int TILT_PIN = 42;   // S → 42\nconst int LED_PIN  = 43;   // L → 43\nint bright = 0;\n\nvoid setup() {\n  pinMode(TILT_PIN, INPUT);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  // 기울어진 쪽이면 점점 밝게, 반대면 점점 어둡게\n  if (digitalRead(TILT_PIN) == HIGH) bright = min(bright + 5, 255);\n  else bright = max(bright - 5, 0);\n  analogWrite(LED_PIN, bright);\n  delay(20);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 모듈 2개를 S=D7·D4, L=D5·D6(PWM) 에 씁니다 → NU40DK 에서는 첫 모듈 S=42, L=43, 두 번째 모듈 S=40, L=41 을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "수은이 들어 있습니다. 깨지면 손대지 말고 선생님께 알리세요.",
+    "보통 2개를 한 쌍으로 써서 빛이 컵 사이를 옮겨 가는 효과를 냅니다."
+  ],
+  "beginner_tip": "두 모듈을 서로 반대 방향으로 놓으면 기울일 때 빛이 한쪽에서 다른 쪽으로 옮겨 가는 것처럼 보입니다.",
+  "ideas": [
+    "빛이 흐르는 컵 놀이",
+    "기울기 표시 램프"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

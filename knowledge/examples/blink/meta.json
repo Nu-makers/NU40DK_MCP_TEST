@@ -1,0 +1,20 @@
+{
+  "title": "LED 깜빡이기 (Blink)",
+  "description": "온보드 LED1(13번)을 0.5초마다 깜빡입니다. 배선이 필요 없는 첫 예제입니다.",
+  "sensors": [
+    "led"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "LED1": 13
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 52460 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

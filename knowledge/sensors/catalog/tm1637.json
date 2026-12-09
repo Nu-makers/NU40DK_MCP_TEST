@@ -1,0 +1,98 @@
+{
+  "id": "tm1637",
+  "name": "4자리 7세그먼트 디스플레이 (TM1637)",
+  "name_en": "TM1637 4-Digit 7-Segment Display",
+  "aliases": [
+    "TM1637",
+    "4자리 FND",
+    "7세그먼트",
+    "FND",
+    "숫자 표시기",
+    "4-digit display",
+    "7-segment",
+    "시계 디스플레이"
+  ],
+  "category": "display",
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "CLK",
+      "role": "digital",
+      "description": "클럭 (I2C 와 비슷하지만 I2C 가 아님)"
+    },
+    {
+      "name": "DIO",
+      "role": "digital",
+      "description": "데이터"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "CLK",
+      "board": 42
+    },
+    {
+      "module_pin": "DIO",
+      "board": 43
+    },
+    {
+      "module_pin": "VCC",
+      "board": "3V3",
+      "note": "5V 로 주면 CLK/DIO 가 5V 로 풀업되니 3V3 사용"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "TM1637",
+    "include": "TM1637Display.h",
+    "version": "1.2.0",
+    "verified_compile": true,
+    "alternatives": [
+      "TM1637TinyDisplay"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <TM1637Display.h>\n\nconst int CLK_PIN = 42;\nconst int DIO_PIN = 43;\nTM1637Display display(CLK_PIN, DIO_PIN);\n\nvoid setup() {\n  display.setBrightness(4);         // 밝기 0~7\n}\n\nvoid loop() {\n  int sec = millis() / 1000;\n  display.showNumberDec(sec % 10000, false);   // 0~9999 표시\n  delay(200);\n}\n",
+  "cautions": [
+    "VCC 는 3V3 에 연결하세요. 모듈의 풀업 저항이 VCC 에 연결되어 있어 5V 로 주면 신호선이 5V 가 됩니다.",
+    "CLK/DIO 는 I2C 처럼 보이지만 I2C 가 아닙니다. 아무 디지털 핀이나 쓰면 됩니다(26·27번 I2C 핀은 비워 두세요)."
+  ],
+  "beginner_tip": "showNumberDecEx() 로 가운데 콜론(:)을 켜면 시계 모양이 됩니다.",
+  "ideas": [
+    "디지털 시계",
+    "타이머/스톱워치",
+    "점수판",
+    "온도 숫자 표시"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

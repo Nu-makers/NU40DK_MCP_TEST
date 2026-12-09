@@ -1,0 +1,21 @@
+{
+  "title": "서보모터 왕복",
+  "description": "SG90 서보를 0~180도로 왕복시킵니다. 코어 내장 Servo 라이브러리 사용. 서보 전원은 VBUS.",
+  "sensors": [
+    "sg90"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Servo (코어 내장)"
+  ],
+  "pins": {
+    "SERVO": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53540 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

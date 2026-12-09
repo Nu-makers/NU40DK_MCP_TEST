@@ -1,0 +1,82 @@
+{
+  "id": "ky-002",
+  "name": "진동 스위치 센서",
+  "name_en": "Vibration Switch Module (KY-002)",
+  "aliases": [
+    "KY-002",
+    "KY002",
+    "진동 센서",
+    "진동 스위치",
+    "충격 센서",
+    "shock",
+    "vibration switch",
+    "SW-18010P"
+  ],
+  "category": "motion",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "digital",
+      "description": "흔들리면 잠깐 LOW/HIGH 가 바뀜"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = 42;   // S → 42\nvolatile bool hit = false;\n\nvoid onHit() { hit = true; }      // 인터럽트: 아주 짧은 신호도 놓치지 않음\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(SENSOR_PIN, INPUT_PULLUP);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH);   // 온보드 LED 끄기 (HIGH = 꺼짐)\n  attachInterrupt(digitalPinToInterrupt(SENSOR_PIN), onHit, CHANGE);\n}\n\nvoid loop() {\n  if (hit) {\n    hit = false;\n    Serial.println(\"진동 감지!\");\n    digitalWrite(LED_BUILTIN, LOW);    // 온보드 LED 켜기 (LOW = 켜짐)\n    delay(200);\n    digitalWrite(LED_BUILTIN, HIGH);   // 끄기\n  }\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D3, LED 를 D13 에 씁니다 → NU40DK 에서는 S 를 42번 핀(P1.10)에 연결하세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요.",
+    "흔들릴 때 신호가 아주 짧게(수 ms) 바뀝니다. delay 가 긴 코드는 놓칠 수 있으니 인터럽트(attachInterrupt)를 쓰세요."
+  ],
+  "beginner_tip": "모듈을 손가락으로 톡 치면 감지됩니다. 너무 자주 감지되면 한 번 감지 후 200ms 쉬게 만드세요.",
+  "ideas": [
+    "도난 경보기(가방이 흔들리면 부저)",
+    "충격 횟수 세기"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

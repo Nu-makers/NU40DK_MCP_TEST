@@ -1,0 +1,85 @@
+{
+  "id": "dht22",
+  "name": "온습도 센서 DHT22 (AM2302)",
+  "name_en": "DHT22 / AM2302 Temperature & Humidity Sensor",
+  "aliases": [
+    "DHT22",
+    "DHT-22",
+    "AM2302",
+    "온습도",
+    "온습도 센서",
+    "humidity"
+  ],
+  "category": "environment",
+  "interface": [
+    "single-wire"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 6,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "전원 (VCC)"
+    },
+    {
+      "name": "OUT",
+      "role": "signal",
+      "description": "DATA (DHT 전용 단선 통신)"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "OUT",
+      "board": 42,
+      "note": "낱개 센서는 10kΩ 풀업 필요"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "DHT sensor library",
+    "include": "DHT.h",
+    "version": "1.4.7",
+    "verified_compile": true,
+    "alternatives": [
+      "Adafruit Unified Sensor (필수 의존)"
+    ]
+  },
+  "example": "dht11",
+  "cautions": [
+    "DHT22 는 2초에 한 번만 읽을 수 있습니다.",
+    "낱개 4핀 센서는 1=VCC, 2=DATA, 3=연결 안 함, 4=GND 이고 DATA 와 VCC 사이에 10kΩ 풀업이 필요합니다.",
+    "3.3V 에서는 선을 짧게 하세요."
+  ],
+  "beginner_tip": "DHT11 보다 정확하고(소수점 1자리) 범위가 넓습니다(-40~80°C). 코드는 DHT11 과 같고 DHTTYPE 만 다릅니다.",
+  "ideas": [
+    "실외 온습도 기록",
+    "BLE 온습도계"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 dht11 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

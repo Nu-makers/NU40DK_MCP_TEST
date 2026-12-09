@@ -1,0 +1,70 @@
+{
+  "id": "push-button",
+  "name": "택트 스위치 (일반 푸시 버튼)",
+  "name_en": "Tactile Push Button (4-pin)",
+  "aliases": [
+    "택트 스위치",
+    "푸시 버튼",
+    "버튼",
+    "tact switch",
+    "push button",
+    "tactile switch",
+    "6x6 button"
+  ],
+  "category": "input",
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 0,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "1",
+      "role": "digital",
+      "description": "한쪽 다리 → 42번"
+    },
+    {
+      "name": "2",
+      "role": "gnd",
+      "description": "대각선 반대쪽 다리 → GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "1",
+      "board": 42,
+      "note": "INPUT_PULLUP (누르면 LOW)"
+    },
+    {
+      "module_pin": "2",
+      "board": "GND",
+      "note": "대각선 다리 사용"
+    }
+  ],
+  "library": null,
+  "example": "button_led",
+  "cautions": [
+    "4개 다리 중 마주 보는 두 쌍은 항상 연결되어 있습니다. 대각선 다리 두 개를 쓰면 실수가 없습니다.",
+    "pinMode(42, INPUT_PULLUP) 을 쓰면 저항 없이 연결할 수 있습니다. 누르면 LOW 입니다."
+  ],
+  "beginner_tip": "보드에는 온보드 버튼 4개(11, 12, 24, 25번)가 이미 있습니다. 배선 없이 먼저 연습해 보세요.",
+  "ideas": [
+    "카운터",
+    "반응 속도 게임",
+    "모스 부호 입력"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 button_led 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

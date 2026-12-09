@@ -1,0 +1,102 @@
+{
+  "id": "sht31",
+  "name": "정밀 온습도 센서 (SHT31)",
+  "name_en": "SHT31 / SHT3x Temperature & Humidity Sensor",
+  "aliases": [
+    "SHT31",
+    "SHT30",
+    "SHT35",
+    "SHT3x",
+    "GY-SHT31",
+    "정밀 온습도",
+    "온습도",
+    "humidity"
+  ],
+  "category": "environment",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 2.4,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VIN",
+      "role": "vcc",
+      "description": "전원 (2.4~5.5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "ADR",
+      "role": "other",
+      "description": "주소 선택: GND/미연결=0x44, 3V3=0x45"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VIN",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x44",
+    "0x45"
+  ],
+  "library": {
+    "name": "Adafruit SHT31 Library",
+    "include": "Adafruit_SHT31.h",
+    "version": "2.2.2",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_SHT31.h>\n\nAdafruit_SHT31 sht31;\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!sht31.begin(0x44)) {         // 안 되면 0x45\n    Serial.println(\"SHT31 없음: 주소와 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  Serial.print(\"온도 \");\n  Serial.print(sht31.readTemperature(), 2);\n  Serial.print(\" °C  습도 \");\n  Serial.print(sht31.readHumidity(), 1);\n  Serial.println(\" %\");\n  delay(2000);\n}\n",
+  "cautions": [
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "온도 ±0.3°C 정도로 정확합니다. 다른 온도 센서의 기준값으로 쓰기 좋습니다.",
+  "ideas": [
+    "정밀 온습도 기록기",
+    "식물 재배 환경 관리"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

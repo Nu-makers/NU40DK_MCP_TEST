@@ -1,0 +1,86 @@
+{
+  "id": "ky-005",
+  "name": "적외선 송신 모듈",
+  "name_en": "IR Transmitter Module (KY-005)",
+  "aliases": [
+    "KY-005",
+    "KY005",
+    "적외선 송신",
+    "IR 송신",
+    "IR LED",
+    "리모컨 송신",
+    "IR transmitter",
+    "infrared emitter"
+  ],
+  "category": "communication",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "ir",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "IR LED 구동 신호 (38kHz 변조)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀. 모듈에 따라 연결 안 되어 있음"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "IRremote IrSender 출력 핀"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "IRremote",
+    "include": "IRremote.hpp",
+    "version": "4.7.1",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#define IR_SEND_PIN 42          // S → 42 (IRremote.hpp 보다 먼저 정의)\n#include <IRremote.hpp>\n\nvoid setup() {\n  Serial.begin(115200);\n  IrSender.begin();               // 42번 핀으로 송신 준비\n}\n\nvoid loop() {\n  // NEC 방식: 주소 0x00, 명령 0x45 (리모컨 전원 버튼 예시)\n  IrSender.sendNEC(0x00, 0x45, 0);\n  Serial.println(\"IR 신호 보냄\");\n  delay(2000);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 IRremote 의 기본 송신 핀 D3 을 씁니다 → NU40DK 에서는 #define IR_SEND_PIN 42 로 42번 핀을 지정하세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "적외선은 눈에 보이지 않습니다. 스마트폰 카메라로 보면 LED 가 깜빡이는 것을 볼 수 있습니다.",
+    "모듈에 저항이 없는 경우가 있습니다. GPIO 보호를 위해 S 와 42번 사이에 100Ω 저항을 넣으면 안전합니다.",
+    "NU40DK 핀 전류가 작아(약 2~10mA) 송신 거리가 짧습니다(1m 내외). 더 멀리 보내려면 NPN 트랜지스터로 구동하세요."
+  ],
+  "beginner_tip": "KY-022(수신)와 함께 쓰면 보드 두 개 사이에 적외선 통신을 해 볼 수 있습니다.",
+  "ideas": [
+    "TV/에어컨 리모컨 만들기",
+    "적외선 신호 주고받기 게임"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

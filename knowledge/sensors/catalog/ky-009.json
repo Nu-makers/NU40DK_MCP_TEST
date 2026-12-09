@@ -1,0 +1,93 @@
+{
+  "id": "ky-009",
+  "name": "RGB SMD LED 모듈",
+  "name_en": "RGB Full Color SMD LED Module (KY-009)",
+  "aliases": [
+    "KY-009",
+    "KY009",
+    "RGB SMD",
+    "SMD RGB LED",
+    "5050 LED",
+    "3색 LED",
+    "RGB LED"
+  ],
+  "category": "output",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 2,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "R",
+      "role": "signal",
+      "description": "빨강 (PWM)"
+    },
+    {
+      "name": "G",
+      "role": "signal",
+      "description": "초록 (PWM) - GND 가 아님!"
+    },
+    {
+      "name": "B",
+      "role": "signal",
+      "description": "파랑 (PWM)"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "공통 캐소드 GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "R",
+      "board": 42,
+      "note": "220Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "G",
+      "board": 43,
+      "note": "100Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "B",
+      "board": 40,
+      "note": "100Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "rgb_led",
+  "uno_conversion": "매뉴얼(Uno) 예제는 R/G/B 를 D9·D10·D11(PWM) 에 씁니다 → NU40DK 에서는 42·43·40번 핀을 쓰세요. nRF52840 은 모든 GPIO 에서 PWM 이 됩니다. Uno 의 10·11번은 NU40DK 에서 NFC·버튼 핀이니 쓰지 마세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "KY-009 에는 저항이 없습니다. 색마다 저항(빨강 220Ω, 초록·파랑 100Ω)을 꼭 넣으세요. 없으면 LED 와 핀이 상할 수 있습니다.",
+    "핀 이름 G 는 GND 가 아니라 초록(Green)입니다. GND 는 - 핀입니다.",
+    "3.3V 에서는 초록·파랑이 조금 어둡습니다."
+  ],
+  "beginner_tip": "analogWrite(핀, 0~255) 세 개로 거의 모든 색을 만들 수 있습니다. rgb_led 예제를 그대로 쓰세요.",
+  "ideas": [
+    "온도에 따라 색 바꾸기",
+    "BLE 로 스마트폰에서 색 고르기"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 rgb_led 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

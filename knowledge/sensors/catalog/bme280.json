@@ -1,0 +1,115 @@
+{
+  "id": "bme280",
+  "name": "온도·습도·기압 센서 (BME280)",
+  "name_en": "BME280 Temperature Humidity Pressure Sensor",
+  "aliases": [
+    "BME280",
+    "GY-BME280",
+    "기압 센서",
+    "온습도 기압",
+    "대기압",
+    "고도",
+    "barometer",
+    "humidity pressure"
+  ],
+  "category": "environment",
+  "interface": [
+    "i2c",
+    "spi"
+  ],
+  "supply": {
+    "min_v": 1.8,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VIN",
+      "role": "vcc",
+      "description": "전원 (3.3V 전용 모듈도 있음 → 3V3 사용)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "CSB",
+      "role": "cs",
+      "description": "SPI 칩 선택 (I2C 에서는 연결 안 함 또는 3V3)"
+    },
+    {
+      "name": "SDO",
+      "role": "other",
+      "description": "I2C 주소 선택: GND=0x76, 3V3=0x77 (SPI MISO 겸용)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VIN",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x76",
+    "0x77"
+  ],
+  "library": {
+    "name": "Adafruit BME280 Library",
+    "include": "Adafruit_BME280.h",
+    "version": "2.3.0",
+    "verified_compile": true,
+    "alternatives": [
+      "SparkFun BME280"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_Sensor.h>\n#include <Adafruit_BME280.h>\n\nAdafruit_BME280 bme;   // I2C: SDA=26, SCL=27\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!bme.begin(0x76)) {           // 안 되면 0x77\n    Serial.println(\"BME280 없음: 주소(0x76/0x77)와 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  Serial.print(\"온도 \");\n  Serial.print(bme.readTemperature(), 1);\n  Serial.print(\" °C  습도 \");\n  Serial.print(bme.readHumidity(), 0);\n  Serial.print(\" %  기압 \");\n  Serial.print(bme.readPressure() / 100.0, 1);\n  Serial.println(\" hPa\");\n  delay(2000);\n}\n",
+  "cautions": [
+    "Adafruit 라이브러리 기본 주소는 0x77 이지만 많은 저가 모듈은 0x76 입니다. begin(0x76) 으로 쓰세요.",
+    "BME280 이라고 팔지만 실제로는 BMP280(습도 없음)인 모듈이 많습니다. 습도가 0 이거나 begin 실패면 BMP280 라이브러리로 시험하세요.",
+    "보라색 6핀 모듈은 3.3V 전용인 경우가 있습니다. 항상 3V3 에 연결하세요.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "기압으로 대략의 고도를 계산할 수 있습니다: bme.readAltitude(1013.25).",
+  "ideas": [
+    "기상 관측소",
+    "층수 측정기(기압 차이)",
+    "BLE 날씨 센서"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

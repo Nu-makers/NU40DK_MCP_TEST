@@ -1,0 +1,86 @@
+{
+  "id": "ky-003",
+  "name": "홀 자기 센서 (디지털)",
+  "name_en": "Hall Magnetic Sensor Module (KY-003)",
+  "aliases": [
+    "KY-003",
+    "KY003",
+    "홀 센서",
+    "자석 센서",
+    "자기 센서",
+    "A3144",
+    "3144",
+    "hall sensor",
+    "magnetic"
+  ],
+  "category": "motion",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 24,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "maybe",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "digital",
+      "description": "자석이 가까우면 LOW"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "자석(S극)이 가까우면 LOW"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = 42;   // S → 42\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(SENSOR_PIN, INPUT_PULLUP);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH);   // 온보드 LED 끄기 (HIGH = 꺼짐)\n}\n\nvoid loop() {\n  bool active = (digitalRead(SENSOR_PIN) == LOW);   // LOW = 자석 감지 (모듈마다 반대일 수 있음)\n  digitalWrite(LED_BUILTIN, active ? LOW : HIGH);           // 온보드 LED: LOW = 켜짐\n  Serial.println(active ? \"자석 감지\" : \"-\");\n  delay(100);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D3 에 씁니다 → NU40DK 에서는 42번 핀(P1.10)을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "A3144 칩의 권장 전원은 4.5V 이상입니다. 3V3 에서도 대부분 동작하지만, 안 되면 VBUS(5V)로 전원을 주고 S 선에 분압 저항(1kΩ/2kΩ)을 넣으세요.",
+    "자석의 한쪽 극(보통 S극)에만 반응합니다. 반응이 없으면 자석을 뒤집어 보세요.",
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요."
+  ],
+  "beginner_tip": "자석을 센서 앞 1cm 이내로 가져가면 모듈 LED 가 켜집니다. 바퀴에 자석을 붙여 회전수를 세 볼 수 있습니다.",
+  "ideas": [
+    "자전거 속도계(바퀴 회전 세기)",
+    "문 열림 감지",
+    "자석 스위치 게임"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

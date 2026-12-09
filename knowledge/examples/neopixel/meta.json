@@ -1,0 +1,21 @@
+{
+  "title": "NeoPixel 무지개",
+  "description": "WS2812B LED 8개에 무지개 색을 흘려 보냅니다. 밝기는 낮게(30).",
+  "sensors": [
+    "ws2812"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Adafruit NeoPixel"
+  ],
+  "pins": {
+    "DIN": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 54956 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

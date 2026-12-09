@@ -1,0 +1,23 @@
+{
+  "title": "OLED 에 글자 표시 (SSD1306)",
+  "description": "0.96인치 SSD1306 OLED(0x3C)에 인사말과 경과 시간을 표시합니다.",
+  "sensors": [
+    "ssd1306"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Adafruit SSD1306",
+    "Adafruit GFX Library"
+  ],
+  "pins": {
+    "SDA": 26,
+    "SCL": 27
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 65900 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

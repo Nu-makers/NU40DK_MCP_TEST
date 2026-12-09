@@ -1,0 +1,22 @@
+{
+  "title": "DS18B20 디지털 온도 센서",
+  "description": "DS18B20(KY-001) 온도를 1초마다 출력합니다.",
+  "sensors": [
+    "ds18b20"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "OneWire",
+    "DallasTemperature"
+  ],
+  "pins": {
+    "DQ": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 57984 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

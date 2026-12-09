@@ -1,0 +1,110 @@
+{
+  "id": "ina219",
+  "name": "전류·전압 센서 (INA219)",
+  "name_en": "INA219 High-Side Current / Power Sensor",
+  "aliases": [
+    "INA219",
+    "전류 센서",
+    "전력 측정",
+    "전압 전류",
+    "current sensor",
+    "power monitor"
+  ],
+  "category": "power",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "로직 전원 (3~5.5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "VIN+",
+      "role": "other",
+      "description": "측정할 전원의 + 입력 쪽 (최대 26V)"
+    },
+    {
+      "name": "VIN-",
+      "role": "other",
+      "description": "부하 쪽으로 나가는 +"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x40",
+    "0x41",
+    "0x44",
+    "0x45"
+  ],
+  "library": {
+    "name": "Adafruit INA219",
+    "include": "Adafruit_INA219.h",
+    "version": "1.2.3",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_INA219.h>\n\nAdafruit_INA219 ina219;   // 주소 0x40\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!ina219.begin()) {\n    Serial.println(\"INA219 없음: 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  Serial.print(\"전압 \");\n  Serial.print(ina219.getBusVoltage_V(), 2);\n  Serial.print(\" V  전류 \");\n  Serial.print(ina219.getCurrent_mA(), 1);\n  Serial.println(\" mA\");\n  delay(1000);\n}\n",
+  "cautions": [
+    "측정할 회로의 + 선을 끊어 VIN+(전원 쪽)와 VIN-(부하 쪽) 사이에 넣습니다. 측정 회로 GND 와 보드 GND 를 연결하세요.",
+    "기본 설정은 최대 약 3.2A, 26V 까지입니다. 그 이상은 측정하지 마세요.",
+    "PCA9685 와 기본 주소(0x40)가 겹칩니다. 같이 쓰려면 A0/A1 점퍼로 주소를 바꾸세요.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "LED, 모터, 서보가 실제로 몇 mA 를 쓰는지 재 보면 전원 계획(power-budget)을 세우기 좋습니다.",
+  "ideas": [
+    "배터리 소모 측정",
+    "태양광 패널 발전량 기록"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

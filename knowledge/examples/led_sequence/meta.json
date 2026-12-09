@@ -1,0 +1,21 @@
+{
+  "title": "LED1→2→3→4 순차 점멸 (보드 테스트)",
+  "description": "온보드 LED 4개를 차례로 켭니다. Serial 을 쓰지 않는 설치 확인용 테스트입니다. USB 포트 유지를 위해 Adafruit_TinyUSB.h 를 포함했습니다.",
+  "sensors": [],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "LED1": 13,
+    "LED2": 14,
+    "LED3": 15,
+    "LED4": 16
+  },
+  "verified": {
+    "compile": true,
+    "hardware": true,
+    "note": "2026-12-09 실보드 업로드 후 LED1→LED4 차례로 켜지는 것 눈으로 확인 (nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

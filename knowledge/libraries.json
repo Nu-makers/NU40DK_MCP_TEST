@@ -1,0 +1,359 @@
+{
+  "version": "2026.12.04",
+  "core": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk",
+  "note": "설치 허용 라이브러리 목록. bundled=true 는 코어에 들어 있어 설치하지 않습니다. verified_compile 은 NU40DK 코어에서 실제 컴파일 결과입니다.",
+  "libraries": [
+    {
+      "name": "Adafruit TinyUSB Library",
+      "version": "3.7.0",
+      "purpose": "USB 시리얼(Serial) 사용과 USB 포트 유지",
+      "include": "Adafruit_TinyUSB.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. [중요] 모든 스케치 맨 위에 #include <Adafruit_TinyUSB.h> 를 넣으세요. 없으면 Serial 이 링크 오류(undefined reference to `Serial')가 나고, Serial 을 안 써도 업로드 후 USB 포트가 사라져 다음 업로드 때 RESET 두 번 누르기가 필요합니다. [컴파일: 예제 serial_hello 통과]",
+      "bundled": true
+    },
+    {
+      "name": "Bluefruit52Lib",
+      "version": "0.21.0",
+      "purpose": "BLE(블루투스) 주변기기: BLEUart, BLEDis, HID, 비콘",
+      "include": "bluefruit.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. 정식 이름 'Adafruit Bluefruit nRF52 Libraries'. [컴파일: 예제 ble_uart_sensor 통과]",
+      "bundled": true
+    },
+    {
+      "name": "Servo",
+      "version": "1.1.2",
+      "purpose": "서보모터 제어 (nRF52 HwPWM 사용)",
+      "include": "Servo.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. Arduino 공식 'Servo' 를 설치하면 이 내장 버전과 충돌할 수 있습니다. [컴파일: 예제 servo_sweep 통과]",
+      "bundled": true
+    },
+    {
+      "name": "Wire",
+      "version": "1.0",
+      "purpose": "I2C 통신 (SDA=26, SCL=27)",
+      "include": "Wire.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. [컴파일: 예제 i2c_scanner 통과]",
+      "bundled": true
+    },
+    {
+      "name": "SPI",
+      "version": "1.0",
+      "purpose": "SPI 통신 (MOSI=45, MISO=46, SCK=47, SS=44)",
+      "include": "SPI.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. [컴파일: 카탈로그 스니펫 st7789 통과, 카탈로그 스니펫 microsd 통과]",
+      "bundled": true
+    },
+    {
+      "name": "RotaryEncoder",
+      "version": "0.8.0",
+      "purpose": "로터리 엔코더 (nRF52 하드웨어 QDEC / 소프트웨어)",
+      "include": "RotaryEncoder.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. 라이브러리 관리자의 다른 'RotaryEncoder'(Matthias Hertel) 와 이름이 같으니 설치하지 마세요. [컴파일: 예제 rotary_encoder 통과]",
+      "bundled": true
+    },
+    {
+      "name": "SoftwareSerial",
+      "version": "1.0.0",
+      "purpose": "소프트웨어 UART (Serial1 이 모자랄 때)",
+      "include": "SoftwareSerial.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. 가능하면 하드웨어 Serial1(RX=33, TX=34)을 먼저 쓰세요. [컴파일: 테스트 softserial_test 통과]",
+      "bundled": true
+    },
+    {
+      "name": "PDM",
+      "version": "1.0",
+      "purpose": "PDM 디지털 마이크 입력",
+      "include": "PDM.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. [컴파일: 테스트 pdm_test 통과]",
+      "bundled": true
+    },
+    {
+      "name": "InternalFileSystem",
+      "version": "0.11.0",
+      "purpose": "내부 Flash 파일 저장 (LittleFS)",
+      "include": "InternalFileSystem.h",
+      "verified_compile": true,
+      "notes": "코어 내장 — 설치 불필요 (nucode:nrf52 1.0.2 에 포함). 라이브러리 관리자에서 같은 이름을 따로 설치하지 마세요. 'Adafruit Little File System Libraries' 와 함께 동작. [컴파일: 테스트 fs_test 통과]",
+      "bundled": true
+    },
+    {
+      "name": "DHT sensor library",
+      "version": "1.4.7",
+      "purpose": "DHT11/DHT22 온습도",
+      "include": "DHT.h",
+      "verified_compile": true,
+      "notes": "Adafruit. 'Adafruit Unified Sensor' 가 함께 필요합니다(자동 설치). [컴파일: 예제 dht11 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit Unified Sensor",
+      "version": "1.1.15",
+      "purpose": "Adafruit 센서 라이브러리 공통 의존성",
+      "include": "Adafruit_Sensor.h",
+      "verified_compile": true,
+      "notes": "다른 Adafruit 센서 라이브러리 설치 시 함께 설치됩니다. [컴파일: 예제 dht11 통과, 예제 mpu6050 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit BusIO",
+      "version": "1.17.4",
+      "purpose": "Adafruit I2C/SPI 공통 의존성",
+      "include": "Adafruit_I2CDevice.h",
+      "verified_compile": true,
+      "notes": "의존성으로 자동 설치됩니다. [컴파일: 예제 imu 통과, 예제 oled_hello 통과]",
+      "bundled": false
+    },
+    {
+      "name": "OneWire",
+      "version": "2.3.8",
+      "purpose": "1-Wire 통신 (DS18B20)",
+      "include": "OneWire.h",
+      "verified_compile": true,
+      "notes": "nRF52 에서 컴파일 확인. [컴파일: 예제 ds18b20 통과]",
+      "bundled": false
+    },
+    {
+      "name": "DallasTemperature",
+      "version": "4.0.6",
+      "purpose": "DS18B20 온도 센서",
+      "include": "DallasTemperature.h",
+      "verified_compile": true,
+      "notes": "OneWire 가 필요합니다. [컴파일: 예제 ds18b20 통과]",
+      "bundled": false
+    },
+    {
+      "name": "IRremote",
+      "version": "4.7.1",
+      "purpose": "적외선 리모컨 수신/송신 (KY-022, KY-005)",
+      "include": "IRremote.hpp",
+      "verified_compile": true,
+      "notes": "4.x 문법(IrReceiver.begin(pin), IrSender) 사용. 옛 2.x 예제(IRrecv, decode(&results))는 동작하지 않습니다. [컴파일: 예제 ir_receiver 통과, 카탈로그 스니펫 ky-005 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit SSD1306",
+      "version": "2.5.18",
+      "purpose": "SSD1306 OLED (0.96인치)",
+      "include": "Adafruit_SSD1306.h",
+      "verified_compile": true,
+      "notes": "Adafruit GFX Library 필요(자동 설치). [컴파일: 예제 oled_hello 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit GFX Library",
+      "version": "2.0.0",
+      "purpose": "디스플레이 공통 그래픽(글자·도형)",
+      "include": "Adafruit_GFX.h",
+      "verified_compile": true,
+      "notes": "OLED/TFT 라이브러리의 의존성. [컴파일: 예제 oled_hello 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit SH110X",
+      "version": "2.1.15",
+      "purpose": "SH1106/SH1107 OLED (1.3인치)",
+      "include": "Adafruit_SH110X.h",
+      "verified_compile": true,
+      "notes": "1.3인치 OLED 는 대부분 SH1106. [컴파일: 카탈로그 스니펫 sh1106 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit BME280 Library",
+      "version": "2.3.0",
+      "purpose": "BME280 온도·습도·기압",
+      "include": "Adafruit_BME280.h",
+      "verified_compile": true,
+      "notes": "기본 주소 0x77. 대부분 모듈은 begin(0x76). [컴파일: 카탈로그 스니펫 bme280 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit BMP280 Library",
+      "version": "3.0.0",
+      "purpose": "BMP280 기압·온도",
+      "include": "Adafruit_BMP280.h",
+      "verified_compile": true,
+      "notes": "기본 주소 0x77. 대부분 모듈은 begin(0x76). [컴파일: 카탈로그 스니펫 bmp280 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit AHTX0",
+      "version": "2.0.6",
+      "purpose": "AHT10/AHT20 온습도",
+      "include": "Adafruit_AHTX0.h",
+      "verified_compile": true,
+      "notes": "주소 0x38. [컴파일: 카탈로그 스니펫 aht20 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit SHT31 Library",
+      "version": "2.2.2",
+      "purpose": "SHT31 정밀 온습도",
+      "include": "Adafruit_SHT31.h",
+      "verified_compile": true,
+      "notes": "주소 0x44/0x45. [컴파일: 카탈로그 스니펫 sht31 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit MPU6050",
+      "version": "2.2.9",
+      "purpose": "MPU6050 6축 IMU",
+      "include": "Adafruit_MPU6050.h",
+      "verified_compile": true,
+      "notes": "주소 0x68/0x69. [컴파일: 예제 mpu6050 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit LSM6DS",
+      "version": "4.7.4",
+      "purpose": "LSM6DS3TR-C (NU-IMU) 등 LSM6DS 계열 IMU",
+      "include": "Adafruit_LSM6DS3TRC.h",
+      "verified_compile": true,
+      "notes": "NU-IMU 는 Adafruit_LSM6DS3TRC 클래스 사용. NU40DK 에서는 주소 0x6B 로 설정해서 씀(기본 0x6A 는 보드 충전 IC BQ25186 과 충돌). [컴파일: 예제 imu 통과]",
+      "bundled": false
+    },
+    {
+      "name": "BH1750",
+      "version": "1.3.0",
+      "purpose": "BH1750 조도(lux)",
+      "include": "BH1750.h",
+      "verified_compile": true,
+      "notes": "claws/BH1750. 주소 0x23/0x5C. [컴파일: 카탈로그 스니펫 bh1750 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit_VL53L0X",
+      "version": "1.2.5",
+      "purpose": "VL53L0X 레이저 거리(ToF)",
+      "include": "Adafruit_VL53L0X.h",
+      "verified_compile": true,
+      "notes": "주소 0x29. [컴파일: 카탈로그 스니펫 vl53l0x 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit NeoPixel",
+      "version": "1.15.6",
+      "purpose": "WS2812B/NeoPixel RGB LED",
+      "include": "Adafruit_NeoPixel.h",
+      "verified_compile": true,
+      "notes": "nRF52 에서 PWM(DMA) 하나를 사용. [컴파일: 예제 neopixel 통과]",
+      "bundled": false
+    },
+    {
+      "name": "TM1637",
+      "version": "1.2.0",
+      "purpose": "TM1637 4자리 7세그먼트",
+      "include": "TM1637Display.h",
+      "verified_compile": true,
+      "notes": "Avishay Orpaz. VCC 는 3V3. [컴파일: 카탈로그 스니펫 tm1637 통과]",
+      "bundled": false
+    },
+    {
+      "name": "LiquidCrystal I2C",
+      "version": "1.1.2",
+      "purpose": "LCD1602/2004 + PCF8574 I2C 백팩",
+      "include": "LiquidCrystal_I2C.h",
+      "verified_compile": true,
+      "notes": "Frank de Brabander. library.properties 가 avr 전용으로 표시되어 경고가 나올 수 있음. LCD 는 5V 라 I2C 레벨 시프터 필요. [컴파일: 카탈로그 스니펫 lcd1602-i2c 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit ST7735 and ST7789 Library",
+      "version": "1.12.0",
+      "purpose": "ST7789/ST7735 컬러 TFT (SPI)",
+      "include": "Adafruit_ST7789.h",
+      "verified_compile": true,
+      "notes": "Adafruit GFX 필요. [컴파일: 카탈로그 스니펫 st7789 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit ILI9341",
+      "version": "1.7.1",
+      "purpose": "ILI9341 2.4/2.8인치 TFT (SPI)",
+      "include": "Adafruit_ILI9341.h",
+      "verified_compile": true,
+      "notes": "Adafruit GFX 필요. [컴파일: 카탈로그 스니펫 ili9341 통과]",
+      "bundled": false
+    },
+    {
+      "name": "SD",
+      "version": "1.3.0",
+      "purpose": "microSD 카드 읽기/쓰기 (SPI)",
+      "include": "SD.h",
+      "verified_compile": true,
+      "notes": "Arduino 공식. FAT32 카드 사용. [컴파일: 카탈로그 스니펫 microsd 통과]",
+      "bundled": false
+    },
+    {
+      "name": "TinyGPSPlus",
+      "version": "1.0.3",
+      "purpose": "GPS NMEA 문장 해석 (NEO-6M)",
+      "include": "TinyGPSPlus.h",
+      "verified_compile": true,
+      "notes": "Serial1(RX=33, TX=34) 과 함께 사용. [컴파일: 카탈로그 스니펫 neo-6m 통과]",
+      "bundled": false
+    },
+    {
+      "name": "SparkFun MAX3010x Pulse and Proximity Sensor Library",
+      "version": "1.1.2",
+      "purpose": "MAX30102/MAX30105 심박·SpO2",
+      "include": "MAX30105.h",
+      "verified_compile": true,
+      "notes": "MAX30102 도 MAX30105 클래스로 사용. 주소 0x57. [컴파일: 카탈로그 스니펫 max30102 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit MPR121",
+      "version": "1.2.1",
+      "purpose": "MPR121 12채널 정전식 터치",
+      "include": "Adafruit_MPR121.h",
+      "verified_compile": true,
+      "notes": "주소 0x5A~0x5D. [컴파일: 카탈로그 스니펫 mpr121 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit PWM Servo Driver Library",
+      "version": "3.0.3",
+      "purpose": "PCA9685 16채널 PWM/서보",
+      "include": "Adafruit_PWMServoDriver.h",
+      "verified_compile": true,
+      "notes": "주소 0x40. [컴파일: 카탈로그 스니펫 pca9685 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Adafruit INA219",
+      "version": "1.2.3",
+      "purpose": "INA219 전류·전압 측정",
+      "include": "Adafruit_INA219.h",
+      "verified_compile": true,
+      "notes": "주소 0x40~0x45. [컴파일: 카탈로그 스니펫 ina219 통과]",
+      "bundled": false
+    },
+    {
+      "name": "HX711",
+      "version": "0.6.6",
+      "purpose": "HX711 로드셀(무게)",
+      "include": "HX711.h",
+      "verified_compile": true,
+      "notes": "Rob Tillaart. bogde 의 'HX711 Arduino Library' 와 함수가 조금 다릅니다. [컴파일: 카탈로그 스니펫 hx711 통과]",
+      "bundled": false
+    },
+    {
+      "name": "Stepper",
+      "version": "1.1.3",
+      "purpose": "스텝모터 (28BYJ-48 + ULN2003)",
+      "include": "Stepper.h",
+      "verified_compile": true,
+      "notes": "Arduino 공식. 28BYJ-48 은 핀 순서 IN1, IN3, IN2, IN4. [컴파일: 카탈로그 스니펫 28byj-48 통과]",
+      "bundled": false
+    }
+  ]
+}

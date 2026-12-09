@@ -1,0 +1,107 @@
+{
+  "id": "max30102",
+  "name": "심박·산소포화도 센서 (MAX30102)",
+  "name_en": "MAX30102 Pulse Oximeter & Heart-Rate Sensor",
+  "aliases": [
+    "MAX30102",
+    "MAX30105",
+    "MAX30100",
+    "심박",
+    "심박수",
+    "산소포화도",
+    "SpO2",
+    "맥박",
+    "heart rate",
+    "pulse oximeter"
+  ],
+  "category": "other",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VIN",
+      "role": "vcc",
+      "description": "전원"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "INT",
+      "role": "digital",
+      "description": "인터럽트 (선택)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VIN",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x57"
+  ],
+  "library": {
+    "name": "SparkFun MAX3010x Pulse and Proximity Sensor Library",
+    "include": "MAX30105.h",
+    "version": "1.1.2",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include \"MAX30105.h\"\n\nMAX30105 sensor;   // MAX30102 도 이 클래스로 사용 (주소 0x57)\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!sensor.begin(Wire, I2C_SPEED_FAST)) {\n    Serial.println(\"MAX30102 없음: 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n  sensor.setup();                    // 기본 설정\n}\n\nvoid loop() {\n  long ir = sensor.getIR();          // 적외선 값: 손가락을 대면 크게 오름\n  Serial.print(\"IR: \");\n  Serial.print(ir);\n  Serial.println(ir < 50000 ? \"  (손가락을 올려 주세요)\" : \"\");\n  delay(20);\n}\n",
+  "cautions": [
+    "일부 저가 보라색 모듈은 I2C 풀업이 1.8V 에 연결되어 인식이 안 될 수 있습니다. i2c_scanner 로 0x57 이 보이는지 먼저 확인하세요.",
+    "의료 기기가 아닙니다. 값은 참고용입니다.",
+    "손가락을 너무 세게 누르면 값이 나오지 않습니다. 가볍게 대세요.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "라이브러리 예제 'Example5_HeartRate' 를 열면 심박수(BPM) 계산 코드가 있습니다. 핀은 바꿀 필요가 없습니다(I2C 기본 핀).",
+  "ideas": [
+    "심박 그래프(시리얼 플로터)",
+    "운동 전후 심박 비교",
+    "BLE 심박계"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

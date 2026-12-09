@@ -1,0 +1,80 @@
+{
+  "id": "potentiometer",
+  "name": "가변저항 (포텐셔미터)",
+  "name_en": "Potentiometer (Rotary, 10kΩ)",
+  "aliases": [
+    "가변저항",
+    "포텐셔미터",
+    "볼륨",
+    "다이얼",
+    "potentiometer",
+    "pot",
+    "trimmer",
+    "10k pot",
+    "로테이션 센서"
+  ],
+  "category": "input",
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 0,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "바깥쪽 다리 1 (모듈은 + 표시)"
+    },
+    {
+      "name": "OUT",
+      "role": "analog",
+      "description": "가운데 다리 (모듈은 S 표시)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "바깥쪽 다리 2 (모듈은 - 표시)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "OUT",
+      "board": 3,
+      "note": "A1"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "analog_read",
+  "cautions": [
+    "바깥쪽 다리는 반드시 3V3 에 연결하세요(5V 금지).",
+    "가운데 다리를 3V3 나 GND 에 바로 연결하면 끝까지 돌릴 때 합선될 수 있습니다."
+  ],
+  "beginner_tip": "돌리는 방향이 반대면 바깥쪽 두 다리(3V3, GND)를 바꾸면 됩니다.",
+  "ideas": [
+    "LED 밝기 조절",
+    "서보 각도 조절",
+    "게임 컨트롤러"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 analog_read 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

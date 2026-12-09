@@ -1,0 +1,23 @@
+{
+  "title": "RGB LED 색 바꾸기",
+  "description": "KY-016/KY-009 RGB LED 로 여러 색을 차례로 표시합니다(PWM).",
+  "sensors": [
+    "ky-016",
+    "ky-009"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "R": 42,
+    "G": 43,
+    "B": 40
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53780 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

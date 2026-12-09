@@ -1,0 +1,93 @@
+{
+  "id": "ky-028",
+  "name": "디지털 온도 센서 (서미스터 + 비교기)",
+  "name_en": "Digital Temperature Sensor Module (KY-028)",
+  "aliases": [
+    "KY-028",
+    "KY028",
+    "디지털 온도",
+    "온도 스위치",
+    "서미스터 비교기",
+    "digital temperature",
+    "NTC"
+  ],
+  "category": "environment",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "analog",
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "AO",
+      "role": "analog",
+      "description": "온도에 따른 전압 (NTC)"
+    },
+    {
+      "name": "G",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "전원 +"
+    },
+    {
+      "name": "DO",
+      "role": "digital",
+      "description": "기준 온도를 넘으면 바뀜 (가변저항으로 조절)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "AO",
+      "board": 3,
+      "note": "A1 (아날로그 입력)"
+    },
+    {
+      "module_pin": "G",
+      "board": "GND"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3",
+      "note": "3V3 에 연결해야 AO 가 3.3V 를 넘지 않습니다"
+    },
+    {
+      "module_pin": "DO",
+      "board": 42
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int AO_PIN = A1;    // AO → A1\nconst int DO_PIN = 42;    // DO → 42\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);   // 0~3.3V 를 0~1023 으로 읽기\n  pinMode(DO_PIN, INPUT);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH);   // 온보드 LED 끄기 (HIGH = 꺼짐)\n}\n\nvoid loop() {\n  int value = analogRead(AO_PIN);                 // 아날로그: 크기\n  bool on = (digitalRead(DO_PIN) == HIGH);       // 디지털: 기준(가변저항)을 넘었는지\n  digitalWrite(LED_BUILTIN, on ? LOW : HIGH);     // 온보드 LED: LOW = 켜짐\n  Serial.print(\"온도 값(원시): \");\n  Serial.print(value);\n  Serial.print(\"   DO: \");\n  Serial.println(on ? \"기준 넘음\" : \"-\");\n  delay(200);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 AO=A0, DO=D3 을 씁니다 → NU40DK 에서는 AO=A1(3), DO=42 를 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요. NU40DK 의 A0(2번 핀)은 배터리 전압 측정 전용이라 센서에 쓰면 안 됩니다.",
+  "cautions": [
+    "모듈의 +은 5V가 아니라 3V3에 연결하세요.",
+    "섭씨 온도로 정확히 바꾸기 어렵습니다. '기준보다 뜨거운가'를 알 때 쓰세요. 정확한 온도는 DS18B20/SHT31 을 쓰세요."
+  ],
+  "beginner_tip": "손으로 센서 머리를 잡고 가변저항을 돌려 LED 가 켜지는 지점을 맞추면 온도 스위치가 됩니다.",
+  "ideas": [
+    "과열 경고",
+    "손 온도 감지 게임"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

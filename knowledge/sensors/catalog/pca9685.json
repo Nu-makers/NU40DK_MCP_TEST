@@ -1,0 +1,107 @@
+{
+  "id": "pca9685",
+  "name": "16채널 PWM·서보 드라이버 (PCA9685)",
+  "name_en": "PCA9685 16-Channel PWM / Servo Driver",
+  "aliases": [
+    "PCA9685",
+    "서보 드라이버",
+    "16채널 서보",
+    "PWM 드라이버",
+    "servo driver",
+    "servo shield"
+  ],
+  "category": "actuator",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 2.3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "OE",
+      "role": "other",
+      "description": "출력 끄기 (연결 안 함)"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "로직 전원 (3.3V)"
+    },
+    {
+      "name": "V+",
+      "role": "other",
+      "description": "서보 전원 (외부 5V, 터미널 블록과 같음)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26
+    },
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    }
+  ],
+  "i2c_addresses": [
+    "0x40",
+    "0x70"
+  ],
+  "library": {
+    "name": "Adafruit PWM Servo Driver Library",
+    "include": "Adafruit_PWMServoDriver.h",
+    "version": "3.0.3",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_PWMServoDriver.h>\n\nAdafruit_PWMServoDriver pwm(0x40);\n\n// 각도(0~180) → 펄스 값 (대략 SG90 기준)\nuint16_t angleToPulse(int angle) { return map(angle, 0, 180, 110, 500); }\n\nvoid setup() {\n  pwm.begin();\n  pwm.setPWMFreq(50);              // 서보는 50Hz\n}\n\nvoid loop() {\n  pwm.setPWM(0, 0, angleToPulse(0));    // 0번 채널 서보\n  delay(1000);\n  pwm.setPWM(0, 0, angleToPulse(180));\n  delay(1000);\n}\n",
+  "cautions": [
+    "VCC(로직)는 3V3, 서보 전원(V+ 또는 터미널)은 외부 5V 를 쓰세요. VBUS 로 서보 여러 개를 돌리면 USB 전원이 부족합니다.",
+    "외부 전원 GND 와 보드 GND 를 공통으로 연결하세요.",
+    "0x70 은 '전체 호출' 주소라 i2c_scanner 에 함께 보일 수 있습니다(정상).",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "서보를 3개 이상 쓰거나 PWM 핀이 모자랄 때 쓰세요. I2C 선 2개로 16개를 제어합니다.",
+  "ideas": [
+    "로봇 팔",
+    "4족 보행 로봇",
+    "LED 16개 밝기 제어"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

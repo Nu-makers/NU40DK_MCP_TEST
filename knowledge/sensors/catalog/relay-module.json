@@ -1,0 +1,91 @@
+{
+  "id": "relay-module",
+  "name": "릴레이 모듈 (1/2채널, 옵토 절연)",
+  "name_en": "Optocoupler Relay Module (1/2/4 Channel, 5V)",
+  "aliases": [
+    "릴레이 모듈",
+    "릴레이",
+    "2채널 릴레이",
+    "4채널 릴레이",
+    "relay module",
+    "opto relay",
+    "JD-VCC"
+  ],
+  "category": "actuator",
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 5.5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "maybe",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "입력(옵토커플러 LED) 전원"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "IN1",
+      "role": "signal",
+      "description": "채널1 제어 (대부분 LOW = 켜짐)"
+    },
+    {
+      "name": "JD-VCC",
+      "role": "vcc",
+      "description": "릴레이 코일 전원 (점퍼로 VCC 와 연결됨)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3",
+      "note": "입력 쪽을 3.3V 로 해야 HIGH 로 확실히 꺼짐"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "IN1",
+      "board": 42,
+      "note": "LOW = 릴레이 ON (액티브 로우)"
+    },
+    {
+      "module_pin": "JD-VCC",
+      "board": "VBUS",
+      "note": "VCC-JD-VCC 점퍼를 빼고 연결"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int RELAY_PIN = 42;   // IN1 → 42 (LOW = 켜짐)\n\nvoid setup() {\n  digitalWrite(RELAY_PIN, HIGH);   // 시작할 때 꺼진 상태로\n  pinMode(RELAY_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(RELAY_PIN, LOW);    // 릴레이 ON\n  delay(2000);\n  digitalWrite(RELAY_PIN, HIGH);   // 릴레이 OFF\n  delay(2000);\n}\n",
+  "cautions": [
+    "대부분 액티브 로우(LOW = 켜짐)입니다. setup 에서 먼저 HIGH 를 써서 켜지자마자 동작하지 않게 하세요.",
+    "VCC 를 5V 로 두면 3.3V HIGH 로는 릴레이가 완전히 꺼지지 않을 수 있습니다. VCC-JD-VCC 점퍼를 빼고 VCC→3V3, JD-VCC→VBUS 로 연결하세요.",
+    "학생 실습에서는 220V 전기를 절대 연결하지 마세요.",
+    "릴레이 코일은 채널당 약 70mA(5V)를 씁니다. 4채널을 모두 켜면 USB 전원이 부족할 수 있습니다."
+  ],
+  "beginner_tip": "점퍼 연결을 잘 모르겠으면 3.3V 트리거용(High/Low 선택 점퍼가 있는) 릴레이 모듈을 쓰는 것이 쉽습니다.",
+  "ideas": [
+    "타이머 스위치",
+    "BLE 원격 스위치(5V 장치)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

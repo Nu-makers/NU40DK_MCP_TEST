@@ -1,0 +1,1403 @@
+{
+  "board": "NU40DK",
+  "version": "2026.12.04",
+  "fqbn": "nucode:nrf52:nu40dk",
+  "logic_voltage": 3.3,
+  "headers": [
+    {
+      "id": "left",
+      "label": "왼쪽 헤더 P1 (USB 위쪽 기준, 위→아래, 2.54 mm 31핀)",
+      "pins": [
+        "P0.02",
+        "P0.03",
+        "GND",
+        "P0.04",
+        "P0.28",
+        "P0.29",
+        "P0.30",
+        "GND",
+        "P0.31",
+        "P0.11",
+        "P0.12",
+        "P0.13",
+        "GND",
+        "P0.14",
+        "P0.15",
+        "P0.16",
+        "P0.17",
+        "GND",
+        "P0.18",
+        "P0.19",
+        "P0.20",
+        "P0.21",
+        "P0.22",
+        "P0.23",
+        "P0.24",
+        "P0.25",
+        "P1.07",
+        "P1.06",
+        "P1.05",
+        "SWCLK",
+        "SWDIO"
+      ]
+    },
+    {
+      "id": "right",
+      "label": "오른쪽 헤더 P2 (USB 위쪽 기준, 위→아래, 2.54 mm 31핀 / 맨 위 VBUS가 P2 31번)",
+      "pins": [
+        "VBUS",
+        "VIN",
+        "GND",
+        "VBAT",
+        "3V3",
+        "P0.27",
+        "P0.26",
+        "GND",
+        "P0.10",
+        "P0.09",
+        "P0.08",
+        "P0.07",
+        "GND",
+        "P0.06",
+        "P0.05",
+        "P0.01",
+        "P0.00",
+        "GND",
+        "P1.15",
+        "P1.14",
+        "P1.13",
+        "P1.12",
+        "P1.11",
+        "P1.10",
+        "P1.09",
+        "P1.08",
+        "P1.00",
+        "P1.01",
+        "P1.02",
+        "P1.03",
+        "P1.04"
+      ]
+    },
+    {
+      "id": "swd",
+      "label": "SWD 보조 헤더 P3 (1.27 mm 5핀, USB 위쪽 기준 위→아래 / 1번 3V3이 맨 아래)",
+      "pins": [
+        "P0.18",
+        "SWCLK",
+        "GND",
+        "SWDIO",
+        "3V3"
+      ]
+    },
+    {
+      "id": "qwiic",
+      "label": "Qwiic(I2C) 커넥터 J3 (1.0 mm 4핀, 1→4번 = 왼쪽→오른쪽)",
+      "pins": [
+        "GND",
+        "3V3",
+        "P0.26",
+        "P0.27"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "arduino_pin": 0,
+      "name": "P0.00",
+      "mcu_pin": "P0.00",
+      "aliases": [
+        "D0",
+        "XL1"
+      ],
+      "header": "R17",
+      "functions": [
+        "GPIO"
+      ],
+      "analog": null,
+      "onboard_use": "32.768 kHz 크리스털 Y1 (XL1, SB4 경유)",
+      "status": "reserved",
+      "restrictions": "32kHz 크리스털 전용이라 헤더의 P0.00 패드는 MCU와 연결되어 있지 않습니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-15 ↔ 모듈 X1-9; SB2 미실장(헤더 연결 끊김), SB4 실장(Y1 연결) - BOM; variant.h USE_LFXO; variant.h(nucode nrf52 1.0.2)",
+      "notes": "Y1 DF2032K76812001(32.768 kHz, 12.5 pF) + C3 18 pF. 헤더로 쓰려면 SB4 제거·SB2 단락 후 LFRC 사용 필요(개조, 비권장)."
+    },
+    {
+      "arduino_pin": 1,
+      "name": "P0.01",
+      "mcu_pin": "P0.01",
+      "aliases": [
+        "D1",
+        "XL2"
+      ],
+      "header": "R16",
+      "functions": [
+        "GPIO"
+      ],
+      "analog": null,
+      "onboard_use": "32.768 kHz 크리스털 Y1 (XL2, SB5 경유)",
+      "status": "reserved",
+      "restrictions": "32kHz 크리스털 전용이라 헤더의 P0.01 패드는 MCU와 연결되어 있지 않습니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-16 ↔ 모듈 X1-10; SB7 미실장(헤더 연결 끊김), SB5 실장(Y1 연결) - BOM; variant.h USE_LFXO; variant.h(nucode nrf52 1.0.2)",
+      "notes": "Y1 + C6 18 pF. 헤더로 쓰려면 SB5 제거·SB7 단락 후 LFRC 사용 필요(개조, 비권장)."
+    },
+    {
+      "arduino_pin": 2,
+      "name": "P0.02",
+      "mcu_pin": "P0.02",
+      "aliases": [
+        "D2",
+        "A0",
+        "AIN0",
+        "PIN_A0",
+        "AREF",
+        "PIN_AREF",
+        "VBAT_MON",
+        "VBAT_ADC"
+      ],
+      "header": "L1",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC",
+        "VBAT_SENSE"
+      ],
+      "analog": "A0",
+      "onboard_use": "배터리 전압 분압기 (R15 470kΩ / R16 1MΩ, C20 100nF, SB14)",
+      "status": "onboard",
+      "restrictions": "배터리 전압 측정 전용(분압기 연결)이라 센서를 연결하지 마세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-1 ↔ 모듈 X1-4; V2 PCB 넷 VBAT_MON→SB14→P0.2; BOM SB14 실장, R15 470K/1%, R16 1M/1%; 회로도 블록도 'VBAT ADC P0.02'; NUCODE 데모 VBAT_MON=P0.02/AIN0; variant.h(nucode nrf52 1.0.2)",
+      "notes": "VBAT = ADC전압 × 1.47 ((470k+1M)/1M). analogRead(A0) 기본 범위 0~3.6 V. 배터리가 없으면 값이 의미 없음. variant의 PIN_VBAT(A7)는 틀림. AREF 별칭은 variant 정의일 뿐 nRF52840에는 외부 AREF 기능이 없음."
+    },
+    {
+      "arduino_pin": 3,
+      "name": "P0.03",
+      "mcu_pin": "P0.03",
+      "aliases": [
+        "D3",
+        "A1",
+        "AIN1",
+        "PIN_A1"
+      ],
+      "header": "L2",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A1",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-2 ↔ 모듈 X1-58; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 4,
+      "name": "P0.04",
+      "mcu_pin": "P0.04",
+      "aliases": [
+        "D4",
+        "A2",
+        "AIN2",
+        "PIN_A2"
+      ],
+      "header": "L4",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A2",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-4 ↔ 모듈 X1-18; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 5,
+      "name": "P0.05",
+      "mcu_pin": "P0.05",
+      "aliases": [
+        "D5",
+        "A3",
+        "AIN3",
+        "PIN_A3"
+      ],
+      "header": "R15",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A3",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-17 ↔ 모듈 X1-19; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree에서는 UART0 RTS로 표기."
+    },
+    {
+      "arduino_pin": 6,
+      "name": "P0.06",
+      "mcu_pin": "P0.06",
+      "aliases": [
+        "D6",
+        "PIN_SERIAL2_TX",
+        "TX2"
+      ],
+      "header": "R14",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "UART_TX"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-18 ↔ 모듈 X1-20; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant.h Serial2 TX(UARTE1). 온보드 연결 없음. NUCODE 공식 데모는 Serial1.setPins(8, 6)으로 이 핀을 UART 로그 TX로 사용. PCA10056의 'J-Link CDC' 설명은 NU40DK에 해당 없음."
+    },
+    {
+      "arduino_pin": 7,
+      "name": "P0.07",
+      "mcu_pin": "P0.07",
+      "aliases": [
+        "D7"
+      ],
+      "header": "R12",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-20 ↔ 모듈 X1-21; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 8,
+      "name": "P0.08",
+      "mcu_pin": "P0.08",
+      "aliases": [
+        "D8",
+        "PIN_SERIAL2_RX",
+        "RX2"
+      ],
+      "header": "R11",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "UART_RX"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-21 ↔ 모듈 X1-22; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant.h Serial2 RX(UARTE1). 온보드 연결 없음. NUCODE 공식 데모는 UART 로그 RX로 사용."
+    },
+    {
+      "arduino_pin": 9,
+      "name": "P0.09",
+      "mcu_pin": "P0.09",
+      "aliases": [
+        "D9",
+        "PIN_NFC1",
+        "NFC1"
+      ],
+      "header": "R10",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "NFC"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "caution",
+      "restrictions": "NFC 겸용 핀이라 다른 빈 핀이 있으면 그쪽을 먼저 쓰세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-22 ↔ 모듈 X1-53; V2 PCB: 헤더 R10·모듈 53번만 연결(NFC 안테나 없음); 부트로더 빌드 옵션 CONFIG_NFCT_PINS_AS_GPIOS; variant.h(nucode nrf52 1.0.2)",
+      "notes": "보드에 NFC 안테나 없음. 코어(boards.txt/platform.txt)는 NFC 핀을 GPIO로 바꾸지 않지만, 부트로더(Adafruit 0.9.2-29 기반) 기본 빌드가 UICR NFCPINS를 GPIO로 설정함. NUCODE 데모는 OLED I2C SDA(TWIM1)로 사용. 실보드 UICR NFCPINS = GPIO 모드 확인(2026-12-09)."
+    },
+    {
+      "arduino_pin": 10,
+      "name": "P0.10",
+      "mcu_pin": "P0.10",
+      "aliases": [
+        "D10",
+        "PIN_NFC2",
+        "NFC2"
+      ],
+      "header": "R9",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "NFC"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "caution",
+      "restrictions": "NFC 겸용 핀이라 다른 빈 핀이 있으면 그쪽을 먼저 쓰세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-23 ↔ 모듈 X1-54; V2 PCB: 헤더 R9·모듈 54번만 연결(NFC 안테나 없음); 부트로더 빌드 옵션 CONFIG_NFCT_PINS_AS_GPIOS; variant.h(nucode nrf52 1.0.2)",
+      "notes": "P0.09와 같음. NUCODE 데모는 OLED I2C SCL(TWIM1)로 사용. 두 NFC 핀을 서로 다른 레벨로 출력하면 미세 누설 전류가 생길 수 있음(nRF52840 사양)."
+    },
+    {
+      "arduino_pin": 11,
+      "name": "P0.11",
+      "mcu_pin": "P0.11",
+      "aliases": [
+        "D11",
+        "PIN_BUTTON1",
+        "BUTTON1",
+        "SW1",
+        "S1"
+      ],
+      "header": "L10",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "BUTTON"
+      ],
+      "analog": null,
+      "onboard_use": "버튼 S1 (누르면 GND)",
+      "status": "onboard",
+      "restrictions": "버튼 S1 전용이며 INPUT_PULLUP으로 읽어 LOW면 눌린 것입니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-10 ↔ 모듈 X1-25; V2 PCB 넷 P0.11: SW1-1/2, 헤더 L10, 모듈 25; 외부 풀업 없음; 블록도 'Use internal pullup'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "외부 풀업 저항 없음 → 반드시 INPUT_PULLUP. 부트로더 DFU 버튼으로 쓰일 수 있음(빌드 설정 확인 필요)."
+    },
+    {
+      "arduino_pin": 12,
+      "name": "P0.12",
+      "mcu_pin": "P0.12",
+      "aliases": [
+        "D12",
+        "PIN_BUTTON2",
+        "BUTTON2",
+        "SW2",
+        "S2"
+      ],
+      "header": "L11",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "BUTTON"
+      ],
+      "analog": null,
+      "onboard_use": "버튼 S2 (누르면 GND)",
+      "status": "onboard",
+      "restrictions": "버튼 S2 전용이며 INPUT_PULLUP으로 읽어 LOW면 눌린 것입니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-11 ↔ 모듈 X1-26; V2 PCB 넷 P0.12: SW2-1/2, 헤더 L11, 모듈 26; 외부 풀업 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "외부 풀업 저항 없음 → 반드시 INPUT_PULLUP."
+    },
+    {
+      "arduino_pin": 13,
+      "name": "P0.13",
+      "mcu_pin": "P0.13",
+      "aliases": [
+        "D13",
+        "PIN_LED1",
+        "LED_BUILTIN",
+        "LED_RED",
+        "LED1"
+      ],
+      "header": "L12",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "LED"
+      ],
+      "analog": null,
+      "onboard_use": "LED1 (초록 D7) – LOW에서 켜짐",
+      "status": "onboard",
+      "restrictions": "LED1 전용이며 LOW를 쓰면 켜지고 HIGH를 쓰면 꺼집니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-12 ↔ 모듈 X1-34; V2 PCB 넷 P0.13→R23(100Ω)→U4 NC7WZ14 인버터→Q2 EMH60 NPN→D7; 블록도 'LED1 (Active Low)'; Pinmap.png 'Negative logic'; NUCODE 데모 'active low'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant.h LED_STATE_ON=1은 회로와 반대(틀림). Pinmap.png 실크 표기는 LED0. 이름은 LED_RED지만 실제 색은 초록(KT-0603G 525 nm). analogWrite도 반대(0=가장 밝음)."
+    },
+    {
+      "arduino_pin": 14,
+      "name": "P0.14",
+      "mcu_pin": "P0.14",
+      "aliases": [
+        "D14",
+        "PIN_LED2",
+        "LED_CONN",
+        "LED_BLUE",
+        "LED2"
+      ],
+      "header": "L14",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "LED"
+      ],
+      "analog": null,
+      "onboard_use": "LED2 (초록 D8) – LOW에서 켜짐",
+      "status": "onboard",
+      "restrictions": "LED2 전용이며 LOW를 쓰면 켜지고 HIGH를 쓰면 꺼집니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-14 ↔ 모듈 X1-35; V2 PCB 넷 P0.14→R25→U4→Q2→D8; 블록도 'LED2 (Active Low)'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "Bluefruit 연결 표시 LED(LED_BLUE/LED_CONN)로 쓰이며 극성 설정이 반대라 BLE 예제에서 반대로 깜빡일 수 있음 → Bluefruit.autoConnLed(false). Pinmap.png 표기 LED1."
+    },
+    {
+      "arduino_pin": 15,
+      "name": "P0.15",
+      "mcu_pin": "P0.15",
+      "aliases": [
+        "D15",
+        "PIN_LED3",
+        "LED3"
+      ],
+      "header": "L15",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "LED"
+      ],
+      "analog": null,
+      "onboard_use": "LED3 (초록 D9) – LOW에서 켜짐",
+      "status": "onboard",
+      "restrictions": "LED3 전용이며 LOW를 쓰면 켜지고 HIGH를 쓰면 꺼집니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-15 ↔ 모듈 X1-36; V2 PCB 넷 P0.15→R26→U5→Q3→D9; 블록도 'LED3 (Active Low)'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "Pinmap.png 표기 LED2."
+    },
+    {
+      "arduino_pin": 16,
+      "name": "P0.16",
+      "mcu_pin": "P0.16",
+      "aliases": [
+        "D16",
+        "PIN_LED4",
+        "LED4"
+      ],
+      "header": "L16",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "LED"
+      ],
+      "analog": null,
+      "onboard_use": "LED4 (초록 D10) – LOW에서 켜짐",
+      "status": "onboard",
+      "restrictions": "LED4 전용이며 LOW를 쓰면 켜지고 HIGH를 쓰면 꺼집니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-16 ↔ 모듈 X1-37; V2 PCB 넷 P0.16→R27→U5→Q3→D10; 블록도 'LED4 (Active Low)'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "Pinmap.png 표기 LED3."
+    },
+    {
+      "arduino_pin": 17,
+      "name": "P0.17",
+      "mcu_pin": "P0.17",
+      "aliases": [
+        "D17",
+        "PIN_QSPI_CS"
+      ],
+      "header": "L17",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-17 ↔ 모듈 X1-38; V2 PCB: 헤더 L17·모듈 38번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant.h의 QSPI CS 기본 핀이지만 보드에 QSPI Flash가 실장되어 있지 않아 일반 핀으로 자유롭게 사용."
+    },
+    {
+      "arduino_pin": 18,
+      "name": "P0.18",
+      "mcu_pin": "P0.18",
+      "aliases": [
+        "D18",
+        "RESET",
+        "RST",
+        "nRESET",
+        "P0.18/RST"
+      ],
+      "header": "L19",
+      "functions": [
+        "RESET"
+      ],
+      "analog": null,
+      "onboard_use": "RESET 버튼 S5 + 10kΩ 풀업(R24), SWD 헤더 RST, 디버그 커넥터 J4-10(SB18)",
+      "status": "reserved",
+      "restrictions": "RESET 핀이라 다른 용도로 쓸 수 없습니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-19 ↔ 모듈 X1-59; V2 PCB 넷 P0.18: SW4(PCB 지정자)·R24·P3-5·SB18→J4-10, 헤더 L19; 부트로더 CONFIG_GPIO_AS_PINRESET; variant.h(nucode nrf52 1.0.2)",
+      "notes": "부트로더가 UICR PSELRESET으로 P0.18을 nRESET으로 고정. LOW로 만들면 보드가 리셋됨. PCB 지정자는 SW4지만 Pinmap.png/실크 표기는 S5 'RESET P0.18'."
+    },
+    {
+      "arduino_pin": 19,
+      "name": "P0.19",
+      "mcu_pin": "P0.19",
+      "aliases": [
+        "D19",
+        "PIN_QSPI_SCK"
+      ],
+      "header": "L20",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-20 ↔ 모듈 X1-60; V2 PCB: 헤더 L20·모듈 60번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant QSPI SCK 기본 핀이지만 Flash 미실장 → 자유 핀."
+    },
+    {
+      "arduino_pin": 20,
+      "name": "P0.20",
+      "mcu_pin": "P0.20",
+      "aliases": [
+        "D20",
+        "PIN_QSPI_IO0"
+      ],
+      "header": "L21",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-21 ↔ 모듈 X1-39; V2 PCB: 헤더 L21·모듈 39번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant QSPI IO0 기본 핀이지만 Flash 미실장 → 자유 핀."
+    },
+    {
+      "arduino_pin": 21,
+      "name": "P0.21",
+      "mcu_pin": "P0.21",
+      "aliases": [
+        "D21",
+        "PIN_QSPI_IO1"
+      ],
+      "header": "L22",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-22 ↔ 모듈 X1-61; V2 PCB: 헤더 L22·모듈 61번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant QSPI IO1 기본 핀이지만 Flash 미실장 → 자유 핀."
+    },
+    {
+      "arduino_pin": 22,
+      "name": "P0.22",
+      "mcu_pin": "P0.22",
+      "aliases": [
+        "D22",
+        "PIN_QSPI_IO2"
+      ],
+      "header": "L23",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-23 ↔ 모듈 X1-40; V2 PCB: 헤더 L23·모듈 40번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant QSPI IO2 기본 핀이지만 Flash 미실장 → 자유 핀."
+    },
+    {
+      "arduino_pin": 23,
+      "name": "P0.23",
+      "mcu_pin": "P0.23",
+      "aliases": [
+        "D23",
+        "PIN_QSPI_IO3"
+      ],
+      "header": "L24",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-24 ↔ 모듈 X1-62; V2 PCB: 헤더 L24·모듈 62번만 연결; BOM에 QSPI Flash 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "variant QSPI IO3 기본 핀이지만 Flash 미실장 → 자유 핀."
+    },
+    {
+      "arduino_pin": 24,
+      "name": "P0.24",
+      "mcu_pin": "P0.24",
+      "aliases": [
+        "D24",
+        "PIN_BUTTON3",
+        "BUTTON3",
+        "SW3",
+        "S3"
+      ],
+      "header": "L25",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "BUTTON"
+      ],
+      "analog": null,
+      "onboard_use": "버튼 S3 (누르면 GND)",
+      "status": "onboard",
+      "restrictions": "버튼 S3 전용이며 INPUT_PULLUP으로 읽어 LOW면 눌린 것입니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-25 ↔ 모듈 X1-41; V2 PCB 넷 P0.24: SW3-1/2, 헤더 L25, 모듈 41; 외부 풀업 없음; variant.h(nucode nrf52 1.0.2)",
+      "notes": "외부 풀업 저항 없음 → 반드시 INPUT_PULLUP."
+    },
+    {
+      "arduino_pin": 25,
+      "name": "P0.25",
+      "mcu_pin": "P0.25",
+      "aliases": [
+        "D25",
+        "PIN_BUTTON4",
+        "BUTTON4",
+        "SW4",
+        "S4"
+      ],
+      "header": "L26",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "BUTTON"
+      ],
+      "analog": null,
+      "onboard_use": "버튼 S4 (누르면 GND)",
+      "status": "onboard",
+      "restrictions": "버튼 S4 전용이며 INPUT_PULLUP으로 읽어 LOW면 눌린 것입니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-26 ↔ 모듈 X1-63; V2 PCB 넷 P0.25: SW5-1/2(PCB 지정자), 헤더 L26, 모듈 63; 외부 풀업 없음; 블록도 'SW4 P0.25'; variant.h(nucode nrf52 1.0.2)",
+      "notes": "외부 풀업 저항 없음 → 반드시 INPUT_PULLUP. PCB 부품 지정자는 SW5지만 회로도 블록도·Pinmap.png 표기는 SW4/S4."
+    },
+    {
+      "arduino_pin": 26,
+      "name": "P0.26",
+      "mcu_pin": "P0.26",
+      "aliases": [
+        "D26",
+        "SDA",
+        "PIN_WIRE_SDA",
+        "QWIIC_SDA"
+      ],
+      "header": "R7",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "I2C_SDA",
+        "QWIIC"
+      ],
+      "analog": null,
+      "onboard_use": "Qwiic J3-3 + 충전 IC BQ25186 SDA(I2C 0x6A), 4.7kΩ 풀업 2개(R10, R17)",
+      "status": "caution",
+      "restrictions": "I2C SDA 전용으로 쓰세요(보드 충전 IC 0x6A와 풀업 저항이 이미 연결됨).",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-25 ↔ 모듈 X1-16; V2 PCB 넷 P0.26: 헤더 R7, SB10→PMIC_SDA(U3-7, R10), SB16→MODULO_SDA(J3-3, R17); BOM SB10·SB16 실장; NUCODE 데모 BQ_SDA_PIN=26, 0x6A; variant.h(nucode nrf52 1.0.2)",
+      "notes": "합성 풀업 약 2.35 kΩ(3.3 V). I2C 스캔 시 0x6A(BQ25186)가 항상 보임 → 0x6A 주소 센서와 충돌. 일반 GPIO·아날로그 용도에는 부적합."
+    },
+    {
+      "arduino_pin": 27,
+      "name": "P0.27",
+      "mcu_pin": "P0.27",
+      "aliases": [
+        "D27",
+        "SCL",
+        "PIN_WIRE_SCL",
+        "QWIIC_SCL"
+      ],
+      "header": "R6",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "I2C_SCL",
+        "QWIIC"
+      ],
+      "analog": null,
+      "onboard_use": "Qwiic J3-4 + 충전 IC BQ25186 SCL(I2C 0x6A), 4.7kΩ 풀업 2개(R11, R18)",
+      "status": "caution",
+      "restrictions": "I2C SCL 전용으로 쓰세요(보드 충전 IC 0x6A와 풀업 저항이 이미 연결됨).",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-26 ↔ 모듈 X1-17; V2 PCB 넷 P0.27: 헤더 R6, SB9→PMIC_SCL(U3-8, R11), SB15→MODULO_SCL(J3-4, R18); BOM SB9·SB15 실장; variant.h(nucode nrf52 1.0.2)",
+      "notes": "합성 풀업 약 2.35 kΩ(3.3 V). 일반 GPIO·아날로그 용도에는 부적합."
+    },
+    {
+      "arduino_pin": 28,
+      "name": "P0.28",
+      "mcu_pin": "P0.28",
+      "aliases": [
+        "D28",
+        "A4",
+        "AIN4",
+        "PIN_A4"
+      ],
+      "header": "L5",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A4",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-5 ↔ 모듈 X1-5; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 29,
+      "name": "P0.29",
+      "mcu_pin": "P0.29",
+      "aliases": [
+        "D29",
+        "A5",
+        "AIN5",
+        "PIN_A5"
+      ],
+      "header": "L6",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A5",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-6 ↔ 모듈 X1-6; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 30,
+      "name": "P0.30",
+      "mcu_pin": "P0.30",
+      "aliases": [
+        "D30",
+        "A6",
+        "AIN6",
+        "PIN_A6"
+      ],
+      "header": "L7",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A6",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-7 ↔ 모듈 X1-7; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 31,
+      "name": "P0.31",
+      "mcu_pin": "P0.31",
+      "aliases": [
+        "D31",
+        "A7",
+        "AIN7",
+        "PIN_A7",
+        "PIN_VBAT"
+      ],
+      "header": "L9",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "ADC"
+      ],
+      "analog": "A7",
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "코드의 PIN_VBAT 상수가 이 핀을 가리키지만 실제 배터리 측정 핀은 A0(P0.02)입니다.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-9 ↔ 모듈 X1-8; V2 PCB: 헤더 L9·모듈 8번만 연결(배터리 회로 없음); variant.h PIN_VBAT=PIN_A7; variant.h(nucode nrf52 1.0.2)",
+      "notes": "일반 아날로그/디지털 핀으로 자유롭게 사용 가능. variant.h의 PIN_VBAT 정의는 Adafruit Feather 계열에서 온 것으로 NU40DK 회로와 다름."
+    },
+    {
+      "arduino_pin": 32,
+      "name": "P1.00",
+      "mcu_pin": "P1.00",
+      "aliases": [
+        "D32",
+        "SWO"
+      ],
+      "header": "R27",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-5 ↔ 모듈 X1-42; V2 PCB 넷 P1.0: 헤더 R27, 모듈 42, SB17→DBGSWO(J4-6); BOM SB17 실장; variant.h(nucode nrf52 1.0.2)",
+      "notes": "디버그 커넥터 J4의 SWO 핀에만 연결됨(디버거를 꽂지 않으면 영향 없음)."
+    },
+    {
+      "arduino_pin": 33,
+      "name": "P1.01",
+      "mcu_pin": "P1.01",
+      "aliases": [
+        "D33",
+        "RX",
+        "PIN_SERIAL1_RX",
+        "RX1"
+      ],
+      "header": "R28",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "UART_RX"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "Serial1 RX 기본 핀이라 Serial1을 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-4 ↔ 모듈 X1-43; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D0."
+    },
+    {
+      "arduino_pin": 34,
+      "name": "P1.02",
+      "mcu_pin": "P1.02",
+      "aliases": [
+        "D34",
+        "TX",
+        "PIN_SERIAL1_TX",
+        "TX1"
+      ],
+      "header": "R29",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "UART_TX"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "Serial1 TX 기본 핀이라 Serial1을 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-3 ↔ 모듈 X1-47; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D1."
+    },
+    {
+      "arduino_pin": 35,
+      "name": "P1.03",
+      "mcu_pin": "P1.03",
+      "aliases": [
+        "D35"
+      ],
+      "header": "R30",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-2 ↔ 모듈 X1-48; V2 PCB 넷 P1.3: 헤더 R30, 모듈 48, SB11(미실장)→PMIC_INT; variant.h(nucode nrf52 1.0.2)",
+      "notes": "충전 IC /INT와 SB11로 연결할 수 있으나 기본은 끊김(블록도 'Default not connected'). SB11을 단락하면 10 kΩ 풀업(R9)이 생김."
+    },
+    {
+      "arduino_pin": 36,
+      "name": "P1.04",
+      "mcu_pin": "P1.04",
+      "aliases": [
+        "D36"
+      ],
+      "header": "R31",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-1 ↔ 모듈 X1-49; V2 PCB 넷 P1.4: 헤더 R31, 모듈 49, SB12(미실장)→PMIC_PG; variant.h(nucode nrf52 1.0.2)",
+      "notes": "충전 IC /PG와 SB12로 연결할 수 있으나 기본은 끊김. SB12 단락 시 R8 풀업과 주황 LED 구동 회로가 함께 연결됨."
+    },
+    {
+      "arduino_pin": 37,
+      "name": "P1.05",
+      "mcu_pin": "P1.05",
+      "aliases": [
+        "D37"
+      ],
+      "header": "L29",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-29 ↔ 모듈 X1-50; V2 PCB 넷 P1.5: 헤더 L29, 모듈 50, SB13(미실장)→PMIC_CE; variant.h(nucode nrf52 1.0.2)",
+      "notes": "충전 IC /CE와 SB13으로 연결할 수 있으나 기본은 끊김(충전은 R13 풀다운으로 항상 허용)."
+    },
+    {
+      "arduino_pin": 38,
+      "name": "P1.06",
+      "mcu_pin": "P1.06",
+      "aliases": [
+        "D38"
+      ],
+      "header": "L28",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-28 ↔ 모듈 X1-51; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree Arduino 헤더 D5."
+    },
+    {
+      "arduino_pin": 39,
+      "name": "P1.07",
+      "mcu_pin": "P1.07",
+      "aliases": [
+        "D39"
+      ],
+      "header": "L27",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P1-27 ↔ 모듈 X1-52; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree Arduino 헤더 D6."
+    },
+    {
+      "arduino_pin": 40,
+      "name": "P1.08",
+      "mcu_pin": "P1.08",
+      "aliases": [
+        "D40"
+      ],
+      "header": "R26",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-6 ↔ 모듈 X1-23; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree Arduino 헤더 D7."
+    },
+    {
+      "arduino_pin": 41,
+      "name": "P1.09",
+      "mcu_pin": "P1.09",
+      "aliases": [
+        "D41"
+      ],
+      "header": "R25",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-7 ↔ 모듈 X1-24; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음)."
+    },
+    {
+      "arduino_pin": 42,
+      "name": "P1.10",
+      "mcu_pin": "P1.10",
+      "aliases": [
+        "D42"
+      ],
+      "header": "R24",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-8 ↔ 모듈 X1-1; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree Arduino 헤더 D8."
+    },
+    {
+      "arduino_pin": 43,
+      "name": "P1.11",
+      "mcu_pin": "P1.11",
+      "aliases": [
+        "D43"
+      ],
+      "header": "R23",
+      "functions": [
+        "GPIO",
+        "PWM"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-9 ↔ 모듈 X1-55; variant.h(nucode nrf52 1.0.2)",
+      "notes": "헤더 전용(온보드 연결 없음). NUCODE devicetree Arduino 헤더 D9."
+    },
+    {
+      "arduino_pin": 44,
+      "name": "P1.12",
+      "mcu_pin": "P1.12",
+      "aliases": [
+        "D44",
+        "SS"
+      ],
+      "header": "R22",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "SPI_SS"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "SPI 기본 CS 핀이라 SPI 장치를 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-10 ↔ 모듈 X1-56; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D10."
+    },
+    {
+      "arduino_pin": 45,
+      "name": "P1.13",
+      "mcu_pin": "P1.13",
+      "aliases": [
+        "D45",
+        "MOSI",
+        "PIN_SPI_MOSI"
+      ],
+      "header": "R21",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "SPI_MOSI"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "SPI 기본 MOSI 핀이라 SPI 장치를 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-11 ↔ 모듈 X1-2; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D11."
+    },
+    {
+      "arduino_pin": 46,
+      "name": "P1.14",
+      "mcu_pin": "P1.14",
+      "aliases": [
+        "D46",
+        "MISO",
+        "PIN_SPI_MISO"
+      ],
+      "header": "R20",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "SPI_MISO"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "SPI 기본 MISO 핀이라 SPI 장치를 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-12 ↔ 모듈 X1-57; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D12."
+    },
+    {
+      "arduino_pin": 47,
+      "name": "P1.15",
+      "mcu_pin": "P1.15",
+      "aliases": [
+        "D47",
+        "SCK",
+        "PIN_SPI_SCK"
+      ],
+      "header": "R19",
+      "functions": [
+        "GPIO",
+        "PWM",
+        "SPI_SCK"
+      ],
+      "analog": null,
+      "onboard_use": null,
+      "status": "free",
+      "restrictions": "SPI 기본 SCK 핀이라 SPI 장치를 쓸 때는 비워 두세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷리스트(P1/P2 헤더 패드) P2-13 ↔ 모듈 X1-3; variant.h(nucode nrf52 1.0.2)",
+      "notes": "온보드 연결 없음. NUCODE devicetree Arduino 헤더 D13."
+    },
+    {
+      "arduino_pin": null,
+      "name": "3V3",
+      "mcu_pin": null,
+      "aliases": [
+        "3.3V",
+        "3V",
+        "VMOD",
+        "VDD_MOD",
+        "VDD",
+        "VCC"
+      ],
+      "header": "R5",
+      "functions": [
+        "POWER"
+      ],
+      "analog": null,
+      "onboard_use": "TPS7A3701 LDO(U1) 3.3 V 출력 (R1 0Ω 경유 VDD_MOD)",
+      "status": "free",
+      "restrictions": "3.3V 출력 핀이며 센서 전체 합계 300mA 이하로 쓰세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷 VDD_MOD: 헤더 R5(P2-27), J3-2, J4-1, P3-1, 모듈 VDD; U1 TPS7A3701DRVR(R2 52.3k/R3 30.1k → 3.30 V); TPS7A37 데이터시트",
+      "notes": "보드 실크 표기 'VMOD'. LDO 정격 1 A지만 입력이 충전 IC 입력 제한(기본 500 mA)을 거치므로 보드 자체 소모를 빼면 약 450 mA가 상한(추정). 5 V를 넣지 마세요."
+    },
+    {
+      "arduino_pin": null,
+      "name": "VBUS",
+      "mcu_pin": null,
+      "aliases": [
+        "5V",
+        "USB5V",
+        "USB_5V"
+      ],
+      "header": "R1",
+      "functions": [
+        "POWER"
+      ],
+      "analog": null,
+      "onboard_use": "USB-C 5 V (FB1 페라이트 경유, 퓨즈 없음)",
+      "status": "caution",
+      "restrictions": "USB를 꽂았을 때만 5V가 나오며 GPIO에 직접 연결하면 안 됩니다.",
+      "voltage_max": 5,
+      "source": "V2 PCB 넷 VBUS: 헤더 R1(P2-31), FB1-2, D3 애노드, 모듈 VBUS(X1-30), SB3; J1 USB-C VBUS_RAW→FB1",
+      "notes": "배터리·VIN만으로 동작할 때는 0 V. USB 커넥터와 직결이라 이 핀으로 외부 전원을 넣으면 PC USB와 충돌할 수 있음 → 외부 전원은 VIN 사용. 5 V 모듈 합계 300 mA 이하 권장(USB 포트 한계, FB1 정격 확인 필요)."
+    },
+    {
+      "arduino_pin": null,
+      "name": "VIN",
+      "mcu_pin": null,
+      "aliases": [
+        "VEXT",
+        "EXT",
+        "VIN_EXT"
+      ],
+      "header": "R2",
+      "functions": [
+        "POWER"
+      ],
+      "analog": null,
+      "onboard_use": "외부 전원 입력 VEXT (D1 쇼트키 → BQ25186 IN, D5 15 V TVS)",
+      "status": "caution",
+      "restrictions": "외부 전원 입력 핀으로 5~12V를 넣을 수 있고 5V를 권장합니다.",
+      "voltage_max": 12,
+      "source": "V2 PCB 넷 VEXT: 헤더 R2(P2-30), D1(SBR2U60S1F-7), D5(CDSOD323-T15LC); 회로도 Pin Header 시트 'VEXT 5V - 12V INPUT'; BQ25186 데이터시트(입력 3.0~18 V, 절대최대 25 V)",
+      "notes": "보드 실크 표기 'VEXT'. 다이오드로 USB와 분리되어 USB와 동시에 연결해도 안전. 충전 IC가 선형 방식이라 전압이 높을수록 열이 많이 남 → 9~12 V에서는 큰 전류를 쓰지 마세요. 15 V 이상 금지(TVS)."
+    },
+    {
+      "arduino_pin": null,
+      "name": "VBAT",
+      "mcu_pin": null,
+      "aliases": [
+        "BAT",
+        "BATT",
+        "BAT+"
+      ],
+      "header": "R4",
+      "functions": [
+        "POWER"
+      ],
+      "analog": null,
+      "onboard_use": "리튬 배터리 + 단자 (J2와 직결, BQ25186 BAT)",
+      "status": "caution",
+      "restrictions": "1셀 리튬폴리머 배터리(3.0~4.2V) 전용 핀이라 다른 전원을 연결하지 마세요.",
+      "voltage_max": 4.2,
+      "source": "V2 PCB 넷 VBAT: 헤더 R4(P2-28), J2-1(V2), U3 BAT, D2 ESD9B5.0ST5G, R15; BQ25186 VBATREG 기본 4.2 V",
+      "notes": "충전 IC가 이 핀으로 충전 전압(4.2 V)을 내보냄 → 건전지·어댑터 연결 금지. 배터리 역극성 보호 없음."
+    },
+    {
+      "arduino_pin": null,
+      "name": "GND",
+      "mcu_pin": null,
+      "aliases": [
+        "G",
+        "-",
+        "0V",
+        "GROUND"
+      ],
+      "header": "L3",
+      "functions": [
+        "GND"
+      ],
+      "analog": null,
+      "onboard_use": "접지",
+      "status": "free",
+      "restrictions": null,
+      "voltage_max": null,
+      "source": "V2 PCB 넷 GND: 헤더 L3, L8, L13, L18, R3, R8, R13, R18, P3-3, J3-1, J4-3/5/9",
+      "notes": "외부 전원·모듈을 쓸 때는 GND를 반드시 공통으로 연결."
+    },
+    {
+      "arduino_pin": null,
+      "name": "SWCLK",
+      "mcu_pin": null,
+      "aliases": [
+        "SWDCLK",
+        "SWD_CLK"
+      ],
+      "header": "L30",
+      "functions": [
+        "SWD"
+      ],
+      "analog": null,
+      "onboard_use": "SWD 디버그 클럭 (J4-4, P3-4와 공유)",
+      "status": "reserved",
+      "restrictions": "디버거(SWD) 전용 핀이라 센서를 연결하지 마세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷 SWDCLK: 헤더 L30(P1-30), J4-4, P3-4, 모듈 45",
+      "notes": "NU-DAP/J-Link로 부트로더를 다시 쓸 때 사용. GPIO가 아님."
+    },
+    {
+      "arduino_pin": null,
+      "name": "SWDIO",
+      "mcu_pin": null,
+      "aliases": [
+        "SWD_IO"
+      ],
+      "header": "L31",
+      "functions": [
+        "SWD"
+      ],
+      "analog": null,
+      "onboard_use": "SWD 디버그 데이터 (J4-2, P3-2와 공유)",
+      "status": "reserved",
+      "restrictions": "디버거(SWD) 전용 핀이라 센서를 연결하지 마세요.",
+      "voltage_max": 3.3,
+      "source": "V2 PCB 넷 SWDIO: 헤더 L31(P1-31), J4-2, P3-2, 모듈 44",
+      "notes": "NU-DAP/J-Link로 부트로더를 다시 쓸 때 사용. GPIO가 아님."
+    }
+  ],
+  "buses": {
+    "i2c": [
+      {
+        "sda": 26,
+        "scl": 27,
+        "wire": "Wire",
+        "qwiic": true,
+        "notes": "Qwiic(J3)과 같은 버스. 보드에 4.7kΩ 풀업 2쌍(합성 약 2.35kΩ)과 충전 IC BQ25186(주소 0x6A)이 항상 연결됨. 0x6A 주소 센서와 충돌."
+      }
+    ],
+    "spi": [
+      {
+        "mosi": 45,
+        "miso": 46,
+        "sck": 47,
+        "ss": 44,
+        "notes": "SPI 기본 핀(P1.13/P1.14/P1.15/P1.12). 온보드 SPI 장치 없음."
+      }
+    ],
+    "uart": [
+      {
+        "rx": 33,
+        "tx": 34,
+        "serial": "Serial1",
+        "notes": "하드웨어 UART 기본 핀(P1.01/P1.02). PC와의 통신은 USB 'Serial' 사용."
+      },
+      {
+        "rx": 8,
+        "tx": 6,
+        "serial": "Serial2",
+        "notes": "variant.h 정의(UARTE1, P0.08/P0.06). 온보드 연결 없음. NUCODE 공식 데모는 Serial1.setPins(8, 6)으로 같은 핀을 UART 로그용으로 사용."
+      }
+    ]
+  },
+  "sources": [
+    "NU40-DK-Basic-V2 Altium 설계(2026-11-01): PcbDoc 패드-넷 추출(Pads6/Nets6/Components6), 실크 문자(Texts6), 보드 외곽 Gerber(80.0 × 21.0 mm). 원본은 저장소에 넣지 않음",
+    "BOM: Bill of Materials-NU40-DK-Basic(Default).xlsx, (NU40-DK-C).xlsx - 부품 값·제조사, 솔더브리지 실장 SB4/5/6/9/10/14/15/16/17/18(0R), 미실장 SB1/2/3/7/8/11/12/13",
+    "이전 설계 비교: NU40-DK-Basic(2026-07-02, 2026-04-05) PcbDoc - 헤더·모듈·Qwiic·SWD 넷은 V2와 동일, 배터리 커넥터 J2 핀 순서만 다름",
+    "공개 보드 자료 ZIP: NU40-DK-Basic.pdf(6쪽 회로도, 2026-07-02 출력 = V1) → knowledge/board/schematic.pdf, Pinmap.png → knowledge/board/pinout.png",
+    "NUCODE nrf52 코어 1.0.2: variants/nu40dk_nrf52840/variant.h·variant.cpp, boards.txt, platform.txt, programmers.txt, bootloader/NU40DK_nRF52840/",
+    "NUCODE WIKI(2026-12-04): dks/nu-40-dk, downloads/nu-40-dk, modules/nu-40",
+    "NUCODE 공식 예제 github.com/Nucode01/Arduino-Battery_ADC_DMA: LED active low, 버튼 INPUT_PULLUP, VBAT_MON=P0.02/AIN0, BQ25186 I2C 0x6A(P0.26/P0.27), OLED P0.09/P0.10",
+    "NUCODE devicetree github.com/Nucode01/NU40_Devkit-devicetree (nu40_b_dev02) - Arduino 헤더 매핑 참고",
+    "TI BQ25186 데이터시트 SLUSF69A(2025-01), TI TPS7A37 데이터시트 SBVS220C",
+    "Adafruit_nRF52_Bootloader 커밋 6a9a6a3 Makefile(설치된 부트로더 0.9.2-29-g6a9a6a3의 빌드 기준): CONFIG_GPIO_AS_PINRESET, CONFIG_NFCT_PINS_AS_GPIOS"
+  ],
+  "discrepancies": [
+    "VBAT 측정 핀: variant.h는 PIN_VBAT=A7(P0.31)이지만 실제 회로는 P0.02(A0)다(VBAT→R15 470kΩ→VBAT_MON→SB14(실장)→P0.02, R16 1MΩ 접지, C20 100nF). P0.31은 헤더 전용 핀. 배터리 전압 = ADC 전압 × 1.47. pinmap은 회로 기준으로 작성.",
+    "LED 극성: variant.h LED_STATE_ON=1(HIGH=켜짐)이지만 회로는 active-low다(GPIO→100Ω→NC7WZ14 인버터→EMH60 NPN→LED). 근거: 블록도 'LED1 (Active Low)', Pinmap.png 'Negative logic', NUCODE 공식 데모 'NU40DK LEDs are active low', 부트로더 포크 LED_STATE_ON 0. 영향: 부팅 직후 initVariant()가 LED 4개를 모두 켬, ledOn()/ledOff()와 Bluefruit 연결 LED가 반대로 동작. 실보드 확인 완료(2026-12-09): LED1에만 LOW → 1개만 점등, led_sequence 정상.",
+    "QSPI Flash: variant.h에 PIN_QSPI_*가 있고 참고 문서는 '외부 Flash'라고 했지만 V2 BOM·PCB에 QSPI Flash가 없다. P0.17, P0.19~P0.23은 헤더와 모듈에만 연결된 자유 핀.",
+    "P0.00/P0.01 헤더 패드: 실크와 Pinmap.png는 P0.00/P0.01로 표기하지만 SB2/SB7이 미실장이라 헤더 패드는 MCU와 연결되어 있지 않다. MCU 핀은 SB4/SB5로 32.768 kHz 크리스털 Y1에 연결(variant USE_LFXO).",
+    "배터리 커넥터 J2 극성: V2(2026-11-01) 설계는 1번=VBAT(+), 2번=GND이고, V1(2026-07-02 설계와 공개 회로도 PDF)은 1번=GND, 2번=VBAT로 반대다. 실크(+/− 또는 BAT+/BAT−)는 각 버전에 맞게 인쇄됨. WIKI는 'V1·V2 핀 배치 동일'이라고만 적혀 있음. 수업용 보드의 리비전(실크 'NU40DK-Basic-V2' 유무) 확인 필요.",
+    "I2C 버스 공유: 초안·참고 문서는 P0.26/P0.27을 자유 핀으로 보았지만 충전 IC BQ25186(I2C 0x6A)과 4.7kΩ 풀업 2쌍(R10/R11, R17/R18)이 SB9/SB10/SB15/SB16(모두 실장)으로 항상 연결되어 있다. I2C 스캐너에 0x6A가 항상 보이고 0x6A 주소 센서(예: LSM6DS3 계열 기본 주소)와 충돌한다. status를 caution으로 변경.",
+    "NFC 핀(P0.09/P0.10): 코어의 boards.txt/platform.txt에는 CONFIG_NFCT_PINS_AS_GPIOS가 없다. 다만 설치된 부트로더(Adafruit 0.9.2-29-g6a9a6a3 기반)의 기본 빌드 옵션이 UICR NFCPINS를 GPIO로 설정하고, NUCODE 데모도 두 핀을 OLED I2C로 쓴다. 실보드 확인 완료(2026-12-09, board_selftest): UICR NFCPINS = GPIO 모드.",
+    "전원 핀 이름: Pinmap.png는 'VIN', '3V3'이지만 보드 실크는 'VEXT', 'VMOD'다(같은 핀). aliases에 둘 다 등록.",
+    "LED 이름: Pinmap.png 실크 그림은 LED0~LED3, 코드(variant)와 회로도는 LED1~LED4(PIN_LED1~4). P0.13=LED1(그림 LED0).",
+    "버튼 지정자: 회로도 블록도·Pinmap.png는 S4=P0.25, S5=RESET인데 PCB 부품 지정자는 SW4=RESET(P0.18), SW5=P0.25다. 문서는 그림 표기(S1~S4, S5=RESET)를 따른다.",
+    "SWD 보조 헤더 P3 순서: 참고 문서의 '3V3, SWDIO, GND, SWCLK, RST'는 1번부터의 순서이고, USB를 위로 둔 위→아래 순서는 RST(P0.18), SWCLK, GND, SWDIO, 3V3이다(1번이 보드 끝쪽).",
+    "참고 문서의 'J-Link UART RX/TX 8, 6 (디버그 CDC)'는 nRF52840 DK(PCA10056) 설명이다. NU40DK에는 J-Link OB가 없으며 P0.06/P0.08은 일반 핀(variant Serial2 정의)이다.",
+    "variant.h NUM_ANALOG_INPUTS=6이지만 A0~A7 8개가 정의되어 있다(실제 아날로그 핀 8개).",
+    "충전 전류: BQ25186 리셋 기본값 ICHG=10 mA(레지스터 0x04=0x05), 입력 전류 제한 500 mA, 6시간 안전 타이머, 160초 I2C 워치독(레지스터 기본값 복귀). 코어·부트로더 모두 충전 IC를 설정하지 않으므로 기본 상태에서 충전이 매우 느릴 수 있다. 실측 확인 필요.",
+    "platform.txt의 bootburn 경로는 '{variant}_bootloader-0.9.1_s140_6.1.1'인데 실제 파일은 bootloader/NU40DK_nRF52840/NU40DK_nRF52840_bootloader-0.9.2_s140_6.1.1.hex라서 Arduino IDE '부트로더 굽기'는 파일을 찾지 못할 것으로 보인다(미실행).",
+    "WIKI가 안내하는 부트로더 저장소(chcbaram/Adafruit_nRF52_Bootloader, baram 브랜치 baram_nu40_devkit)는 PID 0x00B4 'BARAM-NU40'인데, 설치 코어의 hex는 'Board-ID: NU40DK-v2', PID 0x00AC다. 설치 hex의 정확한 빌드 소스와 DFU 버튼 매핑은 확인 필요.",
+    "NUCODE devicetree(nu40_b_dev02)는 nRF52840 DK 설정을 복사한 형태로 LED를 GPIO_ACTIVE_HIGH, QSPI를 okay로 두었다. 실제 회로(LED active-low, QSPI Flash 없음)와 다르다."
+  ]
+}

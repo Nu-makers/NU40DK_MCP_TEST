@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BOARD_URL: https://raw.githubusercontent.com/Nucode01/Adafruit_nRF52_Arduino/refs/heads/master/package_nuduino_index.json
+  CORE: nucode:nrf52
+
+jobs:
+  server:
+    name: MCP 서버 빌드·테스트
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: npm ci
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+
+      - name: 지식 베이스 검증 (센서 카탈로그·예제·핀맵 일관성)
+        run: node scripts/validate-knowledge.cjs
+
+      - name: 빌드 + 단위 테스트 (npm test = build + node --test test/*.test.mjs)
+        working-directory: server
+        env:
+          NU40_NO_BROWSER: "1"
+        run: npm test
+
+      - name: MCP 연결 점검 (smoke-client - 실제 클라이언트로 서버 실행, 업로드 없음)
+        working-directory: server
+        run: node test/smoke-client.mjs
+
+      - name: AI 도구 등록 스크립트 (가짜 홈 폴더, dry-run)
+        run: |
+          node scripts/register-clients.mjs --clients=all --home="$RUNNER_TEMP/fakehome" --dry-run
+          node scripts/register-clients.mjs --clients=all --home="$RUNNER_TEMP/fakehome" --yes
+          node scripts/register-clients.mjs --clients=all --home="$RUNNER_TEMP/fakehome" --uninstall --yes
+
+      - name: MCP 번들(.mcpb) 만들기
+        run: node scripts/build-mcpb.mjs --no-build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nu40-mcpb
+          path: dist/nu40.mcpb
+          if-no-files-found: error
+
+  examples:
+    name: 예제 일괄 컴파일 (nucode:nrf52:nu40dk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      # Linux에서는 보드 패키지가 컴파일 중에 adafruit-nrfutil(DFU zip 생성)을 PATH에서 찾는다
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: adafruit-nrfutil 설치
+        run: pip install adafruit-nrfutil
+
+      - name: Arduino 데이터 캐시
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino15-${{ runner.os }}-${{ hashFiles('knowledge/libraries.json') }}-v1
+          restore-keys: arduino15-${{ runner.os }}-
+
+      - name: 보드 주소 등록 + 보드 패키지 설치
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls "$BOARD_URL"
+          arduino-cli core update-index
+          arduino-cli core install "$CORE"
+          arduino-cli core list
+
+      - name: 예제 일괄 컴파일
+        run: node scripts/compile-examples.mjs --install-libs

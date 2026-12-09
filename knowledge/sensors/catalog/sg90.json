@@ -1,0 +1,90 @@
+{
+  "id": "sg90",
+  "name": "서보모터 (SG90 / MG90S)",
+  "name_en": "SG90 Micro Servo Motor",
+  "aliases": [
+    "SG90",
+    "MG90S",
+    "서보",
+    "서보모터",
+    "servo",
+    "micro servo",
+    "9g servo",
+    "MG996R"
+  ],
+  "category": "actuator",
+  "interface": [
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 4.8,
+    "max_v": 6,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "PWM",
+      "role": "signal",
+      "description": "주황/노랑 선: 각도 신호"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "빨강 선: 전원 5V"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "갈색/검정 선: GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "PWM",
+      "board": 42,
+      "note": "3.3V 신호로 동작"
+    },
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "서보 1개까지. 여러 개는 외부 5V"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "Servo",
+    "include": "Servo.h",
+    "version": "1.1.2",
+    "verified_compile": true,
+    "alternatives": [
+      "Adafruit PWM Servo Driver Library (PCA9685, 서보 여러 개)"
+    ]
+  },
+  "example": "servo_sweep",
+  "cautions": [
+    "서보 전원은 VBUS(5V)에 연결하세요. 3V3 에 연결하면 힘이 약하고 보드가 리셋될 수 있습니다.",
+    "Servo 라이브러리는 NU40DK 코어에 들어 있습니다. 라이브러리 관리자에서 다른 Servo 를 설치하지 마세요.",
+    "서보가 움직일 때 순간 전류가 큽니다(최대 약 0.7A). 2개 이상은 외부 5V 전원을 쓰고 GND 를 보드와 공통으로 연결하세요.",
+    "Servo 는 PWM 하드웨어 하나를 씁니다. tone, NeoPixel 과 같이 쓸 때 PWM 개수를 확인하세요."
+  ],
+  "beginner_tip": "write(90) 이 가운데입니다. 손으로 억지로 돌리면 기어가 망가지니 주의하세요.",
+  "ideas": [
+    "자동 문 열림 장치",
+    "조이스틱 팬/틸트",
+    "포인터 게이지(온도를 각도로 표시)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 servo_sweep 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

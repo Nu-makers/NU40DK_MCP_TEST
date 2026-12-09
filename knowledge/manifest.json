@@ -1,0 +1,14 @@
+{
+  "name": "nu40-knowledge",
+  "version": "2026.12.04",
+  "updated": "2026-12-04",
+  "board": "NU40DK (NUCODE NU-40 DK, Nordic nRF52840)",
+  "fqbn": "nucode:nrf52:nu40dk",
+  "sources": [
+    { "title": "NUCODE WIKI - NU Series", "url": "https://nucode.gitbook.io/nuseries", "note": "knowledge/wiki/ 스냅샷, scripts/sync-wiki.mjs로 갱신" },
+    { "title": "NUCODE Arduino 보드 패키지 (NUBoards nRF52)", "url": "https://raw.githubusercontent.com/Nucode01/Adafruit_nRF52_Arduino/refs/heads/master/package_nuduino_index.json", "note": "variant nu40dk_nrf52840 (core 1.0.2)" },
+    { "title": "NU40-DK-Basic-V2 회로도·BOM (Altium)", "note": "핀·전원 정보 추출, 원본 설계 파일은 저장소에 포함하지 않음" },
+    { "title": "Nordic nRF52840 Product Specification", "url": "https://docs.nordicsemi.com/bundle/ps_nrf52840/page/keyfeatures_html5.html", "note": "knowledge/board/datasheet/ 섹션별 요약" },
+    { "title": "NU-40 DK 보드 사용 안내 자료(기존 프롬프트 참고용.md)", "note": "설치 절차, 문제 해결, 응용 사례" }
+  ]
+}

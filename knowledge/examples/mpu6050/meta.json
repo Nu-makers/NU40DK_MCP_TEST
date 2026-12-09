@@ -1,0 +1,24 @@
+{
+  "title": "MPU6050 6축 센서",
+  "description": "MPU6050(GY-521)의 가속도·자이로 값을 출력합니다. 주소 0x68.",
+  "sensors": [
+    "mpu6050"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Adafruit MPU6050",
+    "Adafruit BusIO",
+    "Adafruit Unified Sensor"
+  ],
+  "pins": {
+    "SDA": 26,
+    "SCL": 27
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 62564 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

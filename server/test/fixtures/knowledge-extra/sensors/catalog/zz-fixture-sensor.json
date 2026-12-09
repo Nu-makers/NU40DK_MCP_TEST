@@ -1,0 +1,28 @@
+{
+  "id": "zz-fixture-sensor",
+  "name": "테스트용 센서",
+  "name_en": "Fixture Sensor",
+  "aliases": ["ZZ-FIXTURE-9000"],
+  "category": "other",
+  "interface": ["digital-in", "analog"],
+  "supply": { "min_v": 3.3, "max_v": 5, "recommended": "3V3" },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    { "name": "VCC", "role": "vcc" },
+    { "name": "GND", "role": "gnd" },
+    { "name": "DO", "role": "digital" },
+    { "name": "AO", "role": "analog" }
+  ],
+  "default_wiring": [
+    { "module_pin": "VCC", "board": "3V3" },
+    { "module_pin": "GND", "board": "GND" },
+    { "module_pin": "DO", "board": 42, "note": "디지털 출력" },
+    { "module_pin": "AO", "board": 3, "note": "아날로그 출력 (A1)" }
+  ],
+  "library": null,
+  "example": null,
+  "cautions": ["테스트용 주의"],
+  "beginner_tip": "테스트용 팁",
+  "verified": { "compile": false, "hardware": false, "note": "test fixture" }
+}

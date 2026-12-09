@@ -1,0 +1,137 @@
+{
+  "id": "tb6612fng",
+  "name": "모터 드라이버 (TB6612FNG)",
+  "name_en": "TB6612FNG Dual Motor Driver",
+  "aliases": [
+    "TB6612FNG",
+    "TB6612",
+    "모터 드라이버",
+    "DC 모터 드라이버",
+    "motor driver"
+  ],
+  "category": "actuator",
+  "interface": [
+    "digital-out",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 2.7,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VM",
+      "role": "other",
+      "description": "모터 전원 (4.5~13.5V, 외부)"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "로직 전원 (2.7~5.5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "PWMA",
+      "role": "signal",
+      "description": "모터 A 속도 (PWM)"
+    },
+    {
+      "name": "AIN1",
+      "role": "digital",
+      "description": "모터 A 방향 1"
+    },
+    {
+      "name": "AIN2",
+      "role": "digital",
+      "description": "모터 A 방향 2"
+    },
+    {
+      "name": "STBY",
+      "role": "digital",
+      "description": "대기 해제 (HIGH 여야 동작)"
+    },
+    {
+      "name": "BIN1",
+      "role": "digital",
+      "description": "모터 B 방향 1"
+    },
+    {
+      "name": "BIN2",
+      "role": "digital",
+      "description": "모터 B 방향 2"
+    },
+    {
+      "name": "PWMB",
+      "role": "signal",
+      "description": "모터 B 속도 (PWM)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND",
+      "note": "모터 배터리 - 와 공통"
+    },
+    {
+      "module_pin": "PWMA",
+      "board": 42
+    },
+    {
+      "module_pin": "AIN1",
+      "board": 43
+    },
+    {
+      "module_pin": "AIN2",
+      "board": 40
+    },
+    {
+      "module_pin": "STBY",
+      "board": 41
+    },
+    {
+      "module_pin": "BIN1",
+      "board": 35
+    },
+    {
+      "module_pin": "BIN2",
+      "board": 36
+    },
+    {
+      "module_pin": "PWMB",
+      "board": 32
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int PWMA = 42, AIN1 = 43, AIN2 = 40, STBY = 41;\nconst int BIN1 = 35, BIN2 = 36, PWMB = 32;\n\nvoid motor(int pwm, int in1, int in2, int speed) {   // speed: -255 ~ 255\n  digitalWrite(in1, speed > 0);\n  digitalWrite(in2, speed < 0);\n  analogWrite(pwm, abs(speed));\n}\n\nvoid setup() {\n  int pins[] = { PWMA, AIN1, AIN2, STBY, BIN1, BIN2, PWMB };\n  for (int p : pins) pinMode(p, OUTPUT);\n  digitalWrite(STBY, HIGH);          // 드라이버 켜기\n}\n\nvoid loop() {\n  motor(PWMA, AIN1, AIN2, 180);  motor(PWMB, BIN1, BIN2, 180);  delay(2000);\n  motor(PWMA, AIN1, AIN2, 0);    motor(PWMB, BIN1, BIN2, 0);    delay(1000);\n  motor(PWMA, AIN1, AIN2, -180); motor(PWMB, BIN1, BIN2, -180); delay(2000);\n  motor(PWMA, AIN1, AIN2, 0);    motor(PWMB, BIN1, BIN2, 0);    delay(1000);\n}\n",
+  "cautions": [
+    "VM(모터 전원)은 외부 배터리에 연결하고, VCC(로직)는 3V3 에 연결하세요.",
+    "STBY 를 HIGH 로 만들지 않으면 모터가 돌지 않습니다.",
+    "채널당 연속 1.2A 까지입니다. 큰 모터는 쓸 수 없습니다."
+  ],
+  "beginner_tip": "L298N 보다 작고 효율이 좋으며 3.3V 로직에 잘 맞습니다.",
+  "ideas": [
+    "소형 로봇 자동차",
+    "BLE 원격 조종 자동차"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

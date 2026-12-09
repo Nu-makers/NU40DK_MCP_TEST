@@ -1,0 +1,23 @@
+{
+  "title": "DHT11 온습도 센서",
+  "description": "DHT11(KY-015)의 온도·습도를 2초마다 출력합니다. DHTTYPE 을 바꾸면 DHT22 도 됩니다.",
+  "sensors": [
+    "dht11",
+    "dht22"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "DHT sensor library",
+    "Adafruit Unified Sensor"
+  ],
+  "pins": {
+    "DATA": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 56028 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

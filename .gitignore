@@ -1,0 +1,43 @@
+# 의존성·빌드 결과
+node_modules/
+server/dist/
+dist/
+*.mcpb
+*.tsbuildinfo
+build/
+.build/
+
+# 설정 파일 백업 (register-clients.mjs) / 임시 파일
+*.bak-*
+.bak-*
+*.nu40-tmp-*
+
+# Arduino 빌드 산출물
+*.hex
+*.elf
+*.bin
+!firmware/bootloader/*.hex
+!firmware/bootloader/*.zip
+
+# 로그·작업용
+*.log
+npm-debug.log*
+scratch/
+.scratch/
+tmp/
+.env
+.env.*
+
+# OS·편집기
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# 내부 기획 문서 (저장소에 올리지 않음)
+/NU40DK 로컬 MCP 기반 바이브코딩 교육 환경 기획안.md
+/기존 프롬프트 참고용.md
+# 공식 보드 그림 원본(AVIF) — 같은 그림이 knowledge/board/pinout.png 에 있음
+/NU40DK_image.avif

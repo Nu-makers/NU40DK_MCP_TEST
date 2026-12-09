@@ -1,0 +1,106 @@
+{
+  "id": "lcd1602-i2c",
+  "name": "LCD1602 I2C (PCF8574 백팩)",
+  "name_en": "LCD1602 with I2C Backpack (PCF8574)",
+  "aliases": [
+    "LCD1602",
+    "1602 LCD",
+    "LCD 16x2",
+    "I2C LCD",
+    "캐릭터 LCD",
+    "PCF8574",
+    "LCD2004",
+    "liquid crystal"
+  ],
+  "category": "display",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 5.5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": true,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 5V (3.3V 에서는 글자가 거의 안 보임)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "LCD 는 5V 필요"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "I2C 레벨 시프터(BSS138) 3.3V 쪽을 거쳐 연결"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "I2C 레벨 시프터(BSS138) 3.3V 쪽을 거쳐 연결"
+    }
+  ],
+  "i2c_addresses": [
+    "0x27",
+    "0x3F"
+  ],
+  "library": {
+    "name": "LiquidCrystal I2C",
+    "include": "LiquidCrystal_I2C.h",
+    "version": "1.1.2",
+    "verified_compile": true,
+    "alternatives": [
+      "hd44780",
+      "LiquidCrystal_PCF8574"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n\nLiquidCrystal_I2C lcd(0x27, 16, 2);   // 주소 0x27 (안 되면 0x3F), 16칸 2줄\n\nvoid setup() {\n  lcd.init();\n  lcd.backlight();\n  lcd.setCursor(0, 0);\n  lcd.print(\"Hello NU40DK\");\n}\n\nvoid loop() {\n  lcd.setCursor(0, 1);\n  lcd.print(millis() / 1000);\n  lcd.print(\" sec   \");\n  delay(500);\n}\n",
+  "cautions": [
+    "LCD 는 5V 가 필요해 VCC 를 VBUS 에 연결합니다. 이때 백팩의 풀업 저항 때문에 SDA/SCL 이 5V 가 됩니다. I2C 레벨 시프터(BSS138 양방향)를 꼭 쓰세요.",
+    "레벨 시프터가 없으면 OLED(SSD1306)처럼 3.3V 로 동작하는 디스플레이를 쓰는 것이 안전합니다.",
+    "글자가 안 보이면 백팩 뒷면 파란 가변저항(명암)을 드라이버로 돌리세요.",
+    "한글은 표시되지 않습니다(영문·숫자·일본어 가나만).",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "주소는 PCF8574T 칩이면 0x27, PCF8574AT 면 0x3F 입니다. i2c_scanner 로 확인하세요.",
+  "ideas": [
+    "온습도 표시기",
+    "점수판"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

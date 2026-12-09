@@ -1,0 +1,21 @@
+{
+  "title": "초음파 거리 측정 (HC-SR04)",
+  "description": "HC-SR04 로 거리를 cm 로 출력합니다. Echo 는 1kΩ/2kΩ 분압 필수.",
+  "sensors": [
+    "hc-sr04"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "TRIG": 43,
+    "ECHO": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 55220 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

@@ -1,0 +1,93 @@
+{
+  "id": "ds18b20",
+  "name": "디지털 온도 센서 DS18B20",
+  "name_en": "DS18B20 Digital Temperature Sensor (KY-001)",
+  "aliases": [
+    "KY-001",
+    "KY001",
+    "DS18B20",
+    "18B20",
+    "디지털 온도",
+    "온도 센서",
+    "방수 온도 센서",
+    "1-Wire 온도",
+    "temperature"
+  ],
+  "category": "environment",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "onewire"
+  ],
+  "supply": {
+    "min_v": 3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "DQ (1-Wire 데이터)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "1-Wire 데이터. 모듈에 4.7kΩ 풀업이 있음"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "DallasTemperature",
+    "include": "DallasTemperature.h",
+    "version": "4.0.6",
+    "verified_compile": true,
+    "alternatives": [
+      "OneWire (필수 의존)"
+    ]
+  },
+  "example": "ds18b20",
+  "uno_conversion": "매뉴얼(Uno) 예제는 DQ 를 D2 또는 D10 에 연결합니다 → NU40DK 에서는 42번 핀(P1.10)을 쓰세요: OneWire oneWire(42);. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "\"DallasTemperature\" 와 \"OneWire\" 라이브러리를 둘 다 설치해야 합니다.",
+    "낱개 센서(방수 프로브 포함)는 DQ 와 3V3 사이에 4.7kΩ 풀업 저항이 꼭 필요합니다. KY-001 모듈은 저항이 붙어 있습니다.",
+    "-127°C 가 나오면 센서를 못 찾은 것입니다. 배선과 풀업 저항을 확인하세요."
+  ],
+  "beginner_tip": "선 하나(42번)에 DS18B20 여러 개를 함께 연결할 수 있습니다. getTempCByIndex(0), (1)... 로 차례로 읽으세요.",
+  "ideas": [
+    "물 온도 측정기(방수 프로브)",
+    "온도가 높으면 부저 경고",
+    "BLE 로 스마트폰에 온도 전송"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 ds18b20 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

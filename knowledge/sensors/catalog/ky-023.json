@@ -1,0 +1,105 @@
+{
+  "id": "ky-023",
+  "name": "조이스틱 모듈",
+  "name_en": "Dual Axis Joystick Module (KY-023)",
+  "aliases": [
+    "KY-023",
+    "KY023",
+    "조이스틱",
+    "아날로그 조이스틱",
+    "joystick",
+    "thumb joystick",
+    "XY 조이스틱"
+  ],
+  "category": "input",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "analog",
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "+5V",
+      "role": "vcc",
+      "description": "전원 (NU40DK 에서는 3V3 에 연결!)"
+    },
+    {
+      "name": "VRx",
+      "role": "analog",
+      "description": "X축 위치 (가운데 ≈ 512)"
+    },
+    {
+      "name": "VRy",
+      "role": "analog",
+      "description": "Y축 위치"
+    },
+    {
+      "name": "SW",
+      "role": "digital",
+      "description": "누름 버튼 (누르면 LOW, 풀업 필요)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "+5V",
+      "board": "3V3",
+      "note": "인쇄는 +5V 지만 반드시 3V3"
+    },
+    {
+      "module_pin": "VRx",
+      "board": 3,
+      "note": "A1"
+    },
+    {
+      "module_pin": "VRy",
+      "board": 4,
+      "note": "A2"
+    },
+    {
+      "module_pin": "SW",
+      "board": 42,
+      "note": "INPUT_PULLUP"
+    }
+  ],
+  "library": null,
+  "example": "joystick",
+  "uno_conversion": "매뉴얼(Uno) 예제는 VRx=A0, VRy=A1, SW=D2 를 씁니다 → NU40DK 에서는 VRx=A1(3), VRy=A2(4), SW=42 를 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요. NU40DK 의 A0(2번 핀)은 배터리 전압 측정 전용이라 센서에 쓰면 안 됩니다.",
+  "cautions": [
+    "+5V 라고 인쇄되어 있어도 3V3 에 연결하세요. 5V 에 연결하면 아날로그 입력에 5V 가 들어가 보드가 상할 수 있습니다.",
+    "SW 버튼에는 풀업 저항이 없습니다. pinMode(42, INPUT_PULLUP) 을 꼭 쓰세요.",
+    "가운데 값이 정확히 512 가 아닐 수 있습니다. 시작할 때 값을 읽어 기준으로 삼으세요."
+  ],
+  "beginner_tip": "X·Y 값 0~1023 을 map() 으로 -100~100 이나 서보 각도 0~180 으로 바꿔 쓰면 편합니다.",
+  "ideas": [
+    "서보 2개로 팬/틸트 조종",
+    "OLED 위 점 움직이기 게임",
+    "BLE 게임패드"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 joystick 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

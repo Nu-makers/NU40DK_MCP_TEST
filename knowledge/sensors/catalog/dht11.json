@@ -1,0 +1,97 @@
+{
+  "id": "dht11",
+  "name": "온습도 센서 DHT11",
+  "name_en": "DHT11 Temperature & Humidity Sensor (KY-015)",
+  "aliases": [
+    "KY-015",
+    "KY015",
+    "DHT11",
+    "DHT-11",
+    "온습도",
+    "온습도 센서",
+    "습도 센서",
+    "온도 습도",
+    "humidity",
+    "temperature humidity"
+  ],
+  "category": "environment",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "single-wire"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "DATA (DHT 전용 단선 통신)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "DATA. 모듈에 풀업 저항이 있음"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "DHT sensor library",
+    "include": "DHT.h",
+    "version": "1.4.7",
+    "verified_compile": true,
+    "alternatives": [
+      "Adafruit Unified Sensor (필수 의존)",
+      "DHTStable"
+    ]
+  },
+  "example": "dht11",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D2 또는 D8 에 씁니다 → NU40DK 에서는 #define DHTPIN 42 로 바꾸세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "1초에 한 번보다 자주 읽으면 실패(nan)합니다. 2초 간격을 지키세요.",
+    "\"DHT sensor library\" 와 \"Adafruit Unified Sensor\" 를 함께 설치해야 합니다.",
+    "모듈이 아닌 낱개 4핀 센서는 DATA 와 VCC 사이에 10kΩ 풀업 저항이 필요합니다.",
+    "3.3V 에서는 선을 짧게(20cm 이내) 하세요. 길면 읽기 실패가 늘어납니다."
+  ],
+  "beginner_tip": "값이 nan 이면 배선 문제입니다. S·+·- 순서를 다시 확인하세요. DHT11 은 정수 단위로만 나옵니다.",
+  "ideas": [
+    "교실 온습도 모니터",
+    "습도가 높으면 LED 경고",
+    "OLED 에 온습도 표시",
+    "BLE 로 스마트폰에 전송"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 dht11 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

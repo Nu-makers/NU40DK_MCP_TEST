@@ -1,0 +1,128 @@
+{
+  "id": "l298n",
+  "name": "모터 드라이버 (L298N)",
+  "name_en": "L298N Dual H-Bridge Motor Driver",
+  "aliases": [
+    "L298N",
+    "L298",
+    "모터 드라이버",
+    "DC 모터 드라이버",
+    "motor driver",
+    "H-bridge",
+    "H브리지"
+  ],
+  "category": "actuator",
+  "interface": [
+    "digital-out",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 7,
+    "max_v": 12,
+    "recommended": "VIN"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "ENA",
+      "role": "signal",
+      "description": "모터 A 속도 (PWM). 점퍼를 빼고 연결"
+    },
+    {
+      "name": "IN1",
+      "role": "digital",
+      "description": "모터 A 방향 1"
+    },
+    {
+      "name": "IN2",
+      "role": "digital",
+      "description": "모터 A 방향 2"
+    },
+    {
+      "name": "IN3",
+      "role": "digital",
+      "description": "모터 B 방향 1"
+    },
+    {
+      "name": "IN4",
+      "role": "digital",
+      "description": "모터 B 방향 2"
+    },
+    {
+      "name": "ENB",
+      "role": "signal",
+      "description": "모터 B 속도 (PWM)"
+    },
+    {
+      "name": "+12V",
+      "role": "other",
+      "description": "모터 전원 (외부 7~12V 배터리)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND (배터리 - 와 보드 GND 공통)"
+    },
+    {
+      "name": "+5V",
+      "role": "other",
+      "description": "내장 레귤레이터 5V 출력 (보드에 연결하지 않음)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "ENA",
+      "board": 42
+    },
+    {
+      "module_pin": "IN1",
+      "board": 43
+    },
+    {
+      "module_pin": "IN2",
+      "board": 40
+    },
+    {
+      "module_pin": "IN3",
+      "board": 41
+    },
+    {
+      "module_pin": "IN4",
+      "board": 35
+    },
+    {
+      "module_pin": "ENB",
+      "board": 36
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND",
+      "note": "외부 배터리 - 와 보드 GND 를 함께"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int ENA = 42, IN1 = 43, IN2 = 40;   // 모터 A\nconst int ENB = 36, IN3 = 41, IN4 = 35;   // 모터 B\n\nvoid motorA(int speed) {   // -255 ~ 255\n  digitalWrite(IN1, speed > 0);\n  digitalWrite(IN2, speed < 0);\n  analogWrite(ENA, abs(speed));\n}\n\nvoid motorB(int speed) {\n  digitalWrite(IN3, speed > 0);\n  digitalWrite(IN4, speed < 0);\n  analogWrite(ENB, abs(speed));\n}\n\nvoid setup() {\n  int pins[] = { ENA, IN1, IN2, ENB, IN3, IN4 };\n  for (int p : pins) pinMode(p, OUTPUT);\n}\n\nvoid loop() {\n  motorA(200);  motorB(200);  delay(2000);   // 앞으로\n  motorA(0);    motorB(0);    delay(1000);   // 정지\n  motorA(-200); motorB(-200); delay(2000);   // 뒤로\n  motorA(0);    motorB(0);    delay(1000);\n}\n",
+  "cautions": [
+    "모터 전원(+12V)은 외부 배터리(7~12V)에 연결하세요. 보드의 VBUS/3V3 로 모터를 돌리지 마세요.",
+    "외부 배터리 GND 와 보드 GND 를 꼭 연결하세요(공통 GND).",
+    "모듈의 +5V 단자를 보드 3V3 에 연결하지 마세요.",
+    "L298N 은 전압 손실(약 2V)이 커서 작은 모터는 힘이 약합니다. 가능하면 TB6612FNG 를 쓰세요."
+  ],
+  "beginner_tip": "ENA/ENB 점퍼를 꽂아 두면 항상 최고 속도입니다. 속도 조절을 하려면 점퍼를 빼고 PWM 핀에 연결하세요.",
+  "ideas": [
+    "2바퀴 로봇 자동차",
+    "BLE 원격 조종 자동차",
+    "라인트레이서(KY-033 과 함께)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

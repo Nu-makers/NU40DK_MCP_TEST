@@ -1,0 +1,22 @@
+{
+  "title": "버튼으로 LED 켜기",
+  "description": "버튼(KY-004 또는 택트 스위치)을 누르면 LED1 이 켜지고 시리얼에 상태를 출력합니다.",
+  "sensors": [
+    "ky-004",
+    "push-button"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "BUTTON": 42,
+    "LED": 13
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 52836 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

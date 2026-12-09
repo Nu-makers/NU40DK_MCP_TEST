@@ -1,0 +1,81 @@
+{
+  "id": "ky-035",
+  "name": "아날로그 홀 자기 센서",
+  "name_en": "Analog Hall Magnetic Sensor Module (KY-035)",
+  "aliases": [
+    "KY-035",
+    "KY035",
+    "아날로그 홀",
+    "홀 센서",
+    "49E",
+    "SS49E",
+    "analog hall"
+  ],
+  "category": "motion",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "analog",
+      "description": "자기장 세기 (자석 없으면 약 1/2 전압)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 3,
+      "note": "A1 (아날로그 입력)"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = A1;   // S → A1 (3번 핀). 자석 없으면 약 512\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);      // 0~3.3V 를 0~1023 으로 읽기\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.print(\"자기장: \");\n  Serial.println(raw);\n  delay(200);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 A5 또는 A0 에 씁니다 → NU40DK 에서는 A1(3번 핀)을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요. NU40DK 의 A0(2번 핀)은 배터리 전압 측정 전용이라 센서에 쓰면 안 됩니다.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요."
+  ],
+  "beginner_tip": "자석 N극과 S극에 따라 값이 512 위아래로 움직입니다.",
+  "ideas": [
+    "자석 극 판별",
+    "자석 접근 거리 표시"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

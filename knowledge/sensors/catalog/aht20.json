@@ -1,0 +1,97 @@
+{
+  "id": "aht20",
+  "name": "온습도 센서 (AHT20 / AHT21 / AHT10)",
+  "name_en": "AHT20 Temperature & Humidity Sensor",
+  "aliases": [
+    "AHT20",
+    "AHT21",
+    "AHT10",
+    "AHT25",
+    "온습도",
+    "습도 센서",
+    "AHT20+BMP280",
+    "humidity"
+  ],
+  "category": "environment",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 2,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (2.0~5.5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x38"
+  ],
+  "library": {
+    "name": "Adafruit AHTX0",
+    "include": "Adafruit_AHTX0.h",
+    "version": "2.0.6",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_AHTX0.h>\n\nAdafruit_AHTX0 aht;   // 주소 0x38\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!aht.begin()) {\n    Serial.println(\"AHT20 없음: 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  sensors_event_t humidity, temp;\n  aht.getEvent(&humidity, &temp);\n  Serial.print(\"온도 \");\n  Serial.print(temp.temperature, 1);\n  Serial.print(\" °C  습도 \");\n  Serial.print(humidity.relative_humidity, 0);\n  Serial.println(\" %\");\n  delay(2000);\n}\n",
+  "cautions": [
+    "주소가 0x38 하나뿐이라 AHT20 두 개를 같은 I2C 에 연결할 수 없습니다.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "DHT11 보다 정확하고 빠르며 I2C 라 다른 센서와 선을 같이 쓸 수 있습니다.",
+  "ideas": [
+    "교실 공기 질 모니터",
+    "BLE 온습도계"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

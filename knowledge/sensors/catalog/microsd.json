@@ -1,0 +1,115 @@
+{
+  "id": "microsd",
+  "name": "microSD 카드 모듈 (SPI)",
+  "name_en": "microSD Card Module (SPI)",
+  "aliases": [
+    "microSD",
+    "SD 카드",
+    "마이크로SD",
+    "SD card",
+    "데이터 저장",
+    "data logger",
+    "TF card"
+  ],
+  "category": "communication",
+  "interface": [
+    "spi"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "maybe",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (5V 형: 레귤레이터 있음)"
+    },
+    {
+      "name": "MISO",
+      "role": "miso",
+      "description": "SPI MISO"
+    },
+    {
+      "name": "MOSI",
+      "role": "mosi",
+      "description": "SPI MOSI"
+    },
+    {
+      "name": "SCK",
+      "role": "sck",
+      "description": "SPI 클럭"
+    },
+    {
+      "name": "CS",
+      "role": "cs",
+      "description": "칩 선택"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "5V 형(레귤레이터·레벨 변환 칩 있음). 3.3V 전용 모듈은 3V3"
+    },
+    {
+      "module_pin": "MISO",
+      "board": 46
+    },
+    {
+      "module_pin": "MOSI",
+      "board": 45
+    },
+    {
+      "module_pin": "SCK",
+      "board": 47
+    },
+    {
+      "module_pin": "CS",
+      "board": 44
+    }
+  ],
+  "library": {
+    "name": "SD",
+    "include": "SD.h",
+    "version": "1.3.0",
+    "verified_compile": true,
+    "alternatives": [
+      "SdFat - Adafruit Fork"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <SPI.h>\n#include <SD.h>\n\nconst int SD_CS = 44;   // CS → 44 (SPI: MOSI=45, MISO=46, SCK=47)\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!SD.begin(SD_CS)) {\n    Serial.println(\"SD 카드 실패: FAT32 포맷, 배선, 전원을 확인하세요.\");\n    while (true) delay(100);\n  }\n  File f = SD.open(\"log.txt\", FILE_WRITE);\n  if (f) {\n    f.println(\"NU40DK 기록 시작\");\n    f.close();\n    Serial.println(\"log.txt 에 저장 완료\");\n  }\n}\n\nvoid loop() {}\n",
+  "cautions": [
+    "모듈 종류를 확인하세요: 레귤레이터(AMS1117)가 있는 5V 형은 VCC 를 VBUS 에, 레귤레이터가 없는 3.3V 형은 3V3 에 연결합니다. 5V 형을 3V3 에 연결하면 동작하지 않습니다.",
+    "카드는 FAT32 로 포맷하세요(32GB 이하 권장).",
+    "TFT 와 SPI 를 같이 쓰면 CS 핀을 서로 다르게 하세요(예: SD=44, TFT=40).",
+    "일부 저가 SD 모듈은 MISO 를 놓아 주지 않아 다른 SPI 장치와 같이 쓸 때 문제가 생깁니다."
+  ],
+  "beginner_tip": "센서 값을 쉼표로 구분해 저장(CSV)하면 엑셀에서 바로 그래프를 그릴 수 있습니다.",
+  "ideas": [
+    "온습도 데이터 로거",
+    "GPS 경로 기록"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

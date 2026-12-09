@@ -1,0 +1,112 @@
+{
+  "id": "vl53l0x",
+  "name": "레이저 거리 센서 (VL53L0X, ToF)",
+  "name_en": "VL53L0X Time-of-Flight Distance Sensor",
+  "aliases": [
+    "VL53L0X",
+    "VL53L1X",
+    "ToF",
+    "레이저 거리",
+    "거리 센서",
+    "time of flight",
+    "GY-530"
+  ],
+  "category": "distance",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 2.6,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VIN",
+      "role": "vcc",
+      "description": "전원"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "GPIO1",
+      "role": "digital",
+      "description": "측정 완료 인터럽트 (선택)"
+    },
+    {
+      "name": "XSHUT",
+      "role": "digital",
+      "description": "끄기 핀 (여러 개 쓸 때 주소 변경용, 선택)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VIN",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x29"
+  ],
+  "library": {
+    "name": "Adafruit_VL53L0X",
+    "include": "Adafruit_VL53L0X.h",
+    "version": "1.2.5",
+    "verified_compile": true,
+    "alternatives": [
+      "VL53L0X (Pololu)"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_VL53L0X.h>\n\nAdafruit_VL53L0X lox;   // 주소 0x29\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!lox.begin()) {\n    Serial.println(\"VL53L0X 없음: 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  VL53L0X_RangingMeasurementData_t m;\n  lox.rangingTest(&m, false);\n  if (m.RangeStatus != 4) {          // 4 = 범위 밖\n    Serial.print(\"거리: \");\n    Serial.print(m.RangeMilliMeter);\n    Serial.println(\" mm\");\n  } else {\n    Serial.println(\"범위 밖\");\n  }\n  delay(100);\n}\n",
+  "cautions": [
+    "측정 범위는 약 3cm~1.2m 입니다. 밝은 햇빛 아래에서는 짧아집니다.",
+    "센서 앞 보호 필름(노란/투명 스티커)을 떼세요.",
+    "여러 개를 쓰면 모두 0x29 라서 XSHUT 핀으로 하나씩 켜며 주소를 바꿔야 합니다.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "HC-SR04 보다 작고 3.3V 로 바로 동작해 NU40DK 에 잘 맞습니다.",
+  "ideas": [
+    "비접촉 손 거리 측정",
+    "주차 거리 경보",
+    "제스처 스위치"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

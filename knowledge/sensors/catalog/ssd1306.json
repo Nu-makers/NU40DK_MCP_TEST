@@ -1,0 +1,105 @@
+{
+  "id": "ssd1306",
+  "name": "OLED 디스플레이 0.96인치 (SSD1306, I2C)",
+  "name_en": "SSD1306 OLED 128x64 I2C",
+  "aliases": [
+    "SSD1306",
+    "OLED",
+    "0.96 OLED",
+    "0.96인치 OLED",
+    "128x64 OLED",
+    "올레드",
+    "디스플레이",
+    "화면",
+    "oled display",
+    "GM009605"
+  ],
+  "category": "display",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (3.3V~5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x3C",
+    "0x3D"
+  ],
+  "library": {
+    "name": "Adafruit SSD1306",
+    "include": "Adafruit_SSD1306.h",
+    "version": "2.5.18",
+    "verified_compile": true,
+    "alternatives": [
+      "U8g2"
+    ]
+  },
+  "example": "oled_hello",
+  "cautions": [
+    "핀 순서가 제품마다 다릅니다(GND-VCC-SCL-SDA 또는 VCC-GND-SCL-SDA). 인쇄된 글자를 보고 연결하세요.",
+    "\"Adafruit SSD1306\" 과 \"Adafruit GFX Library\" 를 함께 설치해야 합니다.",
+    "display() 를 불러야 화면에 실제로 그려집니다.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "글자 크기는 setTextSize(1~4)로 바꿉니다. 크기 1 이면 한 줄에 21글자, 8줄이 들어갑니다. 한글은 기본 폰트로는 나오지 않습니다.",
+  "ideas": [
+    "온습도 대시보드",
+    "BLE 메시지 표시기",
+    "미니 게임(조이스틱 + OLED)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 oled_hello 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

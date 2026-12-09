@@ -1,0 +1,82 @@
+{
+  "id": "ky-006",
+  "name": "수동 부저",
+  "name_en": "Passive Buzzer Module (KY-006)",
+  "aliases": [
+    "KY-006",
+    "KY006",
+    "수동 부저",
+    "패시브 부저",
+    "부저",
+    "스피커",
+    "멜로디",
+    "passive buzzer",
+    "buzzer",
+    "tone"
+  ],
+  "category": "output",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "소리 신호 (tone 출력)"
+    },
+    {
+      "name": "+",
+      "role": "other",
+      "description": "가운데 핀. 대부분 연결 안 함"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "tone(42, 주파수)"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "buzzer_melody",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D8 에 씁니다 → NU40DK 에서는 42번 핀(P1.10)을 쓰세요: tone(42, 523). 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "수동 부저는 HIGH 만 주면 소리가 안 납니다. tone() 으로 주파수를 줘야 합니다.",
+    "tone() 은 PWM 하드웨어 하나를 씁니다. Servo, NeoPixel 과 함께 쓰면 PWM 이 모자랄 수 있습니다.",
+    "3.3V 이고 핀 전류도 작아(기본 약 2mA) 소리가 작습니다. 크게 하려면 NPN 트랜지스터로 구동하세요."
+  ],
+  "beginner_tip": "능동 부저(KY-012)와 모양이 비슷합니다. 뒷면에 기판(초록색)이 보이면 수동 부저, 검은 수지로 막혀 있으면 능동 부저입니다.",
+  "ideas": [
+    "학교종 멜로디",
+    "피아노(버튼 4개 = 도레미파)",
+    "타이머 알람"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 buzzer_melody 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

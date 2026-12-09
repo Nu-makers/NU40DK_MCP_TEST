@@ -1,0 +1,111 @@
+{
+  "id": "mpr121",
+  "name": "12채널 정전식 터치 센서 (MPR121)",
+  "name_en": "MPR121 12-Channel Capacitive Touch Sensor",
+  "aliases": [
+    "MPR121",
+    "터치 센서",
+    "정전식 터치",
+    "12채널 터치",
+    "touch keypad",
+    "capacitive touch",
+    "터치 피아노"
+  ],
+  "category": "input",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 2.5,
+    "max_v": 3.6,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "3.3V",
+      "role": "vcc",
+      "description": "전원 3.3V (저가 모듈은 5V 금지)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "IRQ",
+      "role": "digital",
+      "description": "터치 변화 알림 (선택)"
+    },
+    {
+      "name": "ADD",
+      "role": "other",
+      "description": "주소 선택 (기본 0x5A)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "3.3V",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x5A",
+    "0x5B",
+    "0x5C",
+    "0x5D"
+  ],
+  "library": {
+    "name": "Adafruit MPR121",
+    "include": "Adafruit_MPR121.h",
+    "version": "1.2.1",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <Adafruit_MPR121.h>\n\nAdafruit_MPR121 cap;\nuint16_t lastTouched = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  if (!cap.begin(0x5A)) {\n    Serial.println(\"MPR121 없음: 배선을 확인하세요.\");\n    while (true) delay(100);\n  }\n}\n\nvoid loop() {\n  uint16_t now = cap.touched();      // 12개 전극 상태 (비트)\n  for (uint8_t i = 0; i < 12; i++) {\n    if ((now & (1 << i)) && !(lastTouched & (1 << i))) {\n      Serial.print(i);\n      Serial.println(\"번 터치\");\n    }\n  }\n  lastTouched = now;\n  delay(20);\n}\n",
+  "cautions": [
+    "저가 파란색 MPR121 모듈은 레귤레이터가 없어 3.3V 전용입니다. 5V(VBUS)에 연결하지 마세요.",
+    "전극에 과일·알루미늄 호일·구리 테이프를 연결해 터치 패드로 쓸 수 있습니다. 전극 선은 짧게 하세요.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "과일(바나나) 12개를 연결해 과일 피아노를 만들어 보세요. 수동 부저(KY-006)와 함께 쓰면 됩니다.",
+  "ideas": [
+    "과일 피아노",
+    "터치 키패드 비밀번호",
+    "인터랙티브 포스터"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "ky-011",
+  "name": "2색 LED (빨강/초록, 5mm)",
+  "name_en": "Two Color LED Module 5mm (KY-011)",
+  "aliases": [
+    "KY-011",
+    "KY011",
+    "2색 LED",
+    "두 색 LED",
+    "빨강 초록 LED",
+    "bi-color LED",
+    "two color LED"
+  ],
+  "category": "output",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-out",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 2,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "한 가지 색 (보통 초록)"
+    },
+    {
+      "name": "+",
+      "role": "signal",
+      "description": "가운데 핀 = 다른 색 (보통 빨강). 전원이 아님!"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "공통 GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "220Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "+",
+      "board": 43,
+      "note": "가운데 핀도 신호선. 220Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int PIN_A = 42;   // S (보통 초록)\nconst int PIN_B = 43;   // 가운데 (보통 빨강)\n\n// 주의: 한 번 analogWrite 를 쓴 핀은 digitalWrite 가 먹지 않습니다.\n// 그래서 켜기/끄기도 analogWrite(255 / 0)로만 합니다.\nvoid setup() {\n  pinMode(PIN_A, OUTPUT);\n  pinMode(PIN_B, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(PIN_A, 255); analogWrite(PIN_B, 0);   delay(1000);  // 색 1\n  analogWrite(PIN_A, 0);   analogWrite(PIN_B, 255); delay(1000);  // 색 2\n  analogWrite(PIN_A, 128); analogWrite(PIN_B, 128); delay(1000);  // 섞인 색(주황)\n  analogWrite(PIN_A, 0);   analogWrite(PIN_B, 0);   delay(500);   // 끄기\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 D10·D11 을 씁니다 → NU40DK 에서는 42·43번 핀을 쓰세요. Uno 10·11번은 NU40DK 에서 NFC·온보드 버튼 핀입니다. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "가운데 핀은 전원(+)이 아니라 두 번째 색 신호입니다. 3V3 에 바로 연결하지 마세요.",
+    "모듈에 저항이 없는 경우가 많습니다. 각 색에 220Ω 저항을 넣으세요."
+  ],
+  "beginner_tip": "두 색을 analogWrite 로 섞으면 주황·노랑도 만들 수 있습니다.",
+  "ideas": [
+    "신호등(빨강/초록)",
+    "정상=초록, 경고=빨강 상태 표시"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

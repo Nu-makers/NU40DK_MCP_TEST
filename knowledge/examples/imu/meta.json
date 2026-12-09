@@ -1,0 +1,24 @@
+{
+  "title": "NU-IMU 6축 센서 (LSM6DS3TR-C)",
+  "description": "NU-IMU 의 가속도·자이로 값을 출력합니다. Qwiic 연결, 주소 0x6B (기본 0x6A 는 보드 충전 IC 와 겹치므로 NU-IMU 를 0x6B 로 설정).",
+  "sensors": [
+    "nu-imu"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Adafruit LSM6DS",
+    "Adafruit BusIO",
+    "Adafruit Unified Sensor"
+  ],
+  "pins": {
+    "SDA": 26,
+    "SCL": 27
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 62228 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

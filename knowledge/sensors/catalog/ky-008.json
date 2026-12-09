@@ -1,0 +1,77 @@
+{
+  "id": "ky-008",
+  "name": "레이저 모듈",
+  "name_en": "Laser Transmitter Module (KY-008)",
+  "aliases": [
+    "KY-008",
+    "KY008",
+    "레이저",
+    "레이저 포인터",
+    "laser",
+    "650nm"
+  ],
+  "category": "output",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "maybe",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "레이저 켜기 (HIGH = 켜짐)"
+    },
+    {
+      "name": "+",
+      "role": "other",
+      "description": "가운데 핀. 대부분 연결 안 함"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 40,
+      "note": "GPIO 가 직접 레이저 전류를 공급"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int OUT_PIN = 40;   // S → 40 (HIGH = 레이저 켜짐)\n\nvoid setup() {\n  pinMode(OUT_PIN, OUTPUT_H0H1);   // 강한 출력(약 10mA). 40번(P1.08)은 강한 출력을 써도 되는 핀. 기본 OUTPUT 은 약 2mA 라 모듈이 약하게 동작\n}\n\nvoid loop() {\n  digitalWrite(OUT_PIN, HIGH);   // 켜기\n  delay(500);\n  digitalWrite(OUT_PIN, LOW);    // 끄기\n  delay(500);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D13 에 씁니다 → NU40DK 에서는 40번 핀(P1.08)을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "레이저를 절대 사람이나 동물의 눈에 비추지 마세요.",
+    "GPIO 가 직접 레이저에 전류를 줍니다. NU40DK 핀은 기본 약 2mA 라 아주 어둡습니다. pinMode(40, OUTPUT_H0H1)(강한 출력, 약 10mA)을 쓰거나, 밝게 하려면 NPN 트랜지스터(2N2222/S8050 + 1kΩ)로 VBUS 에서 구동하세요."
+  ],
+  "beginner_tip": "KY-018(조도 센서)과 함께 쓰면 레이저가 끊길 때를 감지하는 침입 경보기를 만들 수 있습니다.",
+  "ideas": [
+    "레이저 침입 경보기",
+    "모스 부호 송신"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

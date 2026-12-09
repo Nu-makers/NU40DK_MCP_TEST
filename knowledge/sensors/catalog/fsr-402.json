@@ -1,0 +1,73 @@
+{
+  "id": "fsr-402",
+  "name": "압력 센서 (FSR-402)",
+  "name_en": "FSR-402 Force Sensitive Resistor",
+  "aliases": [
+    "FSR-402",
+    "FSR402",
+    "FSR",
+    "압력 센서",
+    "힘 센서",
+    "누름 센서",
+    "force sensor",
+    "pressure sensor",
+    "force sensitive resistor"
+  ],
+  "category": "input",
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 0,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "1",
+      "role": "vcc",
+      "description": "다리 1 (방향 없음) → 3V3"
+    },
+    {
+      "name": "2",
+      "role": "analog",
+      "description": "다리 2 → A1, 그리고 10kΩ 저항으로 GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "1",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "2",
+      "board": 3,
+      "note": "A1. A1 과 GND 사이에 10kΩ 저항 추가 (분압)"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = A1;   // FSR 다리2 → A1, A1─10kΩ─GND\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);      // 0~3.3V 를 0~1023 으로 읽기\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.print(\"압력 값: \");\n  Serial.println(raw);\n  if (raw > 500) Serial.println(\"세게 누름!\");\n  delay(200);\n}\n",
+  "cautions": [
+    "FSR 혼자서는 값이 안 나옵니다. A1 과 GND 사이에 10kΩ 저항을 꼭 넣으세요(분압 회로).",
+    "무게(g)를 정확히 재는 센서가 아닙니다. '얼마나 세게 눌렀는지' 정도만 압니다. 정확한 무게는 HX711 로드셀을 쓰세요.",
+    "끝 부분(납땜 부분)을 세게 구부리면 끊어집니다."
+  ],
+  "beginner_tip": "누르는 힘이 클수록 값이 커집니다. 10kΩ 대신 다른 저항을 쓰면 감도가 바뀝니다.",
+  "ideas": [
+    "의자 착석 감지",
+    "누르는 세기 게임",
+    "작품 사례: IMU + 압력 센서 + TFT"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

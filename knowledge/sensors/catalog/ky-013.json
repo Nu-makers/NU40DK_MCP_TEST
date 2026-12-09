@@ -1,0 +1,84 @@
+{
+  "id": "ky-013",
+  "name": "아날로그 온도 센서 (NTC 서미스터)",
+  "name_en": "Analog Temperature Sensor Module (KY-013)",
+  "aliases": [
+    "KY-013",
+    "KY013",
+    "아날로그 온도",
+    "서미스터",
+    "NTC",
+    "thermistor",
+    "analog temperature",
+    "온도 센서"
+  ],
+  "category": "environment",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "analog",
+      "description": "온도에 따라 전압이 변함 (NTC 10kΩ + 10kΩ 분압)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 3,
+      "note": "A1 (아날로그 입력)"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = A1;   // S → A1 (3번 핀)\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);  // 0~3.3V → 0~1023 (전원과 같은 기준이라 계산이 쉬움)\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  if (raw <= 0 || raw >= 1023) { Serial.println(\"배선 확인\"); delay(1000); return; }\n  // 서미스터 저항 계산 (10kΩ 고정 저항과 분압)\n  float r = 10000.0 * raw / (1023.0 - raw);\n  // B 상수 3950 식으로 온도 계산\n  float tK = 1.0 / (1.0 / 298.15 + log(r / 10000.0) / 3950.0);\n  float tC = tK - 273.15;\n  Serial.print(\"온도: \");\n  Serial.print(tC, 1);\n  Serial.println(\" °C  (방향이 반대면 r 식을 10000*(1023-raw)/raw 로 바꾸세요)\");\n  delay(1000);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 A0 또는 A5 에 씁니다 → NU40DK 에서는 A1(3번 핀)을 쓰세요. analogRead(A1). 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요. NU40DK 의 A0(2번 핀)은 배터리 전압 측정 전용이라 센서에 쓰면 안 됩니다.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요.",
+    "KY-013 은 핀 표시(S 와 -)가 반대로 인쇄된 제품이 있습니다. 온도가 오를 때 값이 이상하게 변하면 계산식을 반대로 바꾸세요.",
+    "정확한 온도계가 아닙니다(±2°C 이상 오차). 정확한 값이 필요하면 DS18B20 이나 SHT31 을 쓰세요."
+  ],
+  "beginner_tip": "손으로 센서를 잡으면 값이 바뀌는지 먼저 확인하세요. 값의 변화 방향을 보고 식을 고르면 됩니다.",
+  "ideas": [
+    "간이 온도계",
+    "온도 그래프(시리얼 플로터)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

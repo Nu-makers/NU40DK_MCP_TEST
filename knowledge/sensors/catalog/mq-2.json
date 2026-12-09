@@ -1,0 +1,95 @@
+{
+  "id": "mq-2",
+  "name": "가스 센서 MQ-2 (연기·LPG)",
+  "name_en": "MQ-2 Gas / Smoke Sensor Module",
+  "aliases": [
+    "MQ-2",
+    "MQ2",
+    "가스 센서",
+    "연기 센서",
+    "LPG",
+    "smoke sensor",
+    "gas sensor",
+    "MQ-135",
+    "MQ 시리즈"
+  ],
+  "category": "environment",
+  "interface": [
+    "analog",
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 4.8,
+    "max_v": 5.2,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": true,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "히터 전원 5V (약 150mA)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "DO",
+      "role": "digital",
+      "description": "기준 넘으면 LOW (5V 로 풀업됨)"
+    },
+    {
+      "name": "AO",
+      "role": "analog",
+      "description": "가스 농도 전압 (최대 약 5V)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "히터는 5V 필요"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "AO",
+      "board": 3,
+      "note": "A1. 반드시 분압: AO─10kΩ─A1─20kΩ─GND"
+    },
+    {
+      "module_pin": "DO",
+      "board": 42,
+      "note": "분압 후 연결(10kΩ/20kΩ) 또는 연결하지 않음"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = A1;   // AO → 10kΩ/20kΩ 분압 → A1 (3번 핀)\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);      // 0~3.3V 를 0~1023 으로 읽기\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.print(\"가스 값: \");\n  Serial.println(raw);\n  // 분압 전 실제 AO 전압 = 읽은 전압 x 1.5\n  if (raw > 600) Serial.println(\"가스/연기 감지!\");\n  delay(200);\n}\n",
+  "cautions": [
+    "히터가 5V·약 150mA 를 씁니다. VCC 는 VBUS(USB 5V)에 연결하세요. 3.3V 로는 동작하지 않습니다.",
+    "AO 와 DO 는 최대 5V 가 나옵니다. 분압 저항(10kΩ + 20kΩ) 없이 핀에 연결하면 보드가 상할 수 있습니다.",
+    "켠 뒤 1~2분은 예열 시간이라 값이 높게 나옵니다. 처음 쓰는 센서는 수 시간 이상 예열해야 안정됩니다.",
+    "센서가 뜨거워집니다. 만지지 마세요. 가스 실험은 선생님과 함께 라이터 가스를 아주 잠깐만 쓰세요.",
+    "정확한 농도(ppm) 측정기가 아닙니다. '평소보다 높다'를 알 때 쓰세요."
+  ],
+  "beginner_tip": "공기 중 평소 값을 먼저 기록하고, 그보다 크게 오르면 경고하도록 만드세요.",
+  "ideas": [
+    "연기 경보기(부저)",
+    "BLE 가스 경보"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

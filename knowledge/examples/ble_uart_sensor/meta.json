@@ -1,0 +1,22 @@
+{
+  "title": "BLE 로 센서 값 보내기 (BLE UART)",
+  "description": "조도 센서(A1) 값을 Bluefruit BLEUart(Nordic UART Service)로 1초마다 스마트폰에 보냅니다. 이름: NU40-Sensor.",
+  "sensors": [
+    "ky-018",
+    "potentiometer"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "Bluefruit52Lib (코어 내장)"
+  ],
+  "pins": {
+    "SENSOR": 3
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 130632 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

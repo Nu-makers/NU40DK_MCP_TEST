@@ -1,0 +1,21 @@
+{
+  "title": "적외선 리모컨 수신",
+  "description": "KY-022 로 리모컨 신호를 받아 프로토콜과 command 값을 출력합니다. IRremote 4.x 사용.",
+  "sensors": [
+    "ky-022"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "IRremote"
+  ],
+  "pins": {
+    "IR": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 65388 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

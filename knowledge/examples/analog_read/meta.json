@@ -1,0 +1,21 @@
+{
+  "title": "아날로그 값 읽기 (가변저항·조도)",
+  "description": "A1(3번 핀)의 전압을 읽어 0~1023 값과 전압으로 출력합니다. analogReference(AR_VDD4) 로 0~3.3V 범위를 씁니다.",
+  "sensors": [
+    "potentiometer",
+    "ky-018"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "SENSOR": 3
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 55672 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

@@ -1,0 +1,16 @@
+{
+  "title": "시리얼 모니터 출력",
+  "description": "USB 시리얼(115200)로 인사말과 숫자를 출력합니다. nucode:nrf52 1.0.2 에서는 #include <Adafruit_TinyUSB.h> 가 없으면 Serial 링크 오류가 납니다.",
+  "sensors": [],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {},
+  "verified": {
+    "compile": true,
+    "hardware": true,
+    "note": "2026-12-09 실보드 업로드 후 serial_read로 'NU40DK hello #N' 출력 확인 (nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

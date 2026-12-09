@@ -1,0 +1,140 @@
+{
+  "id": "st7789",
+  "name": "TFT 컬러 디스플레이 (ST7789, SPI)",
+  "name_en": "ST7789 IPS TFT Display (SPI)",
+  "aliases": [
+    "ST7789",
+    "TFT",
+    "IPS LCD",
+    "1.3 TFT",
+    "1.54 TFT",
+    "240x240",
+    "240x320",
+    "컬러 LCD",
+    "컬러 디스플레이",
+    "SPI 디스플레이"
+  ],
+  "category": "display",
+  "interface": [
+    "spi"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 3.3,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 3.3V"
+    },
+    {
+      "name": "SCL",
+      "role": "sck",
+      "description": "SPI 클럭 (I2C 가 아님!)"
+    },
+    {
+      "name": "SDA",
+      "role": "mosi",
+      "description": "SPI 데이터 MOSI (I2C 가 아님!)"
+    },
+    {
+      "name": "RES",
+      "role": "digital",
+      "description": "리셋"
+    },
+    {
+      "name": "DC",
+      "role": "digital",
+      "description": "데이터/명령 선택"
+    },
+    {
+      "name": "CS",
+      "role": "cs",
+      "description": "칩 선택 (없는 제품도 있음)"
+    },
+    {
+      "name": "BLK",
+      "role": "other",
+      "description": "백라이트 (연결 안 하면 켜짐)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 47,
+      "note": "SPI SCK"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 45,
+      "note": "SPI MOSI"
+    },
+    {
+      "module_pin": "RES",
+      "board": 43
+    },
+    {
+      "module_pin": "DC",
+      "board": 42
+    },
+    {
+      "module_pin": "CS",
+      "board": 44,
+      "note": "CS 핀이 없는 제품은 생략"
+    },
+    {
+      "module_pin": "BLK",
+      "board": "3V3",
+      "note": "항상 켜기 (밝기 조절은 GPIO 40 에 연결 후 analogWrite)"
+    }
+  ],
+  "library": {
+    "name": "Adafruit ST7735 and ST7789 Library",
+    "include": "Adafruit_ST7789.h",
+    "version": "1.12.0",
+    "verified_compile": true,
+    "alternatives": [
+      "TFT_eSPI (nRF52 설정 필요)"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <SPI.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_ST7789.h>\n\nconst int TFT_CS  = 44;   // CS (없는 제품은 -1)\nconst int TFT_DC  = 42;\nconst int TFT_RST = 43;\nAdafruit_ST7789 tft(TFT_CS, TFT_DC, TFT_RST);   // 하드웨어 SPI: SCK=47, MOSI=45\n\nvoid setup() {\n  tft.init(240, 240);              // 240x320 제품은 init(240, 320)\n  tft.fillScreen(ST77XX_BLACK);\n  tft.setTextColor(ST77XX_GREEN);\n  tft.setTextSize(3);\n  tft.setCursor(10, 10);\n  tft.println(\"NU40DK\");\n}\n\nvoid loop() {\n  tft.fillCircle(random(240), random(240), 10, random(0xFFFF));\n  delay(100);\n}\n",
+  "cautions": [
+    "핀 이름이 SCL/SDA 라도 I2C 가 아니라 SPI 입니다. SCL→47(SCK), SDA→45(MOSI) 에 연결하세요.",
+    "3.3V 전용 모듈입니다. VCC 를 VBUS(5V)에 연결하지 마세요.",
+    "CS 핀이 없는 240x240 모듈은 SPI 모드 3 이 필요할 수 있습니다: tft.init(240, 240, SPI_MODE3).",
+    "화면 크기(240x240, 240x320, 135x240)에 맞게 init() 숫자를 바꾸세요."
+  ],
+  "beginner_tip": "글자·도형 함수는 OLED(Adafruit GFX)와 같습니다. OLED 예제 코드를 그대로 응용할 수 있습니다.",
+  "ideas": [
+    "컬러 센서 그래프",
+    "게임 화면",
+    "이미지 슬라이드(microSD 와 함께)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

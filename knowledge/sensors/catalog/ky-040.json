@@ -1,0 +1,113 @@
+{
+  "id": "ky-040",
+  "name": "로터리 엔코더",
+  "name_en": "Rotary Encoder Module (KY-040)",
+  "aliases": [
+    "KY-040",
+    "KY040",
+    "로터리 엔코더",
+    "엔코더",
+    "회전 엔코더",
+    "다이얼",
+    "rotary encoder",
+    "encoder",
+    "EC11"
+  ],
+  "category": "input",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "quadrature",
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "CLK",
+      "role": "digital",
+      "description": "엔코더 A상 (SPI 클럭이 아님!)"
+    },
+    {
+      "name": "DT",
+      "role": "digital",
+      "description": "엔코더 B상"
+    },
+    {
+      "name": "SW",
+      "role": "digital",
+      "description": "누름 버튼 (누르면 LOW)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "전원 +"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "CLK",
+      "board": 42,
+      "note": "A상"
+    },
+    {
+      "module_pin": "DT",
+      "board": 43,
+      "note": "B상"
+    },
+    {
+      "module_pin": "SW",
+      "board": 40,
+      "note": "INPUT_PULLUP"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "RotaryEncoder",
+    "include": "RotaryEncoder.h",
+    "verified_compile": true,
+    "alternatives": [
+      "직접 attachInterrupt 로 A/B 상 읽기"
+    ]
+  },
+  "example": "rotary_encoder",
+  "uno_conversion": "매뉴얼(Uno) 예제는 CLK=D2, DT=D3, SW=D4 를 씁니다 → NU40DK 에서는 CLK=42, DT=43, SW=40 을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "CLK 는 SPI 클럭(SCK)이 아니라 엔코더 신호입니다. SPI 핀(47번)에 연결하지 마세요.",
+    "RotaryEncoder 라이브러리는 NU40DK 코어에 들어 있어 설치가 필요 없습니다. Arduino 라이브러리 관리자의 다른 'RotaryEncoder' 를 설치하면 충돌할 수 있습니다.",
+    "SW 버튼은 풀업 저항이 없는 모듈이 많습니다. INPUT_PULLUP 을 쓰세요."
+  ],
+  "beginner_tip": "돌리는 방향이 반대로 나오면 CLK 와 DT 선을 바꾸거나 코드에서 부호를 바꾸세요.",
+  "ideas": [
+    "볼륨/밝기 다이얼",
+    "메뉴 선택(OLED + 엔코더)",
+    "금고 다이얼 게임"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 rotary_encoder 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

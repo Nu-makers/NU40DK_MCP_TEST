@@ -1,0 +1,326 @@
+// 지식·핀 배정·센서 안내 테스트 (빌드된 dist/를 불러온다: npm run build 후 node --test test/knowledge.test.mjs)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+// 테스트용 확장 지식 폴더 (센서 1종). 실제 knowledge/ 는 건드리지 않는다.
+process.env.NU40_EXTRA_KNOWLEDGE = path.join(here, "fixtures", "knowledge-extra");
+
+const { resolvePin, pinmap } = await import("../dist/core/knowledge.js");
+const { allocate, digitalCandidates, analogCandidates } = await import("../dist/core/allocator.js");
+const { buildSensorGuide, inferPinRoles, parseI2cAddress, matchSensor } = await import("../dist/tools/sensor/index.js");
+const { parseTroubleshooting, matchTroubleshooting, pinInfoText } = await import("../dist/tools/board/knowledge-tools.js");
+
+const pinByNum = (n) => pinmap().pins.find((p) => p.arduino_pin === n);
+
+/* ---------------- resolvePin ---------------- */
+
+test("resolvePin: 숫자·D·포트·아날로그·별칭·헤더·전원 이름", () => {
+  const cases = [
+    [13, 13],
+    ["13", 13],
+    ["D13", 13],
+    ["d13", 13],
+    ["P0.13", 13],
+    ["p0_13", 13],
+    ["P1.10", 42],
+    ["A1", 3],
+    ["LED_BUILTIN", 13],
+    ["SDA", 26],
+    ["SCL", 27],
+    ["L12", 13],
+  ];
+  for (const [ref, want] of cases) assert.equal(resolvePin(ref)?.arduino_pin, want, `resolvePin(${JSON.stringify(ref)})`);
+  assert.equal(resolvePin("3V3")?.name, "3V3");
+  assert.equal(resolvePin("GND")?.name, "GND");
+  assert.equal(resolvePin("NOPE99"), undefined);
+});
+
+test("get_pin_info 텍스트: 위치를 말로, 모르는 핀은 제안", () => {
+  const ok = pinInfoText(42);
+  assert.ok(ok.ok);
+  assert.match(ok.text, /헤더 위에서 \d+번째/);
+  assert.match(ok.text, /✅/);
+  const reserved = pinInfoText(0);
+  assert.match(reserved.text, /⛔/);
+  const bad = pinInfoText("D99x");
+  assert.equal(bad.ok, false);
+});
+
+/* ---------------- allocator ---------------- */
+
+test("allocator: free 핀만, 이미 쓰는 핀은 피함", () => {
+  const first = digitalCandidates()[0].arduino_pin;
+  const r = allocate(["digital"], [first]);
+  assert.ok(r.ok);
+  const got = r.groups[0].pins[0].pin;
+  assert.notEqual(got, first);
+  assert.equal(pinByNum(got).status, "free");
+
+  // 끝까지 배정해도 free 아닌 핀은 절대 나오지 않음, 중복 없음
+  const many = allocate(new Array(60).fill("digital"));
+  const pins = many.groups.flatMap((g) => g.pins.map((p) => p.pin));
+  assert.equal(new Set(pins).size, pins.length, "중복 배정 없음");
+  for (const p of pins) assert.equal(pinByNum(p).status, "free", `핀 ${p}는 free여야 함`);
+  assert.equal(many.ok, false, "자유 핀보다 많이 요청하면 ok=false");
+  for (const n of [0, 1, 18, 13, 11]) assert.ok(!pins.includes(n), `금지/온보드 핀 ${n} 배정 안 됨`);
+  const i2c = pinmap().buses.i2c[0];
+  assert.ok(!pins.includes(i2c.sda) && !pins.includes(i2c.scl), "I2C 핀은 일반 디지털로 주지 않음");
+});
+
+test("allocator: 아날로그를 다 써도 배터리 측정(VBAT_SENSE) 핀은 안 줌", () => {
+  const r = allocate(new Array(10).fill("analog"));
+  const pins = r.groups.flatMap((g) => g.pins.map((p) => p.pin));
+  for (const p of pins) {
+    assert.ok(pinByNum(p).functions.includes("ADC"));
+    assert.ok(!pinByNum(p).functions.includes("VBAT_SENSE"));
+  }
+});
+
+test("allocator: 아날로그는 ADC 핀, A1부터", () => {
+  const r = allocate(["analog", "analog"], ["A1"]);
+  const [a, b] = r.groups.map((g) => g.pins[0]);
+  assert.ok(pinByNum(a.pin).functions.includes("ADC"));
+  assert.notEqual(a.pin, 3, "A1(3)은 이미 사용 중");
+  assert.notEqual(a.pin, b.pin);
+  assert.equal(analogCandidates()[0].arduino_pin, 3);
+});
+
+test("allocator: I2C 공유, SPI는 장치마다 CS, UART는 버스 하나씩", () => {
+  const bus = pinmap().buses;
+  const r = allocate(["i2c", "i2c", "spi", "spi", "uart"], [bus.i2c[0].sda]);
+  const [i1, i2, s1, s2, u] = r.groups;
+  assert.deepEqual(i1.pins.map((p) => p.pin), [bus.i2c[0].sda, bus.i2c[0].scl]);
+  assert.deepEqual(i2.pins.map((p) => p.pin), [bus.i2c[0].sda, bus.i2c[0].scl]);
+  assert.ok(i1.pins.every((p) => p.shared));
+  const cs1 = s1.pins.find((p) => p.signal === "CS").pin;
+  const cs2 = s2.pins.find((p) => p.signal === "CS").pin;
+  assert.notEqual(cs1, cs2);
+  assert.equal(s1.pins.find((p) => p.signal === "MOSI").pin, s2.pins.find((p) => p.signal === "MOSI").pin);
+  assert.equal(u.bus, bus.uart[0].serial);
+  assert.deepEqual(
+    u.pins.map((p) => p.pin).sort(),
+    [bus.uart[0].rx, bus.uart[0].tx].sort(),
+  );
+});
+
+/* ---------------- 핀 이름 → 역할 ---------------- */
+
+test("inferPinRoles: 주변 핀으로 애매한 이름 정리", () => {
+  const roles = (labels, iface) => Object.fromEntries(inferPinRoles(labels, iface).map((r) => [r.label, r.role]));
+  assert.deepEqual(roles(["VCC", "GND", "DO", "AO"]), { VCC: "vcc", GND: "gnd", DO: "digital_in", AO: "analog" });
+  assert.deepEqual(roles(["VCC", "GND", "SCL", "SDA"]), { VCC: "vcc", GND: "gnd", SCL: "scl", SDA: "sda" });
+  const rc522 = roles(["SDA", "SCK", "MOSI", "MISO", "IRQ", "GND", "RST", "3.3V"]);
+  assert.equal(rc522.SDA, "cs");
+  assert.equal(rc522.SCK, "sck");
+  const enc = roles(["CLK", "DT", "SW", "+", "GND"]);
+  assert.equal(enc.CLK, "enc_a");
+  assert.equal(enc.DT, "enc_b");
+  const relay = roles(["S", "+", "-", "COM", "NO", "NC"], "digital-out");
+  assert.equal(relay.S, "digital_out");
+  assert.equal(relay.COM, "nc");
+  assert.equal(relay.NO, "nc");
+});
+
+/* ---------------- sensor_guide ---------------- */
+
+function assertValidPlan(plan, modulePins) {
+  assert.equal(typeof plan.title, "string");
+  assert.equal(plan.modules.length, 1);
+  const m = plan.modules[0];
+  assert.match(m.id, /^[a-z0-9-]+$/);
+  assert.deepEqual(m.pins, modulePins);
+  for (const c of plan.connections) {
+    assert.equal(c.module, m.id);
+    assert.ok(m.pins.includes(c.module_pin), `연결된 모듈 핀 ${c.module_pin}이 modules[].pins에 있어야 함`);
+    assert.ok(resolvePin(c.board_pin), `보드 핀 ${c.board_pin}은 핀맵에서 찾을 수 있어야 함`);
+  }
+  const gpio = plan.connections.filter((c) => typeof c.board_pin === "number").map((c) => c.board_pin);
+  assert.equal(new Set(gpio).size, gpio.length, "GPIO 중복 없음");
+}
+
+test("sensor_guide: 목록에 없는 센서 + 핀 이름 → 유효한 WiringPlan", () => {
+  const pins = ["VCC", "GND", "DO", "AO"];
+  const r = buildSensorGuide({ sensor: "이름 모를 테스트 모듈 QQ-123", module_pins: pins, used_pins: [42] });
+  assert.equal(r.known, undefined);
+  assertValidPlan(r.plan, pins);
+  const by = Object.fromEntries(r.plan.connections.map((c) => [c.module_pin, c.board_pin]));
+  assert.equal(by.VCC, "3V3");
+  assert.equal(by.GND, "GND");
+  assert.equal(typeof by.DO, "number");
+  assert.notEqual(by.DO, 42, "used_pins의 42는 피함");
+  assert.ok(pinByNum(by.AO).functions.includes("ADC"), "AO는 ADC 핀");
+  assert.equal(pinByNum(by.DO).status, "free");
+  // 텍스트 안의 JSON 블록이 plan과 같아야 render_wiring에 바로 넘길 수 있음
+  assert.match(r.text, /render_wiring 입력/);
+  const block = r.text.match(/```json\n([\s\S]*?)\n```/);
+  assert.ok(block, "JSON 코드 블록 존재");
+  assert.deepEqual(JSON.parse(block[1]), r.plan);
+  assert.match(r.text, /체크리스트/);
+  assert.match(r.text, /void setup\(\)/);
+});
+
+test("sensor_guide: 5V 모듈 → VBUS + 레벨 시프트 경고", () => {
+  const r = buildSensorGuide({ module_pins: ["VCC", "GND", "AO"], supply_voltage: 5 });
+  const by = Object.fromEntries(r.plan.connections.map((c) => [c.module_pin, c.board_pin]));
+  assert.equal(by.VCC, "VBUS");
+  assert.match(r.text, /⛔/);
+  assert.ok(r.plan.notes?.length, "plan.notes에 안전 경고");
+});
+
+test("sensor_guide: 이름만 있는 경우에도 가정한 배선을 돌려줌", () => {
+  const r = buildSensorGuide({ sensor: "HC-SR04 초음파" });
+  if (!r.known) {
+    const roles = r.rows.map((x) => x.role);
+    assert.ok(roles.includes("trig") && roles.includes("echo"));
+  }
+  assert.ok(r.plan.connections.length >= 3);
+});
+
+test("sensor_guide: 카탈로그 센서의 기본 배선이 겹치면 다시 배정", () => {
+  const m = matchSensor("ZZ-FIXTURE-9000");
+  assert.equal(m.entry?.id, "zz-fixture-sensor");
+  const r = buildSensorGuide({ sensor: "zz-fixture-sensor", used_pins: [42] });
+  assert.equal(r.known?.id, "zz-fixture-sensor");
+  const by = Object.fromEntries(r.plan.connections.map((c) => [c.module_pin, c.board_pin]));
+  assert.notEqual(by.DO, 42);
+  assert.equal(pinByNum(by.DO).status, "free");
+  assert.equal(by.AO, 3, "겹치지 않는 AO는 기본 배선(3) 유지");
+  assertValidPlan(r.plan, ["VCC", "GND", "DO", "AO"]);
+});
+
+/* ---------------- troubleshooting ---------------- */
+
+test("troubleshooting 파서: 섹션·패턴·필드, 잘못된 정규식은 무시", () => {
+  const md = fs.readFileSync(path.join(here, "fixtures", "troubleshooting.md"), "utf8");
+  const entries = parseTroubleshooting(md, "fixture.md");
+  assert.equal(entries.length, 3);
+  const [port, bad, none] = entries;
+  assert.equal(port.title, "포트를 열 수 없음");
+  assert.equal(port.patterns.length, 2);
+  assert.match(port.fields["원인"], /시리얼 모니터/);
+  assert.match(port.fields["해결"], /1\. 시리얼 모니터를 닫아요/);
+  assert.equal(bad.patterns.length, 1);
+  assert.deepEqual(bad.badPatterns, ["([unclosed"]);
+  assert.equal(bad.fields["원인"], "테스트용 원인");
+  assert.equal(none.patterns.length, 0);
+
+  const hits = matchTroubleshooting("avrdude: ser_open(): can't open device \"COM5\": Access is denied.", entries);
+  assert.equal(hits[0].entry.title, "포트를 열 수 없음");
+  assert.equal(matchTroubleshooting("fixture-good-pattern-42", entries)[0].entry.title, "잘못된 정규식이 섞인 항목");
+  assert.equal(matchTroubleshooting("전혀 관계없는 문장", entries).length, 0);
+});
+
+test("I2C 주소 해석", () => {
+  assert.equal(parseI2cAddress("0x3C"), 0x3c);
+  assert.equal(parseI2cAddress("3c"), 0x3c);
+  assert.equal(parseI2cAddress(60), 60);
+  assert.equal(parseI2cAddress("60"), 60);
+  assert.equal(parseI2cAddress("zz"), undefined);
+});
+
+/* ---------------- 2026-12-09 보강: 전원·안전 문구 일관성, 검색 ---------------- */
+
+const { searchSensors, searchDocs, sensors } = await import("../dist/core/knowledge.js");
+const conn = (r) => Object.fromEntries(r.plan.connections.map((c) => [c.module_pin, c.board_pin]));
+const safetyText = (r) => r.text.split("### 2. 전원·안전")[1]?.split("###")[0] ?? "";
+
+test("sensor_guide: 3.3V 동작 센서는 학생이 5V라고 해도 3V3 + 문구도 3V3 (모순 없음)", () => {
+  const r = buildSensorGuide({ sensor: "ky-018", supply_voltage: 5 });
+  assert.equal(r.known?.id, "ky-018");
+  const vcc = r.rows.find((x) => x.role === "vcc");
+  assert.equal(vcc.board, "3V3");
+  const s = safetyText(r);
+  assert.match(s, /3V3/);
+  assert.doesNotMatch(s, /⛔/, "3V3 전원이면 5V 출력 경고가 나오면 안 됨");
+  assert.doesNotMatch(s, /VBUS|5V 전원이 필요/, "3V3에 연결하라고 하면서 5V가 필요하다고 하면 안 됨");
+});
+
+test("sensor_guide: 5V 전원 + 3.3V 출력 센서(PIR)는 레벨 변환 ⛔ 없음, 5V 출력 센서(HC-SR04)는 ⛔", () => {
+  const pir = buildSensorGuide({ sensor: "hc-sr501" });
+  assert.equal(pir.rows.find((x) => x.role === "vcc").board, "VBUS");
+  assert.doesNotMatch(safetyText(pir), /⛔/);
+  const us = buildSensorGuide({ sensor: "hc-sr04" });
+  assert.match(safetyText(us), /⛔.*Echo/s);
+});
+
+test("sensor_guide: 3핀 릴레이는 VBUS + 꺼지지 않을 수 있다는 안내, 들어오는 신호 문구 없음", () => {
+  const r = buildSensorGuide({ sensor: "relay-module", module_pins: ["VCC", "GND", "IN"] });
+  assert.equal(conn(r).VCC, "VBUS");
+  const s = safetyText(r);
+  assert.match(s, /JD-VCC 핀이 없는/);
+  assert.doesNotMatch(s, /들어오는 신호/);
+});
+
+test("sensor_guide: 신호등 모듈(R, Y, G, GND)의 G는 GND가 아니라 초록 LED", () => {
+  const r = buildSensorGuide({ sensor: "신호등 LED 모듈", module_pins: ["R", "Y", "G", "GND"] });
+  const by = conn(r);
+  for (const k of ["R", "Y", "G"]) assert.equal(typeof by[k], "number", `${k}는 GPIO`);
+  assert.equal(by.GND, "GND");
+  assert.equal(new Set([by.R, by.Y, by.G]).size, 3);
+  assert.match(safetyText(r), /VCC\) 핀이 없는/);
+});
+
+test("sensor_guide: 목록에 없는 I2C 센서에도 0x6A(충전 IC) 안내, I2C 주소로는 센서를 단정하지 않음", () => {
+  const r = buildSensorGuide({ sensor: "VEML7700", interface: "i2c" });
+  assert.match(safetyText(r), /0x6A/);
+  const m = matchSensor("0x6A");
+  assert.equal(m.entry, undefined);
+  assert.equal(m.confidence, "none");
+});
+
+test("목록에 없는 센서: 4V 모듈은 표와 문구 모두 VBUS", () => {
+  const r = buildSensorGuide({ module_pins: ["VCC", "GND", "OUT"], supply_voltage: 4 });
+  assert.equal(conn(r).VCC, "VBUS");
+  assert.match(safetyText(r), /VBUS/);
+});
+
+test("센서 검색: 띄어쓰기 없는 한국어·조사·모델명·짧은 영문", () => {
+  const ids = (q) => searchSensors(q, 5).map((x) => x.entry.id);
+  assert.ok(ids("조도센서").includes("ky-018"), "조도센서");
+  assert.ok(ids("조도센서는").includes("ky-018"), "조사 붙은 형태");
+  assert.equal(ids("ky018")[0], "ky-018", "하이픈 없는 모델명");
+  assert.equal(ids("초음파센서")[0], "hc-sr04");
+  assert.ok(!ids("IR").some((id) => sensors().find((s) => s.id === id)?.category === "environment" && !/ir|적외선/i.test(JSON.stringify(sensors().find((s) => s.id === id)))), "'IR'이 environment 같은 단어 안에서 걸리지 않음");
+});
+
+test("센서 목록: aliases가 없는 손수 만든 JSON이 있어도 검색이 멈추지 않음", () => {
+  assert.ok(sensors().some((s) => s.id === "zz-broken-no-aliases"));
+  assert.doesNotThrow(() => searchSensors("테스트"));
+  assert.ok(searchSensors("별칭 없는").some((x) => x.entry.id === "zz-broken-no-aliases"));
+});
+
+test("문서 검색: 띄어쓰기 없는 한국어, 여러 단어는 모두 맞는 조각 우선", () => {
+  const top = (q) => searchDocs(q, 3).map((x) => x.id);
+  assert.ok(top("배터리전압").some((id) => /saadc|power/.test(id)), "배터리전압");
+  assert.ok(top("I2C 스캐너").length > 0);
+});
+
+test("sensor_guide: 모든 카탈로그 센서 × 전압 — 표의 VCC와 안전 문구가 서로 모순되지 않음", () => {
+  for (const e of sensors()) {
+    for (const supply of [undefined, 3.3, 5]) {
+      const r = buildSensorGuide({ sensor: e.id, ...(supply ? { supply_voltage: supply } : {}) });
+      const s = safetyText(r);
+      const vccRows = r.rows.filter((x) => x.role === "vcc" && x.board !== "-").map((x) => String(x.board));
+      const ctx = `${e.id} supply=${supply} vcc=${vccRows}`;
+      if (vccRows.length && vccRows.every((b) => b === "3V3")) assert.doesNotMatch(s, /VCC는 \*\*VBUS/, ctx);
+      if (vccRows.length && vccRows.every((b) => b === "VBUS")) assert.doesNotMatch(s, /VCC는 \*\*3V3\*\* 핀에 연결/, ctx);
+      assert.ok(!(/✅ 3\.3V에서 동작해요/.test(s) && /5V 전원이 필요해요/.test(s)), ctx);
+    }
+  }
+});
+
+test("sensor_guide → render_wiring 입력: 분압 연결법이 메모 맨 앞, 모든 센서에서 입력 제한(메모 10개·200자) 지킴", () => {
+  const us = buildSensorGuide({ sensor: "hc-sr04" });
+  assert.match(us.plan.notes[0], /🔧 Echo: .*1kΩ.*2kΩ/);
+  for (const e of sensors()) {
+    for (const supply of [undefined, 5]) {
+      const p = buildSensorGuide({ sensor: e.id, ...(supply ? { supply_voltage: supply } : {}) }).plan;
+      assert.ok((p.notes ?? []).length <= 10, e.id);
+      for (const n of p.notes ?? []) assert.ok(n.length <= 200, `${e.id}: ${n.length}자`);
+    }
+  }
+});

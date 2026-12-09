@@ -1,0 +1,22 @@
+{
+  "title": "소리 크기 감지",
+  "description": "KY-037/KY-038 의 AO 로 소리 크기(최대-최소)를 계산하고 DO 로 큰 소리를 감지합니다.",
+  "sensors": [
+    "ky-037",
+    "ky-038"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "AO": 3,
+    "DO": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53792 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

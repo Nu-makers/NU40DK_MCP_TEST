@@ -1,0 +1,90 @@
+{
+  "id": "ky-032",
+  "name": "적외선 장애물 감지 센서",
+  "name_en": "IR Obstacle Avoidance Sensor Module (KY-032)",
+  "aliases": [
+    "KY-032",
+    "KY032",
+    "장애물 감지",
+    "장애물 센서",
+    "적외선 근접",
+    "근접 센서",
+    "obstacle avoidance",
+    "IR obstacle",
+    "FC-51"
+  ],
+  "category": "distance",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "전원 +"
+    },
+    {
+      "name": "OUT",
+      "role": "digital",
+      "description": "장애물이 있으면 LOW"
+    },
+    {
+      "name": "EN",
+      "role": "other",
+      "description": "동작 허용 (점퍼가 꽂혀 있으면 연결 안 함)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "OUT",
+      "board": 42,
+      "note": "LOW = 장애물"
+    }
+  ],
+  "library": null,
+  "example": "obstacle_sensor",
+  "uno_conversion": "매뉴얼(Uno) 예제는 OUT 을 D3 에 씁니다 → NU40DK 에서는 42번 핀(P1.10)을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "감지 거리는 모듈의 가변저항으로 조절합니다(약 2~40cm). 너무 돌리면 항상 감지 상태가 됩니다.",
+    "검은 물체와 햇빛 아래에서는 감지가 잘 안 됩니다.",
+    "EN 핀 옆 점퍼를 빼면 EN 에 HIGH/LOW 를 줘야 동작합니다. 처음에는 점퍼를 꽂아 두세요."
+  ],
+  "beginner_tip": "손을 가까이 대면 모듈의 초록 LED 가 켜집니다. 그 상태에서 OUT 이 LOW 인지 확인하세요.",
+  "ideas": [
+    "장애물 피하는 로봇",
+    "손 가까이 대면 켜지는 비접촉 스위치",
+    "물건 통과 카운터"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 obstacle_sensor 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

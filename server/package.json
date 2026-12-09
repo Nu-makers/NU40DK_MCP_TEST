@@ -1,0 +1,36 @@
+{
+  "name": "nu40-mcp",
+  "version": "0.1.0",
+  "description": "NU40DK(nRF52840) 교육용 로컬 MCP 서버 - 보드 지식, 센서 안내, 배선도, 컴파일/업로드",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "nu40-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "smoke": "npm run build && node test/smoke-client.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

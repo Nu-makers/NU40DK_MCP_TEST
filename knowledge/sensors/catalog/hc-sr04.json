@@ -1,0 +1,93 @@
+{
+  "id": "hc-sr04",
+  "name": "초음파 거리 센서 (HC-SR04)",
+  "name_en": "HC-SR04 Ultrasonic Distance Sensor",
+  "aliases": [
+    "HC-SR04",
+    "HCSR04",
+    "SR04",
+    "초음파",
+    "초음파 센서",
+    "거리 센서",
+    "ultrasonic",
+    "sonar",
+    "HC-SR04P",
+    "RCWL-1601"
+  ],
+  "category": "distance",
+  "interface": [
+    "pulse"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 5.5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": true,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 5V"
+    },
+    {
+      "name": "Trig",
+      "role": "trig",
+      "description": "측정 시작 (10us HIGH 펄스)"
+    },
+    {
+      "name": "Echo",
+      "role": "echo",
+      "description": "왕복 시간만큼 HIGH (5V 출력!)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "5V 필요"
+    },
+    {
+      "module_pin": "Trig",
+      "board": 43,
+      "note": "3.3V 출력으로도 동작"
+    },
+    {
+      "module_pin": "Echo",
+      "board": 42,
+      "note": "반드시 분압: Echo─1kΩ─42─2kΩ─GND"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "ultrasonic",
+  "cautions": [
+    "HC-SR04 는 5V 센서입니다. Echo 출력이 5V 라서 분압 저항(1kΩ + 2kΩ, 또는 10kΩ + 20kΩ) 없이 연결하면 보드가 상할 수 있습니다.",
+    "3.3V 용 제품(HC-SR04P, RCWL-1601)은 VCC→3V3, Echo→42 를 바로 연결해도 됩니다. 모듈 뒷면 모델명을 확인하세요.",
+    "측정 사이에 최소 60ms 를 쉬세요. 부드러운 천이나 비스듬한 면은 잘 안 잡힙니다."
+  ],
+  "beginner_tip": "거리(cm) = Echo HIGH 시간(us) ÷ 58. 측정 범위는 약 2cm~4m 입니다.",
+  "ideas": [
+    "주차 거리 경보(부저)",
+    "자동 손 소독기",
+    "물탱크 수위 측정"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 ultrasonic 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "ky-031",
+  "name": "노크(충격) 센서",
+  "name_en": "Knock Sensor Module (KY-031)",
+  "aliases": [
+    "KY-031",
+    "KY031",
+    "노크 센서",
+    "충격 센서",
+    "두드림 센서",
+    "knock sensor",
+    "shock sensor"
+  ],
+  "category": "motion",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "digital",
+      "description": "두드리면 잠깐 신호가 바뀜"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = 42;   // S → 42\nvolatile bool hit = false;\n\nvoid onHit() { hit = true; }      // 인터럽트: 아주 짧은 신호도 놓치지 않음\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(SENSOR_PIN, INPUT_PULLUP);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH);   // 온보드 LED 끄기 (HIGH = 꺼짐)\n  attachInterrupt(digitalPinToInterrupt(SENSOR_PIN), onHit, CHANGE);\n}\n\nvoid loop() {\n  if (hit) {\n    hit = false;\n    Serial.println(\"노크!\");\n    digitalWrite(LED_BUILTIN, LOW);    // 온보드 LED 켜기 (LOW = 켜짐)\n    delay(200);\n    digitalWrite(LED_BUILTIN, HIGH);   // 끄기\n  }\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D3 에 씁니다 → NU40DK 에서는 42번 핀(P1.10)을 쓰세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요.",
+    "신호가 아주 짧습니다. attachInterrupt 로 잡으세요."
+  ],
+  "beginner_tip": "노크 횟수와 간격을 기록하면 '노크 비밀번호' 잠금장치를 만들 수 있습니다.",
+  "ideas": [
+    "노크 비밀번호 상자",
+    "두드리면 켜지는 조명"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

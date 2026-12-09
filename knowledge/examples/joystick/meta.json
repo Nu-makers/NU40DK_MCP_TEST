@@ -1,0 +1,22 @@
+{
+  "title": "조이스틱 읽기",
+  "description": "KY-023 조이스틱의 X·Y 값과 버튼 상태, 방향을 출력합니다. VCC 는 3V3!",
+  "sensors": [
+    "ky-023"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "VRx": 3,
+    "VRy": 4,
+    "SW": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53848 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

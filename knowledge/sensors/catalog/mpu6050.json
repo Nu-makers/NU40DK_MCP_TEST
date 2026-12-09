@@ -1,0 +1,126 @@
+{
+  "id": "mpu6050",
+  "name": "6축 자이로·가속도 센서 (MPU6050, GY-521)",
+  "name_en": "MPU6050 6-Axis IMU (GY-521)",
+  "aliases": [
+    "MPU6050",
+    "MPU-6050",
+    "GY-521",
+    "자이로",
+    "가속도",
+    "기울기 센서",
+    "6축",
+    "IMU",
+    "gyro",
+    "accelerometer"
+  ],
+  "category": "motion",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (모듈에 3.3V 레귤레이터)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "XDA",
+      "role": "other",
+      "description": "보조 I2C (연결 안 함)"
+    },
+    {
+      "name": "XCL",
+      "role": "other",
+      "description": "보조 I2C (연결 안 함)"
+    },
+    {
+      "name": "AD0",
+      "role": "other",
+      "description": "주소 선택: 미연결/GND=0x68, 3V3=0x69"
+    },
+    {
+      "name": "INT",
+      "role": "digital",
+      "description": "인터럽트 출력 (선택)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x68",
+    "0x69"
+  ],
+  "library": {
+    "name": "Adafruit MPU6050",
+    "include": "Adafruit_MPU6050.h",
+    "version": "2.2.9",
+    "verified_compile": true,
+    "alternatives": [
+      "MPU6050 (Electronic Cats)",
+      "MPU6050_light"
+    ]
+  },
+  "example": "mpu6050",
+  "cautions": [
+    "DS3231 RTC 모듈과 주소(0x68)가 겹칩니다. 같이 쓰려면 MPU6050 의 AD0 를 3V3 에 연결해 0x69 로 바꾸세요.",
+    "MPU6050 은 단종된 칩이라 가짜/호환 칩이 많습니다. begin() 이 실패하면 i2c_scanner 로 주소부터 확인하세요.",
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "가만히 두면 Z축 가속도가 약 9.8(중력)입니다. 어느 축이 9.8 인지 보면 보드가 어느 쪽으로 누웠는지 알 수 있습니다.",
+  "ideas": [
+    "기울기로 조종하는 게임",
+    "충격·넘어짐 감지기",
+    "걸음 수 세기",
+    "작품 사례: MPU6050 + 압력 센서 + TFT"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 mpu6050 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

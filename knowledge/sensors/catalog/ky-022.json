@@ -1,0 +1,92 @@
+{
+  "id": "ky-022",
+  "name": "적외선 수신 센서 (리모컨 수신)",
+  "name_en": "IR Receiver Module (KY-022)",
+  "aliases": [
+    "KY-022",
+    "KY022",
+    "적외선",
+    "적외선 수신",
+    "IR 수신",
+    "리모컨",
+    "리모컨 수신",
+    "VS1838B",
+    "1838",
+    "TSOP",
+    "IR receiver",
+    "infrared receiver"
+  ],
+  "category": "communication",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "ir"
+  ],
+  "supply": {
+    "min_v": 2.7,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "digital",
+      "description": "수신 신호 (평소 HIGH, 신호 올 때 LOW 펄스)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "IrReceiver.begin(42)"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "IRremote",
+    "include": "IRremote.hpp",
+    "version": "4.7.1",
+    "verified_compile": true
+  },
+  "example": "ir_receiver",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D11 에 씁니다 → NU40DK 에서는 42번 핀을 쓰세요: IrReceiver.begin(42). Uno 11번은 NU40DK 에서 온보드 버튼1 핀이라 쓰면 안 됩니다. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요.",
+    "IRremote 4.x 는 `#include <IRremote.hpp>` 와 IrReceiver.begin(핀) 방식입니다. 인터넷의 옛날 코드(IRrecv irrecv(11); decode(&results))는 동작하지 않습니다.",
+    "형광등·햇빛 아래에서는 잡음이 생길 수 있습니다."
+  ],
+  "beginner_tip": "먼저 ir_receiver 예제로 리모컨 버튼마다 command 값을 적어 두고, 그 값으로 if 문을 만드세요.",
+  "ideas": [
+    "리모컨으로 LED/서보 조종",
+    "리모컨 비밀번호 잠금장치"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 ir_receiver 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

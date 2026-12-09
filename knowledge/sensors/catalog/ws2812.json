@@ -1,0 +1,96 @@
+{
+  "id": "ws2812",
+  "name": "NeoPixel RGB LED (WS2812B)",
+  "name_en": "WS2812B / NeoPixel Addressable RGB LED",
+  "aliases": [
+    "WS2812",
+    "WS2812B",
+    "NeoPixel",
+    "네오픽셀",
+    "RGB 스트립",
+    "LED 스트립",
+    "주소 지정 LED",
+    "SK6812",
+    "LED ring"
+  ],
+  "category": "output",
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 3.5,
+    "max_v": 5.3,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "maybe",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "DIN",
+      "role": "signal",
+      "description": "데이터 입력 (SPI 아님, 1선 신호)"
+    },
+    {
+      "name": "5V",
+      "role": "vcc",
+      "description": "전원 5V"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "DOUT",
+      "role": "other",
+      "description": "다음 LED 로 이어지는 출력 (연결 안 함)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "DIN",
+      "board": 42,
+      "note": "330Ω 저항을 거치면 더 안전"
+    },
+    {
+      "module_pin": "5V",
+      "board": "VBUS",
+      "note": "8개 이하·낮은 밝기. 많으면 외부 5V"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "Adafruit NeoPixel",
+    "include": "Adafruit_NeoPixel.h",
+    "version": "1.15.6",
+    "verified_compile": true,
+    "alternatives": [
+      "FastLED (nRF52 지원 확인 필요)"
+    ]
+  },
+  "example": "neopixel",
+  "cautions": [
+    "LED 하나가 최대 60mA(흰색 최대 밝기)를 씁니다. setBrightness(30) 정도로 낮게 쓰고, 8개가 넘으면 외부 5V 전원을 쓰세요(GND 공통).",
+    "데이터 신호가 3.3V 라 5V 전원 LED 가 가끔 깜빡이거나 색이 틀릴 수 있습니다. 그러면 74AHCT125 레벨 시프터를 쓰거나, 짧은 스트립은 전원을 3V3 로 낮춰 보세요.",
+    "DIN 과 DOUT 방향(화살표)을 확인하세요. DOUT 에 연결하면 동작하지 않습니다.",
+    "NeoPixel 은 PWM 하드웨어 하나를 씁니다. Servo, tone 과 같이 쓸 때 PWM 개수를 확인하세요."
+  ],
+  "beginner_tip": "strip.setPixelColor(번호, strip.Color(R,G,B)) 로 색을 정하고 strip.show() 로 보냅니다.",
+  "ideas": [
+    "무드등",
+    "소리 반응 LED 막대",
+    "통신 상태·위험 상태 색 표시"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 neopixel 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

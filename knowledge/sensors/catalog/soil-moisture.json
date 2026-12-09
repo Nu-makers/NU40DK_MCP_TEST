@@ -1,0 +1,79 @@
+{
+  "id": "soil-moisture",
+  "name": "정전식 토양 수분 센서",
+  "name_en": "Capacitive Soil Moisture Sensor v1.2",
+  "aliases": [
+    "토양 수분",
+    "흙 수분",
+    "토양 습도",
+    "수분 센서",
+    "soil moisture",
+    "capacitive soil",
+    "화분 센서"
+  ],
+  "category": "environment",
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원"
+    },
+    {
+      "name": "AOUT",
+      "role": "analog",
+      "description": "수분 값 (젖을수록 전압이 낮아짐)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "AOUT",
+      "board": 3,
+      "note": "A1"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = A1;   // AOUT → A1 (3번 핀)\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReference(AR_VDD4);      // 0~3.3V 를 0~1023 으로 읽기\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.print(\"수분 값(낮을수록 젖음): \");\n  Serial.println(raw);\n  // 공기 중 값(마름)과 물속 값(젖음)을 재서 map(raw, 마름, 젖음, 0, 100) 으로 % 를 만드세요\n  delay(200);\n}\n",
+  "cautions": [
+    "VCC 는 3V3 에 연결하세요(출력이 3.3V 를 넘지 않게).",
+    "전자 부품 쪽(윗부분)은 물에 닿으면 안 됩니다. 선 표시 아래까지만 흙에 꽂으세요.",
+    "저가품 중 일부는 3.3V 에서 동작이 불안정합니다. 값이 변하지 않으면 다른 제품을 쓰세요."
+  ],
+  "beginner_tip": "마른 상태와 물 컵 속 값을 먼저 재서 0~100% 로 바꾸세요. 정전식이라 저항식(금속 두 갈래)보다 오래 씁니다.",
+  "ideas": [
+    "자동 물 주기 알림",
+    "BLE 화분 모니터"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

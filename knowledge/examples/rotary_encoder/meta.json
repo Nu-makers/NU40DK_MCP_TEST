@@ -1,0 +1,23 @@
+{
+  "title": "로터리 엔코더 (하드웨어 QDEC)",
+  "description": "KY-040 을 돌린 칸 수를 세고, 누르면 0 으로 초기화합니다. 코어 내장 RotaryEncoder(nRF52 QDEC) 사용.",
+  "sensors": [
+    "ky-040"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)",
+    "RotaryEncoder (코어 내장)"
+  ],
+  "pins": {
+    "CLK": 42,
+    "DT": 43,
+    "SW": 40
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53704 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

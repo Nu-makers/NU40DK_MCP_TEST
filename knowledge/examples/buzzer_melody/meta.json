@@ -1,0 +1,20 @@
+{
+  "title": "수동 부저 멜로디",
+  "description": "KY-006 수동 부저로 tone() 을 써서 '학교종' 을 연주합니다.",
+  "sensors": [
+    "ky-006"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "BUZZER": 42
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53924 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

@@ -1,0 +1,142 @@
+{
+  "id": "ili9341",
+  "name": "TFT 컬러 디스플레이 2.4/2.8인치 (ILI9341, SPI)",
+  "name_en": "ILI9341 TFT Display 240x320 (SPI)",
+  "aliases": [
+    "ILI9341",
+    "2.4 TFT",
+    "2.8 TFT",
+    "320x240",
+    "TFT LCD",
+    "컬러 LCD",
+    "터치 LCD",
+    "SPI 디스플레이"
+  ],
+  "category": "display",
+  "interface": [
+    "spi"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (3.3V~5V, 모듈에 레귤레이터)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "CS",
+      "role": "cs",
+      "description": "칩 선택"
+    },
+    {
+      "name": "RESET",
+      "role": "digital",
+      "description": "리셋"
+    },
+    {
+      "name": "DC",
+      "role": "digital",
+      "description": "데이터/명령 (D/C)"
+    },
+    {
+      "name": "SDI(MOSI)",
+      "role": "mosi",
+      "description": "SPI MOSI"
+    },
+    {
+      "name": "SCK",
+      "role": "sck",
+      "description": "SPI 클럭"
+    },
+    {
+      "name": "LED",
+      "role": "other",
+      "description": "백라이트 (3.3V)"
+    },
+    {
+      "name": "SDO(MISO)",
+      "role": "miso",
+      "description": "SPI MISO (읽기용, 생략 가능)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "CS",
+      "board": 44
+    },
+    {
+      "module_pin": "RESET",
+      "board": 43
+    },
+    {
+      "module_pin": "DC",
+      "board": 42
+    },
+    {
+      "module_pin": "SDI(MOSI)",
+      "board": 45
+    },
+    {
+      "module_pin": "SCK",
+      "board": 47
+    },
+    {
+      "module_pin": "LED",
+      "board": "3V3",
+      "note": "백라이트 (약 50mA)"
+    },
+    {
+      "module_pin": "SDO(MISO)",
+      "board": 46
+    }
+  ],
+  "library": {
+    "name": "Adafruit ILI9341",
+    "include": "Adafruit_ILI9341.h",
+    "version": "1.7.1",
+    "verified_compile": true,
+    "alternatives": [
+      "TFT_eSPI (nRF52 설정 필요)"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <SPI.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_ILI9341.h>\n\nconst int TFT_CS  = 44;\nconst int TFT_DC  = 42;\nconst int TFT_RST = 43;\nAdafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);   // 하드웨어 SPI: SCK=47, MOSI=45, MISO=46\n\nvoid setup() {\n  tft.begin();\n  tft.setRotation(1);              // 가로 화면\n  tft.fillScreen(ILI9341_BLACK);\n  tft.setTextColor(ILI9341_YELLOW);\n  tft.setTextSize(3);\n  tft.setCursor(20, 20);\n  tft.println(\"Hello NU40DK\");\n}\n\nvoid loop() {\n  tft.fillRect(20, 80, 200, 40, ILI9341_BLACK);\n  tft.setCursor(20, 80);\n  tft.print(millis() / 1000);\n  delay(1000);\n}\n",
+  "cautions": [
+    "백라이트(LED)가 50mA 정도 씁니다. 다른 모듈과 함께 쓸 때 3V3 전류 합계를 확인하세요(power-budget 안내).",
+    "터치 패널(T_CLK, T_CS, T_DIN, T_DO, T_IRQ)이 있는 제품은 터치를 쓸 때만 연결합니다. 같은 SPI 선을 쓰고 T_CS 는 다른 핀(예: 40)에 연결하세요.",
+    "VCC 를 5V 에 연결해도 신호는 3.3V 라 동작하지만, NU40DK 에서는 3V3 로 충분합니다."
+  ],
+  "beginner_tip": "setRotation(0~3) 으로 화면 방향을 바꿉니다. 그리기 함수는 OLED 와 같은 Adafruit GFX 입니다.",
+  "ideas": [
+    "센서 그래프 대시보드",
+    "작품 사례: IMU + 압력 센서 + TFT 표시"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

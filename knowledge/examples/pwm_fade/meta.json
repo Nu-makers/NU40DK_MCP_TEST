@@ -1,0 +1,20 @@
+{
+  "title": "PWM 으로 LED 밝기 조절",
+  "description": "analogWrite 로 LED1 밝기를 서서히 바꿉니다. 외부 LED 는 42번 핀 + 1kΩ 저항.",
+  "sensors": [
+    "led"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "LED": 13
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 53540 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

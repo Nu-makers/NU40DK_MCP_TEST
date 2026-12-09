@@ -1,0 +1,116 @@
+{
+  "id": "hx711",
+  "name": "로드셀 무게 센서 (HX711)",
+  "name_en": "HX711 Load Cell Amplifier",
+  "aliases": [
+    "HX711",
+    "로드셀",
+    "무게 센서",
+    "저울",
+    "load cell",
+    "weight sensor",
+    "scale"
+  ],
+  "category": "other",
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 2.6,
+    "max_v": 5.5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "DT",
+      "role": "digital",
+      "description": "데이터 출력 (DOUT)"
+    },
+    {
+      "name": "SCK",
+      "role": "digital",
+      "description": "클럭 입력 (SPI 아님)"
+    },
+    {
+      "name": "E+",
+      "role": "other",
+      "description": "로드셀 빨강 선"
+    },
+    {
+      "name": "E-",
+      "role": "other",
+      "description": "로드셀 검정 선"
+    },
+    {
+      "name": "A-",
+      "role": "other",
+      "description": "로드셀 흰 선"
+    },
+    {
+      "name": "A+",
+      "role": "other",
+      "description": "로드셀 초록 선"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "DT",
+      "board": 42
+    },
+    {
+      "module_pin": "SCK",
+      "board": 43
+    }
+  ],
+  "library": {
+    "name": "HX711",
+    "include": "HX711.h",
+    "version": "0.6.6",
+    "verified_compile": true,
+    "alternatives": [
+      "HX711 Arduino Library (bogde)"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <HX711.h>\n\nconst int DT_PIN = 42;\nconst int SCK_PIN = 43;\nHX711 scale;\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  scale.begin(DT_PIN, SCK_PIN);\n  scale.set_scale(420.0);          // 보정값: 아는 무게로 맞추세요\n  scale.tare();                    // 지금 무게를 0 으로\n  Serial.println(\"영점 완료. 물건을 올려 보세요.\");\n}\n\nvoid loop() {\n  Serial.print(\"무게: \");\n  Serial.print(scale.get_units(5), 1);   // 5번 평균\n  Serial.println(\" g\");\n  delay(500);\n}\n",
+  "cautions": [
+    "DT/SCK 는 SPI 가 아닙니다. 아무 디지털 핀이나 쓰면 됩니다.",
+    "보정이 필요합니다. 무게를 아는 물건(예: 100g)을 올리고 값이 100 이 되도록 set_scale() 숫자를 조절하세요.",
+    "로드셀 선 색은 제품마다 다를 수 있습니다. 값이 음수로 나오면 A+ 와 A- 를 바꾸세요."
+  ],
+  "beginner_tip": "'HX711' 라이브러리(Rob Tillaart)를 씁니다. 같은 이름의 다른 라이브러리는 함수 이름이 조금 다릅니다.",
+  "ideas": [
+    "전자 저울",
+    "반려동물 사료 남은 양 알림",
+    "택배 무게 측정"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

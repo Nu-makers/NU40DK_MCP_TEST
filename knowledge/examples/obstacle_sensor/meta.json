@@ -1,0 +1,21 @@
+{
+  "title": "적외선 장애물 감지",
+  "description": "KY-032 가 물체를 감지하면 LED1 을 켜고 시리얼에 알립니다.",
+  "sensors": [
+    "ky-032"
+  ],
+  "libraries": [
+    "Adafruit_TinyUSB (코어 내장)"
+  ],
+  "pins": {
+    "OUT": 42,
+    "LED": 13
+  },
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일 성공 (플래시 52844 bytes)"
+  },
+  "compiled_with": "nucode:nrf52 1.0.2",
+  "fqbn": "nucode:nrf52:nu40dk"
+}

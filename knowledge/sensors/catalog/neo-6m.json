@@ -1,0 +1,97 @@
+{
+  "id": "neo-6m",
+  "name": "GPS 모듈 (NEO-6M)",
+  "name_en": "u-blox NEO-6M GPS Module (GY-GPS6MV2)",
+  "aliases": [
+    "NEO-6M",
+    "NEO6M",
+    "GY-GPS6MV2",
+    "GPS",
+    "위치",
+    "위도 경도",
+    "gps module",
+    "NEO-M8N"
+  ],
+  "category": "communication",
+  "interface": [
+    "uart"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (모듈에 레귤레이터)"
+    },
+    {
+      "name": "RX",
+      "role": "rx",
+      "description": "GPS 수신 ← 보드 TX"
+    },
+    {
+      "name": "TX",
+      "role": "tx",
+      "description": "GPS 송신 → 보드 RX"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3",
+      "note": "불안정하면 VBUS (출력은 3.3V)"
+    },
+    {
+      "module_pin": "RX",
+      "board": 34,
+      "note": "보드 TX (Serial1)"
+    },
+    {
+      "module_pin": "TX",
+      "board": 33,
+      "note": "보드 RX (Serial1)"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "TinyGPSPlus",
+    "include": "TinyGPSPlus.h",
+    "version": "1.0.3",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <TinyGPSPlus.h>\n\nTinyGPSPlus gps;   // GPS TX → 33(RX), GPS RX → 34(TX)\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial1.begin(9600);             // NEO-6M 기본 속도\n}\n\nvoid loop() {\n  while (Serial1.available()) gps.encode(Serial1.read());\n  static unsigned long last = 0;\n  if (millis() - last > 1000) {\n    last = millis();\n    if (gps.location.isValid()) {\n      Serial.print(\"위도 \");\n      Serial.print(gps.location.lat(), 6);\n      Serial.print(\"  경도 \");\n      Serial.println(gps.location.lng(), 6);\n    } else {\n      Serial.print(\"위성 찾는 중... 받은 글자 수: \");\n      Serial.println(gps.charsProcessed());\n    }\n  }\n}\n",
+  "cautions": [
+    "TX 와 RX 는 엇갈려 연결합니다: GPS TX → 보드 RX(33), GPS RX → 보드 TX(34).",
+    "실내에서는 위성을 잡기 어렵습니다. 창가나 실외에서 처음에는 1~5분 기다리세요(모듈 LED 가 깜빡이면 수신 성공).",
+    "USB 시리얼(Serial)과 GPS 시리얼(Serial1)은 다른 것입니다."
+  ],
+  "beginner_tip": "받은 글자 수가 0 이면 TX/RX 배선 문제, 늘어나는데 위치가 없으면 위성을 기다리는 중입니다.",
+  "ideas": [
+    "이동 경로 기록(microSD)",
+    "BLE 로 위치 전송",
+    "보물찾기 게임"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "bh1750",
+  "name": "디지털 조도 센서 (BH1750, 럭스)",
+  "name_en": "BH1750 Ambient Light Sensor (GY-302)",
+  "aliases": [
+    "BH1750",
+    "GY-302",
+    "GY-30",
+    "조도",
+    "조도 센서",
+    "럭스",
+    "lux",
+    "밝기 센서",
+    "light sensor"
+  ],
+  "category": "light",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (3~5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    },
+    {
+      "name": "ADDR",
+      "role": "other",
+      "description": "주소 선택: GND/미연결=0x23, 3V3=0x5C"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x23",
+    "0x5C"
+  ],
+  "library": {
+    "name": "BH1750",
+    "include": "BH1750.h",
+    "version": "1.3.0",
+    "verified_compile": true
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Wire.h>\n#include <BH1750.h>\n\nBH1750 lightMeter;   // 주소 0x23\n\nvoid setup() {\n  Serial.begin(115200);\n  while (!Serial && millis() < 3000) delay(10);\n  Wire.begin();\n  if (!lightMeter.begin()) {\n    Serial.println(\"BH1750 없음: 배선을 확인하세요.\");\n  }\n}\n\nvoid loop() {\n  float lux = lightMeter.readLightLevel();\n  Serial.print(\"밝기: \");\n  Serial.print(lux, 0);\n  Serial.println(\" lx\");\n  delay(1000);\n}\n",
+  "cautions": [
+    "I2C 장치가 안 보이면 먼저 i2c_scanner 예제로 주소를 확인하세요. SDA 와 SCL 이 바뀌면 센서가 안 보입니다. 0x6A 는 보드 충전 IC 라 항상 보입니다(정상). 보드에 풀업 저항이 있어 추가 풀업은 필요 없습니다."
+  ],
+  "beginner_tip": "KY-018 과 달리 실제 밝기 단위(럭스)로 나옵니다. 교실 형광등은 보통 300~500 lx 입니다.",
+  "ideas": [
+    "자동 밝기 조절 조명",
+    "식물 일조량 기록",
+    "보관함 개방 감지"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "nu-imu",
+  "name": "NU-IMU 6축 센서 (LSM6DS3TR-C, Qwiic)",
+  "name_en": "NUCODE NU-IMU 6-DoF IMU (LSM6DS3TR-C)",
+  "aliases": [
+    "NU-IMU",
+    "NUIMU",
+    "NU IMU",
+    "6축 IMU",
+    "LSM6DS3",
+    "LSM6DS3TR-C",
+    "LSM6DS3TRC",
+    "자이로",
+    "가속도",
+    "IMU",
+    "누코드 IMU"
+  ],
+  "category": "motion",
+  "interface": [
+    "i2c"
+  ],
+  "supply": {
+    "min_v": 3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 (3~5V)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터"
+    },
+    {
+      "name": "SCL",
+      "role": "scl",
+      "description": "I2C 클럭"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    },
+    {
+      "module_pin": "SDA",
+      "board": 26,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    }
+  ],
+  "i2c_addresses": [
+    "0x6B",
+    "0x6A"
+  ],
+  "library": {
+    "name": "Adafruit LSM6DS",
+    "include": "Adafruit_LSM6DS3TRC.h",
+    "version": "4.7.4",
+    "verified_compile": true,
+    "alternatives": [
+      "SparkFun LSM6DS3 Breakout",
+      "Seeed Arduino LSM6DS3"
+    ]
+  },
+  "example": "imu",
+  "cautions": [
+    "Qwiic 케이블로 연결하면 배선이 필요 없습니다(Qwiic 전원은 3.3V).",
+    "NU-IMU 기본 주소 0x6A 는 NU40DK 온보드 충전 IC(BQ25186, 0x6A)와 겹칩니다. NU-IMU 를 0x6B 로 설정해서 쓰세요(모듈의 주소 선택 점퍼/SA0 — NU-IMU 회로도 확인). imu 예제는 0x6B 를 먼저 시도합니다.",
+    "i2c_scanner 에서 0x6A 는 항상 보입니다(충전 IC). NU-IMU 가 제대로 설정되면 0x6B 가 추가로 보여야 합니다.",
+    "2.54mm 헤더로 연결할 때는 모듈에 인쇄된 핀 이름을 보고 VCC·GND·SDA·SCL 만 연결하세요."
+  ],
+  "beginner_tip": "NUCODE 키트에 들어 있는 IMU 입니다. imu 예제를 먼저 실행하고 보드를 기울여 숫자가 바뀌는지 보세요. 탭·자유낙하·걸음 수 감지 기능도 있습니다.",
+  "ideas": [
+    "장비 충격·이동 감지기",
+    "자세 이상 감지(넘어짐 알림)",
+    "흔들면 주사위",
+    "BLE 로 기울기 전송"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 imu 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "https://nucode.gitbook.io/nuseries/devices/nu-imu",
+    "https://nucode.gitbook.io/nuseries/downloads/nu-imu",
+    "ST LSM6DS3TR-C datasheet"
+  ]
+}

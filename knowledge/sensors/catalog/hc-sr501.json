@@ -1,0 +1,84 @@
+{
+  "id": "hc-sr501",
+  "name": "PIR 인체 감지 센서 (HC-SR501)",
+  "name_en": "HC-SR501 PIR Motion Sensor",
+  "aliases": [
+    "HC-SR501",
+    "PIR",
+    "인체 감지",
+    "동작 감지",
+    "모션 센서",
+    "적외선 인체",
+    "motion sensor",
+    "AM312",
+    "HC-SR505"
+  ],
+  "category": "motion",
+  "interface": [
+    "digital-in"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 20,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "VCC",
+      "role": "vcc",
+      "description": "전원 5V 이상"
+    },
+    {
+      "name": "OUT",
+      "role": "digital",
+      "description": "사람 감지 시 HIGH (3.3V 출력)"
+    },
+    {
+      "name": "GND",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "VCC",
+      "board": "VBUS",
+      "note": "4.5V 이상 필요"
+    },
+    {
+      "module_pin": "OUT",
+      "board": 42,
+      "note": "출력은 3.3V 라 바로 연결 가능"
+    },
+    {
+      "module_pin": "GND",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int SENSOR_PIN = 42;   // OUT → 42 (HIGH = 사람 감지)\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(SENSOR_PIN, INPUT);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH);   // 온보드 LED 끄기 (HIGH = 꺼짐)\n}\n\nvoid loop() {\n  bool active = (digitalRead(SENSOR_PIN) == HIGH);   // HIGH = 사람 감지 (모듈마다 반대일 수 있음)\n  digitalWrite(LED_BUILTIN, active ? LOW : HIGH);           // 온보드 LED: LOW = 켜짐\n  Serial.println(active ? \"사람 감지\" : \"-\");\n  delay(100);\n}\n",
+  "cautions": [
+    "전원은 VBUS(5V)에 연결하세요. 3.3V 로는 동작하지 않습니다. 3.3V 로 쓰려면 AM312 미니 PIR 을 쓰세요.",
+    "OUT 출력은 3.3V 라서 분압 없이 바로 연결해도 됩니다.",
+    "전원을 켠 뒤 약 1분은 안정화 시간이라 잘못 감지할 수 있습니다.",
+    "주황 가변저항 2개: Sx=감도(거리), Tx=유지 시간. 점퍼(H/L)로 반복 감지 모드를 고릅니다."
+  ],
+  "beginner_tip": "유지 시간(Tx)을 가장 짧게 돌려 두면 테스트하기 쉽습니다.",
+  "ideas": [
+    "사람이 오면 켜지는 조명",
+    "침입 알림(BLE)",
+    "방문자 수 세기"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

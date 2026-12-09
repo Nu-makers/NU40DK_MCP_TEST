@@ -1,0 +1,88 @@
+{
+  "id": "ky-018",
+  "name": "조도 센서 (포토레지스터)",
+  "name_en": "Photoresistor / Light Sensor Module (KY-018)",
+  "aliases": [
+    "KY-018",
+    "KY018",
+    "조도",
+    "조도 센서",
+    "빛 센서",
+    "밝기 센서",
+    "포토레지스터",
+    "광센서",
+    "CdS",
+    "LDR",
+    "photoresistor",
+    "light sensor"
+  ],
+  "category": "light",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "analog"
+  ],
+  "supply": {
+    "min_v": 3.3,
+    "max_v": 5,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "analog",
+      "description": "밝기에 따라 전압이 변함 (LDR + 10kΩ 분압)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "가운데 핀(표시가 없을 수 있음). 전원 +"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 3,
+      "note": "A1 (아날로그 입력)"
+    },
+    {
+      "module_pin": "+",
+      "board": "3V3"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "analog_read",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 A0 또는 A5 에 씁니다 → NU40DK 에서는 A1(3번 핀)을 쓰세요: analogRead(A1). 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요. NU40DK 의 A0(2번 핀)은 배터리 전압 측정 전용이라 센서에 쓰면 안 됩니다.",
+  "cautions": [
+    "모듈의 + (가운데 핀)은 5V가 아니라 3V3에 연결하세요. (5V 에 연결하면 아날로그 입력에 3.3V 이상이 들어갈 수 있습니다)",
+    "모듈에 따라 밝을수록 값이 작아지기도, 커지기도 합니다. 손으로 가려 보며 방향을 확인하세요."
+  ],
+  "beginner_tip": "손으로 가렸을 때와 손전등을 비췄을 때 값을 적어 두고, 그 중간값을 기준으로 if 문을 만드세요.",
+  "ideas": [
+    "어두우면 켜지는 자동 조명",
+    "보관함 열림(빛 노출) 감지",
+    "레이저(KY-008)와 침입 경보기",
+    "BLE 로 밝기 전송(ble_uart_sensor 예제)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(예제 analog_read 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

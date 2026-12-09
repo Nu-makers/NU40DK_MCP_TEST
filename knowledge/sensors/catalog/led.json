@@ -1,0 +1,73 @@
+{
+  "id": "led",
+  "name": "LED + 저항",
+  "name_en": "LED with Current-Limiting Resistor",
+  "aliases": [
+    "LED",
+    "발광 다이오드",
+    "5mm LED",
+    "3mm LED",
+    "빨간 LED",
+    "light emitting diode"
+  ],
+  "category": "output",
+  "interface": [
+    "digital-out",
+    "pwm"
+  ],
+  "supply": {
+    "min_v": 1.8,
+    "max_v": 3.3,
+    "recommended": "3V3"
+  },
+  "works_at_3v3": "yes",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "+",
+      "role": "signal",
+      "description": "긴 다리 (애노드)"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "짧은 다리 (캐소드, 둥근 테두리의 평평한 쪽)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "+",
+      "board": 40,
+      "note": "330Ω 저항을 거쳐 연결"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": "pwm_fade",
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int OUT_PIN = 40;   // LED 긴 다리 → 330Ω → 40\n\nvoid setup() {\n  pinMode(OUT_PIN, OUTPUT_H0H1);   // 강한 출력(약 10mA). 40번(P1.08)은 강한 출력을 써도 되는 핀. 기본 OUTPUT 은 약 2mA 라 모듈이 약하게 동작\n}\n\nvoid loop() {\n  digitalWrite(OUT_PIN, HIGH);   // 켜기\n  delay(500);\n  digitalWrite(OUT_PIN, LOW);    // 끄기\n  delay(500);\n}\n",
+  "cautions": [
+    "저항(330Ω~1kΩ) 없이 연결하면 LED 와 핀이 상할 수 있습니다.",
+    "NU40DK 핀은 기본 약 2mA 만 안정적으로 냅니다. LED 가 어두우면 pinMode(40, OUTPUT_H0H1)(강한 출력, 약 10mA)을 쓰세요. 여러 개·큰 부하는 트랜지스터로 구동합니다.",
+    "한 번 analogWrite 를 쓴 핀은 digitalWrite 가 먹지 않습니다. PWM 으로 쓰던 핀은 analogWrite(핀, 0/255)로 끄고 켜세요.",
+    "다리 방향이 반대면 켜지지 않습니다(고장은 아님). 긴 다리가 + 입니다.",
+    "흰색·파란색 LED 는 3.3V 에서 어둡습니다. 저항을 100Ω 으로 줄여 보세요."
+  ],
+  "beginner_tip": "배선 없이 연습하려면 온보드 LED1~4(13~16번)를 쓰세요. 온보드 LED 는 LOW 가 켜짐, HIGH 가 꺼짐입니다(외부 LED 와 반대).",
+  "ideas": [
+    "신호등",
+    "LED 순차 점멸(led_sequence)",
+    "PWM 밝기 조절(pwm_fade)"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과, 예제 pwm_fade 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}

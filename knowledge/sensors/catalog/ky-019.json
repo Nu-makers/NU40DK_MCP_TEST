@@ -1,0 +1,98 @@
+{
+  "id": "ky-019",
+  "name": "릴레이 모듈 (5V, 1채널)",
+  "name_en": "5V Relay Module (KY-019)",
+  "aliases": [
+    "KY-019",
+    "KY019",
+    "릴레이",
+    "relay",
+    "SRD-05VDC",
+    "스위치 모듈"
+  ],
+  "category": "actuator",
+  "kits": [
+    "keyes-37"
+  ],
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 4.5,
+    "max_v": 5.5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "S",
+      "role": "signal",
+      "description": "HIGH = 릴레이 켜짐 (트랜지스터 입력)"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "릴레이 코일 전원 5V"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    },
+    {
+      "name": "NO",
+      "role": "other",
+      "description": "평소 열림 접점 (부하 쪽)"
+    },
+    {
+      "name": "COM",
+      "role": "other",
+      "description": "공통 접점 (부하 쪽)"
+    },
+    {
+      "name": "NC",
+      "role": "other",
+      "description": "평소 닫힘 접점 (부하 쪽)"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "S",
+      "board": 42,
+      "note": "3.3V HIGH 로 대부분 동작"
+    },
+    {
+      "module_pin": "+",
+      "board": "VBUS",
+      "note": "릴레이 코일은 5V 필요"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": null,
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n\nconst int OUT_PIN = 42;   // S → 42 (HIGH = 릴레이 ON, 딸깍 소리)\n\nvoid setup() {\n  pinMode(OUT_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(OUT_PIN, HIGH);   // 켜기\n  delay(2000);\n  digitalWrite(OUT_PIN, LOW);    // 끄기\n  delay(2000);\n}\n",
+  "uno_conversion": "매뉴얼(Uno) 예제는 S 를 D10 에 씁니다 → NU40DK 에서는 42번 핀을 쓰세요. Uno 10번은 NU40DK 에서 NFC 핀입니다. + 는 5V 가 필요하니 VBUS 에 연결하세요. 코드의 핀 번호 숫자만 바꾸면 됩니다. Uno 13번 LED 는 NU40DK 도 13번(LED1, LED_BUILTIN)이지만, NU40DK 온보드 LED 는 LOW 일 때 켜집니다(Uno 와 반대). 모듈 전원은 Uno 5V 대신 NU40DK 3V3 에 연결하세요.",
+  "cautions": [
+    "릴레이 코일은 5V 가 필요합니다. + 는 3V3 가 아니라 VBUS(USB 5V)에 연결하세요.",
+    "학생 실습에서는 220V 콘센트 전기를 절대 연결하지 마세요. 건전지·LED·작은 모터(5V 이하)만 연결합니다.",
+    "S 입력은 3.3V 로 대부분 동작하지만, 안 켜지면 트랜지스터를 추가하거나 3.3V 트리거 릴레이를 쓰세요."
+  ],
+  "beginner_tip": "릴레이가 켜질 때 '딸깍' 소리와 모듈 LED 로 동작을 확인할 수 있습니다.",
+  "ideas": [
+    "타이머로 선풍기(5V USB) 켜기",
+    "온도가 높으면 팬 켜기"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
+    "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ]
+}

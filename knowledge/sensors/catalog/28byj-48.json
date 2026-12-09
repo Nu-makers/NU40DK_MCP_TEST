@@ -1,0 +1,115 @@
+{
+  "id": "28byj-48",
+  "name": "스텝모터 28BYJ-48 + ULN2003 드라이버",
+  "name_en": "28BYJ-48 Stepper Motor with ULN2003 Driver",
+  "aliases": [
+    "28BYJ-48",
+    "28BYJ48",
+    "ULN2003",
+    "스텝모터",
+    "스테퍼",
+    "stepper",
+    "stepper motor"
+  ],
+  "category": "actuator",
+  "interface": [
+    "digital-out"
+  ],
+  "supply": {
+    "min_v": 5,
+    "max_v": 5,
+    "recommended": "VBUS"
+  },
+  "works_at_3v3": "no",
+  "needs_level_shift": false,
+  "module_pins": [
+    {
+      "name": "IN1",
+      "role": "digital",
+      "description": "코일 1"
+    },
+    {
+      "name": "IN2",
+      "role": "digital",
+      "description": "코일 2"
+    },
+    {
+      "name": "IN3",
+      "role": "digital",
+      "description": "코일 3"
+    },
+    {
+      "name": "IN4",
+      "role": "digital",
+      "description": "코일 4"
+    },
+    {
+      "name": "+",
+      "role": "vcc",
+      "description": "모터 전원 5V"
+    },
+    {
+      "name": "-",
+      "role": "gnd",
+      "description": "GND"
+    }
+  ],
+  "default_wiring": [
+    {
+      "module_pin": "IN1",
+      "board": 42
+    },
+    {
+      "module_pin": "IN2",
+      "board": 43
+    },
+    {
+      "module_pin": "IN3",
+      "board": 40
+    },
+    {
+      "module_pin": "IN4",
+      "board": 41
+    },
+    {
+      "module_pin": "+",
+      "board": "VBUS",
+      "note": "약 240mA. 다른 5V 장치와 동시 사용 주의"
+    },
+    {
+      "module_pin": "-",
+      "board": "GND"
+    }
+  ],
+  "library": {
+    "name": "Stepper",
+    "include": "Stepper.h",
+    "version": "1.1.3",
+    "verified_compile": true,
+    "alternatives": [
+      "AccelStepper"
+    ]
+  },
+  "example": null,
+  "snippet": "#include <Adafruit_TinyUSB.h>   // NU40DK: Serial 사용과 USB 포트 유지에 꼭 필요\n#include <Stepper.h>\n\nconst int STEPS_PER_REV = 2048;   // 28BYJ-48 한 바퀴 = 2048 스텝\n// 주의: 순서가 IN1, IN3, IN2, IN4 (42, 40, 43, 41)\nStepper motor(STEPS_PER_REV, 42, 40, 43, 41);\n\nvoid setup() {\n  motor.setSpeed(10);              // 분당 회전수 (최대 약 15)\n}\n\nvoid loop() {\n  motor.step(STEPS_PER_REV);       // 시계 방향 한 바퀴\n  delay(500);\n  motor.step(-STEPS_PER_REV);      // 반대 방향 한 바퀴\n  delay(500);\n}\n",
+  "cautions": [
+    "Stepper 라이브러리에는 핀을 IN1, IN3, IN2, IN4 순서로 넣어야 제대로 돕니다.",
+    "모터는 5V 가 필요해 VBUS 에 연결합니다. 약 240mA 를 계속 쓰므로 USB 포트 전류(500mA)를 넘지 않게 다른 5V 장치와 동시에 쓰지 마세요.",
+    "멈춰 있어도 전류가 흐르고 뜨거워집니다. 안 쓸 때는 4핀을 모두 LOW 로 만드세요."
+  ],
+  "beginner_tip": "느리지만 정확한 각도로 돌릴 수 있습니다. 2048 스텝 = 360도, 512 스텝 = 90도입니다.",
+  "ideas": [
+    "아날로그 시계 바늘",
+    "회전 전시대",
+    "자동 커튼"
+  ],
+  "verified": {
+    "compile": true,
+    "hardware": false,
+    "note": "컴파일(snippet 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+  },
+  "source": [
+    "NU40DK 핀맵: knowledge/board/pinmap.json",
+    "제조사 데이터시트 및 라이브러리 문서"
+  ]
+}
