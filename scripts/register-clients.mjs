@@ -198,7 +198,7 @@ const CLIENTS = [
   },
   {
     id: "codex",
-    label: "Codex CLI",
+    label: "Codex CLI / ChatGPT 앱", // ChatGPT 데스크톱 앱은 Codex와 같은 ~/.codex/config.toml 을 쓴다
     kind: "toml",
     detect: () => {
       const dir = !FAKE_HOME && process.env.CODEX_HOME ? process.env.CODEX_HOME : path.join(HOME, ".codex");
@@ -289,7 +289,14 @@ function tomlString(s) {
 }
 
 function codexBlock(eol) {
-  const lines = [`[mcp_servers.${SERVER_NAME}]`, `command = ${tomlString(nodePath)}`, `args = [${tomlString(serverEntry)}]`];
+  // Codex·ChatGPT 앱의 MCP 도구 기본 제한 시간은 60초라 첫 컴파일·업로드·환경 설치가 끊긴다 → 15분
+  const lines = [
+    `[mcp_servers.${SERVER_NAME}]`,
+    `command = ${tomlString(nodePath)}`,
+    `args = [${tomlString(serverEntry)}]`,
+    `startup_timeout_sec = 30`,
+    `tool_timeout_sec = 900`,
+  ];
   if (hasEnv) {
     lines.push("", `[mcp_servers.${SERVER_NAME}.env]`);
     for (const [k, v] of Object.entries(env)) lines.push(`${k} = ${tomlString(v)}`);
@@ -478,9 +485,24 @@ async function chooseClients(detected) {
   if (spec === "all") return CLIENTS;
   if (spec === "auto") return CLIENTS.filter((c) => detected[c.id].installed || UNINSTALL);
   const ids = spec.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const alias = { claude: "claude-desktop", desktop: "claude-desktop", code: "vscode", "vs-code": "vscode", copilot: "vscode", "gemini-cli": "gemini", "codex-cli": "codex", claudecode: "claude-code" };
+  const alias = {
+    claude: "claude-desktop",
+    desktop: "claude-desktop",
+    code: "vscode",
+    "vs-code": "vscode",
+    copilot: "vscode",
+    "gemini-cli": "gemini",
+    "codex-cli": "codex",
+    chatgpt: "codex",
+    "chatgpt-app": "codex",
+    openai: "codex",
+    claudecode: "claude-code",
+  };
   const out = [];
+  // 'auto,chatgpt' 처럼 섞어 쓰면: 설치된 도구 전부 + 지정한 도구
+  if (ids.includes("auto")) for (const c of CLIENTS) if (detected[c.id].installed && !out.includes(c)) out.push(c);
   for (const id of ids) {
+    if (id === "auto") continue;
     const c = /^\d+$/.test(id) ? CLIENTS[Number(id) - 1] : CLIENTS.find((x) => x.id === (alias[id] ?? id));
     if (!c) {
       log(`알 수 없는 도구 이름: ${id}  (가능: ${CLIENTS.map((x) => x.id).join(", ")}, auto, all)`);

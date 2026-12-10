@@ -28,7 +28,7 @@ NU40 MCP 서버는 하나지만, AI 도구마다 설정 파일 위치와 형식�
 | Claude Code | `claude mcp add` 명령 (사용자 범위) | 같음 | 명령 |
 | Cursor | `%USERPROFILE%\.cursor\mcp.json` 또는 프로젝트의 `.cursor\mcp.json` | `~/.cursor/mcp.json` | JSON `mcpServers` |
 | VS Code (Copilot) | `%APPDATA%\Code\User\mcp.json` 또는 프로젝트의 `.vscode\mcp.json` | `~/Library/Application Support/Code/User/mcp.json` | JSON `servers` + `"type": "stdio"` |
-| Codex CLI | `%USERPROFILE%\.codex\config.toml` | `~/.codex/config.toml` | TOML `[mcp_servers.nu40]` |
+| Codex CLI · ChatGPT 데스크톱 앱 | `%USERPROFILE%\.codex\config.toml` | `~/.codex/config.toml` | TOML `[mcp_servers.nu40]` |
 | Gemini CLI | `%USERPROFILE%\.gemini\settings.json` | `~/.gemini/settings.json` | JSON `mcpServers` |
 
 ### 자동 등록 다시 하기 / 지우기
@@ -170,7 +170,14 @@ VS Code는 다른 도구와 형식이 다릅니다: 최상위 키가 `"servers"`
 
 ---
 
-## 5. Codex CLI
+## 5. Codex CLI · ChatGPT 데스크톱 앱
+
+ChatGPT 데스크톱 앱(2026년 7월 Codex 앱과 합쳐짐)은 Codex와 **같은 설정 파일**(`~/.codex/config.toml`)을 씁니다.
+설치 스크립트에서 `-Clients chatgpt`(또는 `codex`)로 등록하면 두 곳에서 함께 보입니다.
+
+- ChatGPT 웹(브라우저)은 PC의 설정 파일을 읽지 않아서 연결할 수 없습니다. 데스크톱 앱을 쓰세요.
+- 앱 안에서 직접 추가할 수도 있습니다: **설정 → MCP servers → Add server → STDIO** 선택, 명령에 아래 `command`·`args`를 넣고 저장 → **Restart**.
+- 로컬 MCP 도구는 **Work** 모드에서 쓰는 것으로 알려져 있습니다(채팅 위 Chat/Work 전환). 학생 계정(무료·Plus)에서 되는지는 수업 전에 한 대로 먼저 확인하세요.
 
 `%USERPROFILE%\.codex\config.toml` 맨 아래에 추가합니다.
 
@@ -178,6 +185,8 @@ VS Code는 다른 도구와 형식이 다릅니다: 최상위 키가 `"servers"`
 [mcp_servers.nu40]
 command = 'C:\Users\<사용자>\AppData\Local\Programs\nodejs\node.exe'
 args = ['C:\Users\<사용자>\AppData\Local\NU40-MCP\server\dist\index.js']
+startup_timeout_sec = 30
+tool_timeout_sec = 900   # 기본 60초면 첫 컴파일·업로드가 끊김
 
 [mcp_servers.nu40.env]
 NU40_PROJECTS_DIR = 'C:\Users\<사용자>\Documents\NU40-Projects'
