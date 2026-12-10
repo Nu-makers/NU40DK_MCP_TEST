@@ -226,13 +226,14 @@ export function renderOfficialSvg(pm: PinmapFile, opts: OfficialOpts): OfficialS
 
   if (qwiicMarks.length) {
     const q = OFFICIAL.qwiic;
-    const color = qwiicMarks[0].color;
+    const color = "#2563eb"; // 케이블 하나에 4색이 다 들어 있으니 I2C 색(파랑)으로
     out.push(`<rect x="${q.x - 4}" y="${f1(TOP + q.y - 4)}" width="${q.w + 8}" height="${q.h + 8}" rx="6" fill="none" stroke="#ffffff" stroke-width="6"/>`);
     out.push(`<rect x="${q.x - 4}" y="${f1(TOP + q.y - 4)}" width="${q.w + 8}" height="${q.h + 8}" rx="6" fill="none" stroke="${color}" stroke-width="3"/>`);
+    // 연결 번호는 작은 것부터 (커넥터 핀 순서대로 쓰면 '2·1·3·4'처럼 헷갈린다)
     const nums = qwiicMarks
       .filter((m) => m.badge !== undefined)
-      .sort((a, b) => a.index - b.index)
-      .map((m) => String(m.badge));
+      .flatMap((m) => String(m.badge).split("·"))
+      .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
     const text = nums.length ? `Qwiic 케이블 (${nums.join("·")})` : "Qwiic 커넥터";
     const w = Math.ceil(textWidth(text, 11.5, true) + 14);
     const cx = q.x + q.w / 2;

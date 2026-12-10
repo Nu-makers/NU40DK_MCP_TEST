@@ -324,3 +324,51 @@ test("sensor_guide → render_wiring 입력: 분압 연결법이 메모 맨 앞,
     }
   }
 });
+
+test("Qwiic 커넥터가 있는 모듈(NU-IMU)은 Qwiic 케이블 연결이 기본, 헤더는 선택", async () => {
+  const { renderWiring, findUnknownRefs } = await import("../dist/render/wiring.js");
+  const q = buildSensorGuide({ sensor: "nu-imu" });
+  assert.deepEqual(q.plan.connections.map((c) => c.board_pin), ["QWIIC_3V3", "QWIIC_GND", "QWIIC_SDA", "QWIIC_SCL"]);
+  assert.match(q.text, /Qwiic 케이블 하나로 연결/);
+  assert.match(q.text, /Qwiic SDA\*\* \(파란 선, =26\)/);
+  // 코드용 번호는 그대로 (Wire 기본 26/27)
+  assert.equal(q.rows.find((r) => r.role === "sda").board, 26);
+  // 배선도에서 Qwiic 커넥터로 그려진다
+  const pm = pinmap();
+  assert.deepEqual(findUnknownRefs(q.plan, pm, resolvePin), []);
+  const w = renderWiring(q.plan, pm, resolvePin);
+  assert.ok(w.steps.every((s) => s.viaQwiic && s.spot?.kind === "qwiic"), JSON.stringify(w.steps.map((s) => s.spot)));
+
+  const h = buildSensorGuide({ sensor: "nu-imu", connection: "header" });
+  assert.deepEqual(h.plan.connections.map((c) => c.board_pin), ["3V3", "GND", 26, 27]);
+  assert.match(h.text, /Qwiic 케이블\*\*로도 연결할 수 있어요/);
+
+  // Qwiic 커넥터가 없는 모듈은 헤더가 기본, 원하면 Qwiic
+  assert.deepEqual(buildSensorGuide({ sensor: "ssd1306" }).plan.connections.map((c) => c.board_pin), ["3V3", "GND", 26, 27]);
+  assert.ok(buildSensorGuide({ sensor: "ssd1306", connection: "qwiic" }).plan.connections.every((c) => String(c.board_pin).startsWith("QWIIC_")));
+  // I2C가 아니거나 5V 모듈이면 Qwiic 불가 → 헤더 + 이유
+  const d = buildSensorGuide({ sensor: "dht11", connection: "qwiic" });
+  assert.ok(d.plan.connections.every((c) => !String(c.board_pin).startsWith("QWIIC_")));
+  assert.match(d.text, /Qwiic 커넥터는 I2C 모듈 전용/);
+});
+
+test("'IMU'·'자이로 센서'처럼 여러 센서가 같은 별칭이면 누코드 키트 제품(NU-IMU)을 고르고 다른 후보도 알려 준다", () => {
+  for (const q of ["IMU", "자이로 센서", "가속도 센서", "6축 센서"]) assert.equal(matchSensor(q).entry?.id, "nu-imu", q);
+  assert.equal(matchSensor("MPU6050").entry?.id, "mpu6050");
+  const g = buildSensorGuide({ sensor: "IMU" });
+  assert.match(g.text, /NU-IMU.*로 이해했어요.*sensor="mpu6050"/);
+  assert.ok(g.plan.connections.every((c) => String(c.board_pin).startsWith("QWIIC_")));
+});
+
+test("카탈로그: qwiic=true 모듈은 모두 I2C이고 3.3V에서 동작", () => {
+  const dir = path.join(here, "../../knowledge/sensors/catalog");
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const e = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    if (e.qwiic === undefined) continue;
+    assert.equal(typeof e.qwiic, "boolean", f);
+    if (e.qwiic) {
+      assert.ok(e.interface.includes("i2c"), f);
+      assert.notEqual(e.works_at_3v3, "no", f);
+    }
+  }
+});

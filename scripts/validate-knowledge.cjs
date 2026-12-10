@@ -52,6 +52,7 @@ for (const f of fs.readdirSync(catDir)) {
   else if (e.supply.min_v > e.supply.max_v) P("supply min > max");
   if (!["yes", "no", "maybe"].includes(e.works_at_3v3)) P("works_at_3v3 잘못됨");
   if (typeof e.needs_level_shift !== "boolean") P("needs_level_shift 가 boolean 아님");
+  if (e.qwiic !== undefined && typeof e.qwiic !== "boolean") P("qwiic 가 boolean 아님");
   if (!Array.isArray(e.module_pins) || !e.module_pins.length) P("module_pins 없음");
   const mpRole = new Map();
   for (const mp of e.module_pins || []) {

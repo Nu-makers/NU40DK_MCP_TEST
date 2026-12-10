@@ -133,6 +133,8 @@ export interface SensorEntry {
   works_at_3v3: "yes" | "no" | "maybe";
   /** 출력 신호가 5V가 될 수 있어 레벨 시프터/분압이 필요한지 */
   needs_level_shift: boolean;
+  /** 모듈에 Qwiic(STEMMA QT) 커넥터가 있음 → sensor_guide가 Qwiic 케이블 연결을 먼저 안내 */
+  qwiic?: boolean;
   module_pins: SensorModulePin[];
   /** NU40DK 기본 추천 배선 */
   default_wiring: SensorWiring[];

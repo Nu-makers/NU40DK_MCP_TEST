@@ -15,7 +15,7 @@ Arduino에서는 `Wire` 라이브러리(코어 내장)를 씁니다.
 | 온습도 | aht20 | 0x38 |
 | 온습도 | sht31 | 0x44 (또는 0x45) |
 | 6축 IMU | mpu6050 | 0x68 (또는 0x69) |
-| NU-IMU (LSM6DS3TR-C) | nu-imu | **0x6B 사용** (기본 0x6A는 보드 충전 IC와 충돌) |
+| NU-IMU (LSM6DS3TR-C) | nu-imu | **0x6B 사용** (기본 0x6A는 보드 충전 IC와 충돌) · **Qwiic 커넥터 있음 → Qwiic 케이블로 연결** |
 | 조도 | bh1750 | 0x23 (또는 0x5C) |
 | 레이저 거리 | vl53l0x | 0x29 |
 | LCD1602 I2C | lcd1602-i2c | 0x27 (또는 0x3F) |

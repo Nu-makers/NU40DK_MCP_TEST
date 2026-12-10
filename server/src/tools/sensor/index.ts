@@ -207,7 +207,7 @@ export function loadPinLabels(): Map<string, LabelInfo> {
 /* ---------------- 키워드로 인터페이스·방향 추론 ---------------- */
 
 const KW: { iface: SensorInterface; re: RegExp }[] = [
-  { iface: "i2c", re: /i2c|qwiic|oled|ssd1306|sh1106|bme\d|bmp\d|mpu-?\d|sht\d|aht\d|vl53|ina2\d|ads1\d|pcf8574|bh1750|apds|tcs34725|max3010|mlx9061|ccs811|sgp\d|scd\d|lsm\d|lis3|adxl345|hmc5883|qmc5883|ds3231|nu-?imu|lcd ?1602.*i2c|0x[0-9a-f]{2}/i },
+  { iface: "i2c", re: /i2c|qwiic|oled|ssd1306|sh1106|bme\d|bmp\d|mpu-?\d|sht\d|aht\d|vl53|ina2\d|ads1\d|pcf8574|bh1750|apds|tcs34725|max3010|mlx9061|ccs811|sgp\d|scd\d|lsm\d|lis3|adxl345|hmc5883|qmc5883|ds3231|nu-?imu|imu|gyro|자이로|lcd ?1602.*i2c|0x[0-9a-f]{2}/i },
   { iface: "spi", re: /\bspi\b|rc522|rfid|max7219|sd ?card|sd ?카드|w25q|nrf24|st7735|st7789|ili9341|tft/i },
   { iface: "uart", re: /uart|gps|neo-?6m|hc-?0[56]|esp-?01|dfplayer|mp3 ?모듈|pms\d|pm2\.5|미세먼지|지문|fingerprint|serial/i },
   { iface: "pulse", re: /ultrasonic|초음파|sr-?04|us-?100|거리 ?센서/i },
@@ -388,6 +388,11 @@ export function matchSensor(query: string | undefined): SensorMatch {
   const names = (e: SensorEntry) => [e.id, e.name, e.name_en ?? "", ...(e.aliases ?? [])].filter(Boolean);
   const exact = all.filter((e) => names(e).some((n) => normName(n) === q));
   if (exact.length === 1) return { entry: exact[0], confidence: "exact", candidates: exact };
+  if (exact.length > 1) {
+    // 수업 키트는 누코드 제품이라 'IMU'처럼 흔한 별칭이 겹치면 누코드 제품(id: nu-…)을 고르고, 다른 후보도 함께 알려 준다
+    const nu = exact.filter((e) => /^nu-/i.test(e.id));
+    if (nu.length === 1) return { entry: nu[0], confidence: "probable", candidates: [nu[0], ...exact.filter((e) => e !== nu[0])] };
+  }
   // 질의 안에 모델명/별칭이 통째로 들어 있음 ("KY-015 온습도 모듈")
   const contained = all
     .map((e) => ({ e, len: Math.max(0, ...names(e).map((n) => normName(n)).filter((n) => n.length >= 4 && q.includes(n)).map((n) => n.length)) }))
@@ -397,6 +402,14 @@ export function matchSensor(query: string | undefined): SensorMatch {
   let ranked: { entry: SensorEntry; score: number }[] = [];
   // "모듈", "센서" 같은 흔한 단어는 모든 항목에 맞으므로 빼고 검색
   const core = query.replace(/모듈|센서|module|sensor|부품|키트|kit|이름|모를|모름|처음|보는|빨간|빨강|파란|파랑|검은|검정|하얀|흰|초록|노란|작은|큰|\S*색/gi, " ").trim();
+  // '자이로 센서' → '자이로': 흔한 단어를 뗀 이름이 별칭과 정확히 같으면 그 센서 (여럿이면 누코드 키트 제품)
+  const qc = normName(core);
+  if (qc && qc !== q) {
+    const ex2 = all.filter((e) => names(e).some((n) => normName(n) === qc));
+    const nu2 = ex2.filter((e) => /^nu-/i.test(e.id));
+    const pick = ex2.length === 1 ? ex2[0] : nu2.length === 1 ? nu2[0] : undefined;
+    if (pick) return { entry: pick, confidence: "probable", candidates: [pick, ...ex2.filter((e) => e !== pick)] };
+  }
   try {
     ranked = core ? searchSensors(core, 5).filter((r) => r.score >= 10) : [];
   } catch {
@@ -444,6 +457,8 @@ export interface WireRow {
   note: string;
   analog?: string | null;
   changed?: boolean; // 기본 배선에서 바뀜
+  /** Qwiic 케이블로 연결 (board는 코드에서 쓰는 번호 그대로: 3V3/GND/26/27) */
+  qwiic?: boolean;
 }
 
 const BUS_SHARED_ROLES = new Set<LabelRole>(["sda", "scl", "mosi", "miso", "sck"]);
@@ -734,6 +749,8 @@ export interface SensorGuideInput {
   supply_voltage?: number;
   used_pins?: (string | number)[];
   purpose?: string;
+  /** 연결 방법: auto(모듈에 Qwiic 커넥터가 있으면 Qwiic) | qwiic | header */
+  connection?: "auto" | "qwiic" | "header";
 }
 
 export interface SensorGuideResult {
@@ -861,10 +878,19 @@ function boardLabel(b: number | string, analog?: string | null): string {
   return analog || p.analog ? `**${p.analog} (=${b})** ${p.name}` : `**${b}** ${p.name}`;
 }
 
+/** Qwiic 케이블 선 (표준 색: 검정 GND, 빨강 3.3V, 파랑 SDA, 노랑 SCL) */
+function qwiicCell(r: WireRow): string {
+  if (r.role === "vcc") return "**Qwiic 3V3** (빨간 선)";
+  if (r.role === "gnd") return "**Qwiic GND** (검은 선)";
+  if (r.role === "sda") return `**Qwiic SDA** (파란 선, =${r.board})`;
+  return `**Qwiic SCL** (노란 선, =${r.board})`;
+}
+
 function wiringTable(rows: WireRow[]): string {
   return mdTable(
     ["모듈 핀", "보드 핀", "위치 (USB 위쪽 기준)", "역할"],
     rows.map((r) => {
+      if (r.qwiic) return [`\`${r.module_pin}\``, qwiicCell(r), "Qwiic 커넥터 (케이블)", r.role === "sda" || r.role === "scl" ? `I2C ${r.role.toUpperCase()}` : r.note];
       const p = typeof r.board === "number" ? resolvePin(r.board) : r.board !== "-" ? resolvePin(String(r.board)) : undefined;
       return [`\`${r.module_pin}\``, r.board === "-" ? "—" : boardLabel(r.board, r.analog) + (r.changed ? " 🔁" : ""), p ? pinPositionShort(p) : "-", r.note];
     }),
@@ -1077,9 +1103,38 @@ export function buildSensorGuide(input: SensorGuideInput): SensorGuideResult {
   const otherRows = rows.filter((r) => r.role === "other" && r.board === "-");
   if (otherRows.length && known) warnings.push(`💡 ${otherRows.map((r) => r.module_pin).join(", ")}: 보드에 연결하지 않아도 되는 핀이에요 (카탈로그 설명 참고).`);
 
+  /* ---------------- Qwiic 커넥터 ---------------- */
+  // 모듈에 Qwiic 커넥터가 있으면(카탈로그 qwiic=true) 케이블 하나로 연결하는 것이 기본.
+  // 보드 Qwiic 커넥터는 I2C 26/27과 같은 선이고 전원은 3.3V뿐이라, 5V(VBUS) 모듈과 다른 핀으로 옮긴 SDA/SCL은 제외.
+  const wantQwiic = input.connection === "qwiic" || (input.connection !== "header" && !!known?.qwiic);
+  const qbus = (() => {
+    try {
+      return pinmap().buses?.i2c?.find((b) => b.qwiic);
+    } catch {
+      return undefined;
+    }
+  })();
+  const useQwiic =
+    wantQwiic &&
+    isI2c &&
+    !!qbus &&
+    vccBoard !== "VBUS" &&
+    rows.some((r) => r.role === "sda" && r.board === qbus.sda) &&
+    rows.some((r) => r.role === "scl" && r.board === qbus.scl);
+  if (useQwiic) {
+    for (const r of rows) if (["vcc", "gnd", "sda", "scl"].includes(r.role) && r.board !== "-") r.qwiic = true;
+  } else if (wantQwiic)
+    warnings.push(
+      !isI2c
+        ? "⚠️ Qwiic 커넥터는 I2C 모듈 전용이라 헤더 핀으로 안내했어요."
+        : vccBoard === "VBUS"
+          ? "⚠️ 보드의 Qwiic 커넥터 전원은 3.3V뿐이라, 5V 전원이 필요한 이 모듈은 헤더 핀으로 안내했어요."
+          : "⚠️ SDA/SCL이 기본 I2C 핀(26/27)이 아니라 Qwiic 커넥터를 쓸 수 없어요. 헤더 핀으로 안내했어요.",
+    );
+
   /* ---------------- 결과 조립 ---------------- */
   const head = known
-    ? `## 🔌 ${known.name}${known.name_en ? ` (${known.name_en})` : ""} — NU40DK 연결 안내\n${match.confidence === "probable" ? `💡 '${input.sensor}'를 **${known.name}**(\`${known.id}\`)로 이해했어요. 다른 센서라면 정확한 모델명을 알려 주세요.\n` : ""}✅ 누코드 센서 목록에 있는 센서예요 · 검증: 컴파일 ${known.verified?.compile ? "✅" : "⚠️ 미확인"} / 실제 보드 ${known.verified?.hardware ? "✅" : "⚠️ 미확인"}${known.verified?.note ? ` (${known.verified.note})` : ""}`
+    ? `## 🔌 ${known.name}${known.name_en ? ` (${known.name_en})` : ""} — NU40DK 연결 안내\n${match.confidence === "probable" ? `💡 '${input.sensor}'를 **${known.name}**(\`${known.id}\`)로 이해했어요. 다른 센서라면 정확한 모델명을 알려 주세요.${match.candidates.length > 1 ? ` (다른 후보: ${match.candidates.filter((c) => c !== known).slice(0, 3).map((c) => `${c.name} → sensor="${c.id}"`).join(", ")})` : ""}\n` : ""}✅ 누코드 센서 목록에 있는 센서예요 · 검증: 컴파일 ${known.verified?.compile ? "✅" : "⚠️ 미확인"} / 실제 보드 ${known.verified?.hardware ? "✅" : "⚠️ 미확인"}${known.verified?.note ? ` (${known.verified.note})` : ""}`
     : `## 🔌 ${title} — NU40DK 연결 안내 (목록에 없는 센서)\n💡 누코드 센서 목록에는 없지만, 핀 이름과 인터페이스(${ifaces.join(", ") || "?"})로 안내할게요. 아래 **확인 체크리스트**를 꼭 함께 보세요.`;
   out.push(head);
   if (!known && match.candidates.length) out.push(`🔎 혹시 이 센서인가요? ${match.candidates.slice(0, 4).map((c) => `${c.name}(\`${c.id}\`)`).join(", ")} → 맞으면 sensor_guide(sensor="id")로 다시 물어보세요.`);
@@ -1087,6 +1142,14 @@ export function buildSensorGuide(input: SensorGuideInput): SensorGuideResult {
     const same = samePinLayout(input.module_pins).filter((e) => !match.candidates.includes(e));
     if (same.length) out.push(`🧩 핀 구성이 같은 목록 센서: ${same.slice(0, 6).map((c) => `${c.name}(\`${c.id}\`)`).join(", ")} — 생김새가 비슷하면 그 센서일 수 있어요.`);
   }
+  if (useQwiic)
+    out.push(
+      [
+        "🔗 **Qwiic 케이블 하나로 연결하세요.** 모듈의 Qwiic 커넥터와 보드의 Qwiic 커넥터(보드 가운데 오른쪽, BATT 커넥터 아래 흰색 4핀)를 케이블로 꽂으면 아래 4개가 한 번에 연결돼요. 점퍼선·납땜이 필요 없고 전원은 3.3V예요. 케이블은 USB를 뽑은 상태에서 꽂으세요.",
+        `💡 Qwiic 케이블이 없을 때만 헤더 핀으로: VCC→3V3, GND→GND, SDA→${qbus!.sda}, SCL→${qbus!.scl} (sensor_guide(connection="header")로 다시 물어보면 헤더 배선도를 그려 줘요).`,
+      ].join("\n"),
+    );
+  else if (known?.qwiic && isI2c) out.push('💡 이 모듈은 **Qwiic 케이블**로도 연결할 수 있어요 (점퍼선 없이 케이블 하나) → sensor_guide(connection="qwiic")');
   out.push("### 1. 배선", wiringTable(rows));
   if (pinHints.length) out.push("💡 핀 설명 (누코드 핀 이름표)\n" + pinHints.map((h) => `- \`${h.label}\`: ${clip(h.hint, 160)}`).join("\n"));
   if (warnings.length) out.push([...new Set(warnings)].join("\n"));
@@ -1208,10 +1271,12 @@ export function buildSensorGuide(input: SensorGuideInput): SensorGuideResult {
       .map((r) => ({
         module: moduleId,
         module_pin: r.module_pin,
-        board_pin: r.board,
+        // Qwiic 케이블은 render_wiring에서 "QWIIC_3V3" 같은 이름으로 그린다
+        board_pin: r.qwiic ? `QWIIC_${r.role === "vcc" ? "3V3" : r.role === "gnd" ? "GND" : r.role.toUpperCase()}` : r.board,
         note: r.role === "analog" && r.analog ? `${r.note} (${r.analog})` : r.note,
       })),
     notes: [
+      ...(useQwiic ? ["🔗 Qwiic 케이블 하나로 연결 (전원 3.3V, 점퍼선 필요 없음). 케이블이 없으면 헤더: SDA→26, SCL→27"] : []),
       // 핀별 부품 연결법(예: 'Echo─1kΩ─42─2kΩ─GND')은 그림 메모 맨 앞에 — 배선도만 보고 연결하는 학생도 놓치지 않게
       ...rows.filter((r) => r.board !== "-" && r.note && /분압|저항|kΩ|레벨 ?시프터/i.test(r.note)).map((r) => `🔧 ${r.module_pin}: ${r.note}`),
       ...safety.filter((s) => s.startsWith("⛔") || s.startsWith("⚠️")).map((s) => s.replace(/\*\*/g, "")),
@@ -1469,7 +1534,7 @@ export function registerSensorTools(server: McpServer): void {
     {
       title: "센서 연결 안내 (어떤 센서든)",
       description:
-        "센서·모듈을 NU40DK에 연결하는 방법을 한 번에 안내합니다: 배선 표(자유 핀 자동 배정), 전원·5V 안전 점검, 라이브러리, 예제/코드 뼈대, 주의사항, 그리고 render_wiring에 바로 넣을 배선 JSON. 센서를 붙이거나 코드를 쓰기 전에 반드시 먼저 호출하세요. 목록에 없는 센서도 됩니다: 모듈에 인쇄된 핀 이름(module_pins)이나 interface만 알려 주면 역할을 추론해 안내합니다. 이미 쓰는 핀은 used_pins로 넘기세요.",
+        "센서·모듈을 NU40DK에 연결하는 방법을 한 번에 안내합니다: 배선 표(자유 핀 자동 배정), 전원·5V 안전 점검, 라이브러리, 예제/코드 뼈대, 주의사항, 그리고 render_wiring에 바로 넣을 배선 JSON. 센서를 붙이거나 코드를 쓰기 전에 반드시 먼저 호출하세요. 목록에 없는 센서도 됩니다: 모듈에 인쇄된 핀 이름(module_pins)이나 interface만 알려 주면 역할을 추론해 안내합니다. 이미 쓰는 핀은 used_pins로 넘기세요. 모듈에 Qwiic 커넥터가 있으면(예: NU-IMU) Qwiic 케이블 연결을 기본으로 안내하고 배선 JSON도 Qwiic 커넥터로 만듭니다.",
       inputSchema: {
         sensor: z.string().optional().describe("센서 이름·모델명·키트 번호 (예: 'DHT11', 'KY-037', 'HC-SR04', '이름 모를 빨간 모듈')"),
         interface: z.enum(SENSOR_INTERFACES).optional().describe("알고 있다면 인터페이스: digital-in|digital-out|pwm|analog|i2c|spi|uart|onewire|single-wire|ir|pulse|quadrature"),
@@ -1477,6 +1542,10 @@ export function registerSensorTools(server: McpServer): void {
         supply_voltage: z.number().optional().describe("모듈 동작 전압(V)을 알면 (예: 3.3, 5)"),
         used_pins: z.array(pinRef).optional().describe("이미 다른 부품이 쓰는 핀 (예: [42, \"A1\", \"SDA\"])"),
         purpose: z.string().optional().describe("만들고 싶은 것 (예: '소리가 크면 LED 켜기') — 코드 뼈대와 방향 추론에 사용"),
+        connection: z
+          .enum(["auto", "qwiic", "header"])
+          .optional()
+          .describe("연결 방법: auto(기본 — 모듈에 Qwiic 커넥터가 있으면 Qwiic 케이블), qwiic(Qwiic 케이블로), header(핀 헤더에 점퍼선으로)"),
       },
       annotations: { title: "센서 연결 안내", ...READ_ONLY },
     },

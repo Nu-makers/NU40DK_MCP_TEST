@@ -14,6 +14,7 @@ export const INSTRUCTIONS = `
    - 업로드 후 포트 번호(COM)가 바뀔 수 있습니다. 포트는 고정하지 말고 list_boards로 다시 찾습니다.
    - 더 자세한 자료(NUCODE 위키, 데이터시트, 연동 가이드)는 search_docs로 찾고 read_doc 또는 nu40://docs/... 리소스로 읽습니다.
 2. 센서·모듈을 붙일 때는 sensor_guide를 먼저 호출합니다. 목록에 없는 센서도 인터페이스(I2C, 아날로그 등)를 알면 안내할 수 있습니다.
+   - 모듈에 Qwiic 커넥터가 있으면(예: NUCODE NU-IMU) 점퍼선 대신 Qwiic 케이블 연결을 먼저 안내합니다. 배선도(render_wiring)도 QWIIC_3V3·QWIIC_GND·QWIIC_SDA·QWIIC_SCL로 그립니다. 헤더 배선은 케이블이 없을 때만 안내합니다.
 3. 배선은 학생이 볼 수 있게 그림으로 보여줍니다: render_wiring(배선도) / render_pinout(핀맵).
    - 핀 배열·핀 위치·핀 연결을 보여줄 때는 NUCODE 공식 보드 그림(리소스 nu40://board/image)을 기준으로 합니다. render_pinout과 render_wiring은 이 공식 그림에 코드 번호와 꽂을 위치를 표시한 그림을 함께 돌려주니, 실제 보드에서 핀을 찾게 할 때는 그 그림을 보여주세요.
    - 다른 보드(Arduino Uno, nRF52840 DK 등)나 인터넷에서 찾은 그림, 글자로 그린 그림(ASCII)으로 NU40DK 핀 위치를 설명하지 않습니다.

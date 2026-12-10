@@ -7,6 +7,8 @@
     "NUIMU",
     "NU IMU",
     "6축 IMU",
+    "6축",
+    "6축 센서",
     "LSM6DS3",
     "LSM6DS3TR-C",
     "LSM6DS3TRC",
@@ -26,6 +28,7 @@
   },
   "works_at_3v3": "yes",
   "needs_level_shift": false,
+  "qwiic": true,
   "module_pins": [
     {
       "name": "VCC",
