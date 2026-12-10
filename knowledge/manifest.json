@@ -1,7 +1,7 @@
 {
   "name": "nu40-knowledge",
-  "version": "2026.12.04",
-  "updated": "2026-12-04",
+  "version": "2026.12.10",
+  "updated": "2026-12-10",
   "board": "NU40DK (NUCODE NU-40 DK, Nordic nRF52840)",
   "fqbn": "nucode:nrf52:nu40dk",
   "sources": [

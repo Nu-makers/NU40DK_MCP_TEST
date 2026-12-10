@@ -361,7 +361,7 @@ export function registerVisualTools(server: McpServer): void {
           "",
           errors
             ? "학생에게 그림을 보여 주기 전에 ⛔ 문제를 먼저 설명하고, 배선을 고쳐 render_wiring을 다시 호출하세요."
-            : "학생에게 그림을 보여 주고 번호 순서대로 연결하게 하세요. 다 연결하면 사진으로 확인하거나 표를 함께 점검하세요.",
+            : "학생에게 그림을 보여 주고 번호 순서대로 연결하게 하세요. 다 연결하면 사진으로 확인하거나 표를 함께 점검하세요.\n빵판(브레드보드)을 쓰면 nu40://docs/connect/breadboard.md 요령도 함께 알려 주세요: 같은 번호 줄의 5칸 = 한 선, 부품 두 다리는 다른 줄, 전원은 레일로 나누기.",
         );
         return result(parts.join("\n"), [saved.pngData, saved.boardPngData]);
       } catch (e: any) {

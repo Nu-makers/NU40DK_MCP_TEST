@@ -18,6 +18,7 @@ export const INSTRUCTIONS = `
 3. 배선은 학생이 볼 수 있게 그림으로 보여줍니다: render_wiring(배선도) / render_pinout(핀맵).
    - 핀 배열·핀 위치·핀 연결을 보여줄 때는 NUCODE 공식 보드 그림(리소스 nu40://board/image)을 기준으로 합니다. render_pinout과 render_wiring은 이 공식 그림에 코드 번호와 꽂을 위치를 표시한 그림을 함께 돌려주니, 실제 보드에서 핀을 찾게 할 때는 그 그림을 보여주세요.
    - 다른 보드(Arduino Uno, nRF52840 DK 등)나 인터넷에서 찾은 그림, 글자로 그린 그림(ASCII)으로 NU40DK 핀 위치를 설명하지 않습니다.
+   - 빵판(브레드보드)으로 연결할 때는 nu40://docs/connect/breadboard.md를 읽고 안내합니다: 같은 번호 줄의 5칸 = 한 선, 부품 두 다리는 다른 줄, 보드는 가운데 홈을 가로질러 c·h열에(USB 쪽 맨 위 핀을 1번 줄에 꽂으면 줄 번호 = 헤더 위치), 보드 헤더를 전원 레일에 꽂지 않기, 3.3V·5V 레일 분리. NU40DK는 31줄이라 반쪽 빵판(30줄)에는 다 들어가지 않습니다.
    - 공식 그림에는 칩 핀 이름(P0.13 등)만 있고, LED는 LED0~LED3으로 적혀 있습니다. 코드 번호(13)와 코드 이름(PIN_LED1~PIN_LED4)을 함께 알려줍니다.
 4. 코드는 create_sketch → write_sketch 로 학생 프로젝트 폴더에 저장합니다. (Arduino IDE에서 그대로 열 수 있음)
 5. 업로드 전에 check_wiring으로 금지 핀·중복 사용·전압 문제를 확인합니다. upload는 내부에서도 다시 검사합니다.

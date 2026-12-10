@@ -372,3 +372,31 @@ test("카탈로그: qwiic=true 모듈은 모두 I2C이고 3.3V에서 동작", ()
     }
   }
 });
+
+test("빵판(브레드보드) 안내: 검색·오류 해결에서 찾히고, 보드 수치가 핀맵과 같다", async () => {
+  const top = (q) => searchDocs(q, 3).map((x) => x.id);
+  for (const q of ["빵판 배선 요령", "breadboard", "브레드보드 꽂는 법", "전원 레일", "작은 빵판에 보드 연결"]) assert.equal(top(q)[0], "connect/breadboard.md", q);
+  assert.ok(top("빵판").includes("connect/breadboard.md"));
+
+  const { knowledgeDir } = await import("../dist/core/paths.js");
+  const tmd = fs.readFileSync(path.join(knowledgeDir(), "troubleshooting.md"), "utf8");
+  const es = parseTroubleshooting(tmd, "troubleshooting.md");
+  for (const q of ["빵판에 LED 꽂았는데 안 켜져", "버튼이 계속 눌린 걸로 나와"]) assert.match(matchTroubleshooting(q, es)[0]?.entry.title ?? "", /빵판/, q);
+  assert.equal(matchTroubleshooting("No I2C devices found", es)[0].entry.title, "I2C 장치를 찾지 못함");
+
+  // 문서가 말하는 숫자 = 핀맵 (31줄, 오른쪽 R1 VBUS · R3 GND · R5 3V3, 42번 = R24)
+  const doc = fs.readFileSync(path.join(knowledgeDir(), "connect/breadboard.md"), "utf8");
+  const pm = pinmap();
+  const left = pm.headers.find((h) => h.id === "left").pins;
+  const right = pm.headers.find((h) => h.id === "right").pins;
+  assert.equal(left.length, 31);
+  assert.equal(right.length, 31);
+  assert.match(doc, /31줄/);
+  assert.deepEqual([right[0], right[2], right[4]], ["VBUS", "GND", "3V3"]);
+  assert.match(doc, /R1 VBUS\(5V\) · R2 VIN · R3 GND · R4 VBAT\(배터리 \+\) · R5 3V3/);
+  assert.equal(right[23], resolvePin(42).name);
+  assert.match(doc, /"오른쪽 R24"\(42번\)/);
+  // 700 mil = 7칸 → c·h열 (c=3번째, h=8번째 열, 가운데 홈은 3칸 몫)
+  assert.match(doc, /17\.78 mm/);
+  assert.match(doc, /\*\*c열과 h열\*\*/);
+});
