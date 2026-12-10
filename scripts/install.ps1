@@ -40,6 +40,8 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}   # no
 
 $BoardUrl = "https://raw.githubusercontent.com/Nucode01/Adafruit_nRF52_Arduino/refs/heads/master/package_nuduino_index.json"
 $CoreId = "nucode:nrf52"
+# -Clients auto,chatgpt 처럼 따옴표 없이 쓰면 PowerShell이 배열로 바꿔 'auto chatgpt'가 된다 → 쉼표 목록으로 되돌린다
+if ($Clients) { $Clients = (($Clients -split '[\s,;]+') | Where-Object { $_ }) -join ',' }
 $NodeHome = Join-Path $env:LOCALAPPDATA "Programs\nodejs"
 $CliHome = Join-Path $env:LOCALAPPDATA "Programs\arduino-cli"
 $DefaultInstallDir = Join-Path $env:LOCALAPPDATA "NU40-MCP"
