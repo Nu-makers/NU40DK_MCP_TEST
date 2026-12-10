@@ -212,6 +212,7 @@ function Copy-NuRepo([string]$From, [string]$To, [switch]$KeepNodeModules) {
       }
       $script:BackupDir = $bk
       $script:BackupCount += $save.Count
+      $script:BackupWhat = if ($prev.Count) { "사용자가 고쳤거나 만든 파일" } else { "지난 설치 기록이 없어 새 버전과 다른 파일" }
     }
   }
   $robo = @($From, $To, "/MIR", "/XD") + $xd + @("/XF", $StateName, "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS", "/NP")
@@ -763,7 +764,7 @@ function Invoke-NuInstall {
   }
   if ($script:BackupDir) {
     Write-Host ""
-    Write-Host "백업: 설치 폴더에서 사용자가 고쳤거나 만든 파일 $($script:BackupCount)개 → $($script:BackupDir)" -ForegroundColor Yellow
+    Write-Host "백업: 설치 폴더에서 $($script:BackupWhat) $($script:BackupCount)개 → $($script:BackupDir)" -ForegroundColor Yellow
     Write-Host "  되돌리기: robocopy `"$($script:BackupDir)`" `"$root`" /E" -ForegroundColor Yellow
   }
   Write-Host ""
