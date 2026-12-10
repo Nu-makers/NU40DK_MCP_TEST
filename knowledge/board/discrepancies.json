@@ -1,0 +1,115 @@
+{
+  "version": "2026.12.10",
+  "about": "공식 문서·보드 패키지(코어)와 실제 회로·실측이 다른 항목. MCP 안내·코드 검사는 'actual' 값을 따른다. 새 공식 자료가 나오면 이 표부터 다시 확인한다.",
+  "items": [
+    {
+      "id": "led-polarity",
+      "topic": "온보드 LED 켜짐 레벨",
+      "official_says": "보드 패키지 variant.h: LED_STATE_ON = 1 (HIGH = 켜짐)",
+      "actual": "LOW = 켜짐 (active-low). GPIO → 100Ω → NC7WZ14 인버터 → EMH60 NPN → LED",
+      "evidence": [
+        { "title": "NU40DK V2 회로도 블록도", "section": "LED1 (Active Low)" },
+        { "title": "NUCODE Pinmap.png", "section": "Negative logic 표기" },
+        { "title": "NUCODE 공식 데모 코드", "section": "'NU40DK LEDs are active low'" }
+      ],
+      "verified": { "method": "실보드: LED1에만 LOW → 1개만 점등, 예제 led_sequence", "date": "2026-12-09", "board": "NU40DK V2" },
+      "affects": ["LED_STATE_ON·ledOn()·ledOff() 사용 금지", "부팅 직후 initVariant()가 LED 4개를 모두 켬", "Bluefruit 연결 LED가 반대로 동작"],
+      "mcp_handling": "check_wiring이 LED_STATE_ON·ledOn() 사용을 경고, 예제는 digitalWrite(LED, LOW)=켜짐"
+    },
+    {
+      "id": "tinyusb-include",
+      "topic": "USB Serial에 Adafruit_TinyUSB.h 필요",
+      "official_says": "NUCODE WIKI·Arduino 기본 예제는 Adafruit_TinyUSB.h 없이 Serial을 사용",
+      "actual": "이 코어(nucode:nrf52 1.0.2)에서는 스케치 첫 줄에 #include <Adafruit_TinyUSB.h>가 없으면 Serial 링크 오류, Serial을 안 써도 업로드 후 USB 포트가 사라짐",
+      "evidence": [
+        { "title": "knowledge/troubleshooting.md", "section": "Serial 링크 오류 (undefined reference to Serial)" }
+      ],
+      "verified": { "method": "컴파일: include 없으면 Serial 링크 실패·있으면 성공 (코어 1.0.2 + arduino-cli 1.5.1). 업로드 후 USB 포트가 사라지는 것은 실보드에서 확인했다고 connect/serial.md에 기록(정확한 날짜 기록 없음)", "date": "2026-12-04", "board": "NU40DK V2" },
+      "affects": ["모든 스케치", "다음 업로드 때 RESET 두 번 필요"],
+      "mcp_handling": "write_sketch가 빠진 include를 자동 추가, check_wiring이 Serial 사용 시 경고"
+    },
+    {
+      "id": "vbat-pin",
+      "topic": "배터리 전압 측정 핀",
+      "official_says": "보드 패키지 variant.h: PIN_VBAT = A7 (P0.31)",
+      "actual": "A0 (P0.02). VBAT → R15 470kΩ → SB14 → P0.02, R16 1MΩ 접지. 전압(V) = analogRead(A0) × 3.6 / 1023 × 1.47",
+      "evidence": [{ "title": "NU40DK V2 회로도", "section": "VBAT_MON (R15/R16/C20, SB14)" }],
+      "verified": { "method": "실보드 측정: A7 = 2.68V(엉뚱한 값), A0 = 4.09V(배터리 전압과 일치)", "date": "2026-12-09", "board": "NU40DK V2" },
+      "affects": ["배터리 잔량 표시 프로젝트", "P0.31(31번)은 헤더 전용 일반 핀"],
+      "mcp_handling": "check_wiring이 PIN_VBAT 사용을 경고, 핀맵에서 2번(A0)을 reserved"
+    },
+    {
+      "id": "imu-address",
+      "topic": "NU-IMU I2C 주소",
+      "official_says": "NU-IMU 매뉴얼·위키: 기본 주소 0x6A (SB1 납땜 또는 SDO HIGH = 0x6B)",
+      "actual": "NU40DK의 I2C 버스(26/27·Qwiic)에는 충전 IC BQ25186이 0x6A로 항상 연결 → NU-IMU는 SDO → 3V3 선(또는 SB1 납땜)으로 0x6B를 써야 함. 코드의 주소만 바꾸면 모듈 주소는 그대로",
+      "evidence": [
+        { "title": "NU-IMU 사용자 매뉴얼 KR v1.0 (2026-09-10)", "section": "§4 핀아웃, §6 I2C 주소와 SB1 점퍼" },
+        { "title": "NU40DK V2 회로도", "section": "BQ25186 I2C (SB9/SB10/SB15/SB16 실장)" }
+      ],
+      "verified": { "method": "문서·회로도 대조 + 예제 imu 컴파일(0x6B 전용). 실배선 동작은 미확인", "date": "2026-12-10", "board": null },
+      "affects": ["NU-IMU, LSM6DS 계열 등 0x6A 기본 주소 센서", "인자 없는 begin_I2C()는 0x6A"],
+      "mcp_handling": "sensor_guide가 SDO → 3V3 선을 배선표·배선도에 넣음, render_wiring이 주소 충돌을 오류로, check_wiring이 코드의 0x6A를 오류로"
+    },
+    {
+      "id": "i2c-shared",
+      "topic": "I2C 핀(26/27)이 비어 있지 않음",
+      "official_says": "초안·참고 문서: P0.26/P0.27은 자유 핀",
+      "actual": "충전 IC BQ25186(0x6A)과 4.7kΩ 풀업 2쌍이 SB 점퍼(모두 실장)로 항상 연결. I2C 스캐너에 0x6A가 늘 보임",
+      "evidence": [{ "title": "NU40DK V2 회로도", "section": "R10/R11, R17/R18, SB9/SB10/SB15/SB16" }],
+      "verified": { "method": "실보드 I2C 스캐너: 센서 없이 0x6A 응답", "date": "2026-12-09", "board": "NU40DK V2" },
+      "affects": ["26/27을 일반 GPIO로 쓰면 풀업 때문에 동작이 달라짐", "0x6A 주소 센서와 충돌"],
+      "mcp_handling": "핀맵 status=caution, render_wiring이 I2C 공유·주소를 표시"
+    },
+    {
+      "id": "p0-00-01",
+      "topic": "P0.00/P0.01 헤더 패드",
+      "official_says": "실크·Pinmap.png: P0.00/P0.01 헤더 핀",
+      "actual": "SB2/SB7 미실장 → 헤더 패드는 MCU와 연결 안 됨. MCU 핀은 32.768 kHz 크리스털에 연결",
+      "evidence": [{ "title": "NU40DK V2 회로도·BOM", "section": "SB2/SB7 (미실장), SB4/SB5, Y1" }],
+      "verified": { "method": "회로도·BOM 대조", "date": "2026-12-04", "board": null },
+      "affects": ["0, 1번 핀 사용 금지"],
+      "mcp_handling": "핀맵 reserved, check_wiring 오류"
+    },
+    {
+      "id": "battery-connector",
+      "topic": "배터리 커넥터 J2 극성",
+      "official_says": "WIKI: V1·V2 핀 배치 동일",
+      "actual": "V2(2026-11-01) 1번=VBAT(+), 2번=GND / V1(2026-07-02, 공개 회로도) 1번=GND, 2번=VBAT — 서로 반대. 실크(+/−)는 각 버전에 맞게 인쇄",
+      "evidence": [{ "title": "NU40DK V1·V2 회로도", "section": "J2" }],
+      "verified": { "method": "회로도 대조. 수업용 보드 리비전 실물 확인 필요", "date": "2026-12-04", "board": null },
+      "affects": ["배터리 연결 (거꾸로 꽂으면 보드 손상)"],
+      "mcp_handling": "안내문에서 배터리를 꽂기 전 보드 실크(+/−) 확인을 요구"
+    },
+    {
+      "id": "nfc-pins",
+      "topic": "NFC 핀(P0.09/P0.10)을 GPIO로 사용",
+      "official_says": "코어 boards.txt·platform.txt에 CONFIG_NFCT_PINS_AS_GPIOS 없음",
+      "actual": "설치된 부트로더가 UICR NFCPINS를 GPIO로 설정 → 9, 10번을 일반 핀으로 쓸 수 있음",
+      "evidence": [{ "title": "부트로더 Adafruit 0.9.2-29-g6a9a6a3 빌드 옵션" }, { "title": "NUCODE 데모", "section": "OLED I2C에 P0.09/P0.10 사용" }],
+      "verified": { "method": "실보드 board_selftest: UICR NFCPINS = GPIO 모드", "date": "2026-12-09", "board": "NU40DK V2" },
+      "affects": ["9, 10번 핀"],
+      "mcp_handling": "핀맵에서 일반 핀으로 안내"
+    },
+    {
+      "id": "led-names",
+      "topic": "LED 이름 번호",
+      "official_says": "Pinmap.png 실크 그림: LED0~LED3",
+      "actual": "코드(variant)·회로도: LED1~LED4 (PIN_LED1~4 = 13~16번). P0.13 = LED1(그림의 LED0)",
+      "evidence": [{ "title": "NUCODE Pinmap.png" }, { "title": "variant.h" }],
+      "verified": { "method": "문서 대조 + 실보드 LED 점등 순서", "date": "2026-12-09", "board": "NU40DK V2" },
+      "affects": ["학생이 그림 이름으로 코드를 쓸 때"],
+      "mcp_handling": "board/image 리소스 설명과 핀맵에 둘 다 표기"
+    },
+    {
+      "id": "qspi-flash",
+      "topic": "QSPI 외부 Flash",
+      "official_says": "variant.h에 PIN_QSPI_*, 참고 문서 '외부 Flash'",
+      "actual": "V2 BOM·PCB에 QSPI Flash 없음. P0.17, P0.19~P0.23은 자유 핀",
+      "evidence": [{ "title": "NU40DK V2 BOM·PCB" }],
+      "verified": { "method": "BOM·PCB 대조", "date": "2026-12-04", "board": null },
+      "affects": ["외부 Flash 라이브러리", "해당 핀을 일반 핀으로 사용 가능"],
+      "mcp_handling": "핀맵에서 일반 핀으로 안내"
+    }
+  ]
+}

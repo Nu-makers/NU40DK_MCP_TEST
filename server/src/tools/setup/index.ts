@@ -21,14 +21,38 @@ import {
 import { libraries, manifest, pinmap, type LibraryInfo } from "../../core/knowledge.js";
 import { ensureDir, projectsDir } from "../../core/paths.js";
 import { clip, fail, mdTable, NEEDS_CONFIRM, READ_ONLY, text } from "../../core/util.js";
+import { readClientLog, SERVER_VERSION, shortTime, TEST_CLIENTS } from "../../core/client-log.js";
 
-type Mark = "✅" | "⚠️" | "❌";
+type Mark = "✅" | "⚠️" | "❌" | "ℹ️";
+type Area = "software" | "connection" | "hardware";
 interface Check {
   mark: Mark;
   item: string;
   value: string;
   fix: string;
+  /** 소프트웨어(설치) / AI 앱 연결 / 하드웨어(보드·배선) — 따로 판단한다 */
+  area?: Area;
 }
+
+const AREA_TITLE: Record<Area, string> = { software: "1. 소프트웨어 (설치)", connection: "2. AI 앱 연결", hardware: "3. 하드웨어 (보드·배선)" };
+const STATUS: Record<Mark, "ok" | "warn" | "fail" | "info"> = { "✅": "ok", "⚠️": "warn", "❌": "fail", "ℹ️": "info" };
+
+const doctorOutput = {
+  software: z.object({ status: z.enum(["ok", "warn", "fail"]), problems: z.array(z.string()), warnings: z.array(z.string()) }),
+  connection: z.object({
+    status: z.enum(["ok", "test-client"]).describe("ok = 이 AI 앱에서 nu40 도구 호출 성공 / test-client = 설치 시험 클라이언트에서 호출 (AI 앱 연결은 미확인)"),
+    client: z.object({ name: z.string(), version: z.string() }).nullable(),
+    other_clients: z.array(z.object({ name: z.string(), last_seen: z.string(), calls: z.number(), test: z.boolean() })),
+  }),
+  hardware: z.object({
+    board: z.enum(["connected", "not-connected", "multiple", "unknown"]),
+    ports: z.array(z.string()),
+    wiring: z.literal("unverified").describe("doctor는 실제 배선·센서를 볼 수 없음"),
+  }),
+  checks: z.array(
+    z.object({ area: z.enum(["software", "connection", "hardware"]), status: z.enum(["ok", "warn", "fail", "info"]), item: z.string(), value: z.string(), fix: z.string() }),
+  ),
+};
 
 function progress(extra: any): (msg: string) => Promise<void> {
   let n = 0;
@@ -103,8 +127,9 @@ export function registerSetupTools(server: McpServer): void {
     {
       title: "수업 준비 점검",
       description:
-        "NU40DK 수업 환경을 점검합니다: OS, Node, arduino-cli, 보드 패키지 URL·코어(nucode:nrf52), FQBN, 연결된 포트, 프로젝트 폴더, 지식 베이스 버전, 허용 라이브러리. 항목마다 ✅/⚠️/❌와 해결 방법 한 줄을 보여줘요.",
+        "NU40DK 수업 환경을 세 영역으로 나눠 점검합니다: ① 소프트웨어(OS, Node, arduino-cli, 보드 패키지·FQBN, 프로젝트 폴더, 지식 베이스, 라이브러리) ② AI 앱 연결(지금 이 앱에서 nu40 도구 호출 성공 여부, 다른 앱의 호출 기록) ③ 하드웨어(연결된 보드; 배선·센서는 확인 불가로 표시). 항목마다 ✅/⚠️/❌와 해결 방법을 보여 주고, 결론에 모든 ❌·⚠️를 빠짐없이 적어요. 결과를 학생에게 전할 때 '서버 정상, 보드 미연결'처럼 영역별 상태를 함께 말하세요.",
       inputSchema: {},
+      outputSchema: doctorOutput,
       annotations: { title: "수업 준비 점검", ...READ_ONLY },
     },
     async (_args, extra) => {
@@ -233,14 +258,78 @@ export function registerSetupTools(server: McpServer): void {
         });
       }
 
-      const table = mdTable(["", "항목", "결과", "해결 방법"], checks.map((c) => [c.mark, c.item, c.value, c.fix]));
+      checks.push({ mark: "✅", item: "nu40 서버", value: `v${SERVER_VERSION} 실행 중 (Node ${process.version})`, fix: "-" });
+      for (const c of checks) c.area ??= c.item === "연결된 보드" ? "hardware" : "software";
+
+      // AI 앱 연결: 이 doctor가 도구 호출로 실행됐다는 것 자체가 이 앱 → 서버 호출 성공의 증거
+      const client = server.server.getClientVersion();
+      const isTest = !!client && TEST_CLIENTS.has(client.name);
+      checks.push({
+        area: "connection",
+        mark: isTest ? "ℹ️" : "✅",
+        item: "이 앱 → nu40 도구 호출",
+        value: isTest
+          ? `설치 시험 클라이언트(${client!.name})에서 호출 — 서버 실행·도구 호출은 정상. AI 앱 연결은 앱을 다시 시작한 뒤 그 앱에서 확인`
+          : `${client?.name ?? "알 수 없는 앱"}${client?.version ? ` ${client.version}` : ""} — 지금 이 점검이 도구 호출로 실행됨 (실제 호출 성공)`,
+        fix: "-",
+      });
+      const log = readClientLog();
+      const others = Object.values(log)
+        .filter((r) => r.name !== client?.name)
+        .sort((a, b) => b.last_seen.localeCompare(a.last_seen));
+      checks.push({
+        area: "connection",
+        mark: "ℹ️",
+        item: "다른 앱의 호출 기록",
+        value: others.length
+          ? others.slice(0, 5).map((r) => `${r.name}${TEST_CLIENTS.has(r.name) ? "(설치 시험)" : ""} ${shortTime(r.last_seen)} · ${r.calls}회`).join(", ")
+          : "기록 없음",
+        fix: others.some((r) => !TEST_CLIENTS.has(r.name)) ? "-" : "다른 AI 앱은 '등록'만 됐을 수 있어요. 그 앱을 다시 시작하고 \"nu40 doctor 실행해줘\"라고 해 보면 확인돼요.",
+      });
+      // 하드웨어: 배선·센서는 doctor가 볼 수 없다
+      checks.push({
+        area: "hardware",
+        mark: "ℹ️",
+        item: "센서·배선",
+        value: "확인하지 않음 (doctor는 실제로 꽂은 선을 볼 수 없어요)",
+        fix: "배선 사진으로 확인하거나, 업로드 후 serial_read로 센서 값이 나오는지 확인하세요.",
+      });
+
       const bad = checks.filter((c) => c.mark === "❌");
       const warn = checks.filter((c) => c.mark === "⚠️");
-      let verdict: string;
-      if (bad.length) verdict = `⛔ 아직 준비가 안 됐어요. 먼저 고칠 것: **${bad[0].item}** → ${bad[0].fix}`;
-      else if (warn.some((w) => w.item === "연결된 보드")) verdict = `⚠️ 소프트웨어는 준비됐어요. 보드 연결만 확인하세요 → ${warn.find((w) => w.item === "연결된 보드")!.fix}`;
-      else verdict = `✅ 수업 준비 완료${warn.length ? ` (⚠️ ${warn.length}개는 확인 권장)` : ""}`;
-      return text(`## NU40DK 수업 준비 점검\n${table}\n\n${verdict}`);
+      const swBad = bad.filter((c) => c.area === "software");
+      const swWarn = warn.filter((c) => c.area === "software");
+      const boardCheck = checks.find((c) => c.item === "연결된 보드")!;
+      const boardState: "connected" | "not-connected" | "multiple" | "unknown" = !cli ? "unknown" : nu.length === 1 ? "connected" : nu.length > 1 ? "multiple" : "not-connected";
+      const list = (cs: Check[]) => cs.map((c) => `**${c.item}** → ${c.fix}`).join(" / ");
+
+      const sections = (Object.keys(AREA_TITLE) as Area[]).map((a) =>
+        [`### ${AREA_TITLE[a]}`, mdTable(["", "항목", "결과", "해결 방법"], checks.filter((c) => c.area === a).map((c) => [c.mark, c.item, c.value, c.fix]))].join("\n"),
+      );
+      const verdict = [
+        "### 결론",
+        `- 소프트웨어: ${swBad.length ? `⛔ 고칠 것 ${swBad.length}개 — ${list(swBad)}` : "✅ 준비됨"}${swWarn.length ? ` · ⚠️ 확인 ${swWarn.length}개 — ${list(swWarn)}` : ""}`,
+        `- AI 앱 연결: ${isTest ? "ℹ️ 서버·도구 호출 정상 (설치 시험). AI 앱에서의 호출은 아직 확인 안 됨" : `✅ ${client?.name ?? "이 앱"}에서 nu40 도구 호출 성공`}`,
+        `- 하드웨어: ${boardState === "connected" ? `✅ 보드 연결됨 (${nu[0].address})` : boardState === "unknown" ? "⚠️ 확인 못 함 (arduino-cli가 없어 포트를 검색할 수 없음)" : `⚠️ ${boardState === "multiple" ? "보드가 여러 개" : "보드 미연결"} → ${boardCheck.fix}`} · 센서·배선은 미확인`,
+        "",
+        swBad.length
+          ? "⛔ 소프트웨어 문제를 먼저 고치세요 (setup_environment가 대부분 자동으로 고쳐요)."
+          : boardState === "connected"
+            ? `✅ 수업 준비 완료${swWarn.length ? ` (⚠️ ${swWarn.length}개는 확인 권장)` : ""}`
+            : "✅ 소프트웨어와 서버는 준비됐어요. 보드만 연결하면 돼요.",
+      ].join("\n");
+
+      const structured = {
+        software: { status: swBad.length ? "fail" : swWarn.length ? "warn" : "ok", problems: swBad.map((c) => `${c.item}: ${c.value} → ${c.fix}`), warnings: swWarn.map((c) => `${c.item}: ${c.value} → ${c.fix}`) },
+        connection: {
+          status: isTest ? "test-client" : "ok",
+          client: client ? { name: client.name, version: client.version ?? "" } : null,
+          other_clients: others.map((r) => ({ name: r.name, last_seen: r.last_seen, calls: r.calls, test: TEST_CLIENTS.has(r.name) })),
+        },
+        hardware: { board: boardState, ports: nu.map((p) => p.address), wiring: "unverified" },
+        checks: checks.map((c) => ({ area: c.area!, status: STATUS[c.mark], item: c.item, value: c.value, fix: c.fix })),
+      };
+      return { ...text(`## NU40DK 수업 준비 점검\n${sections.join("\n\n")}\n\n${verdict}`), structuredContent: structured as any };
     },
   );
 

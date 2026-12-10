@@ -17,7 +17,8 @@
   "verified": {
     "compile": true,
     "hardware": false,
-    "note": "컴파일 성공 (플래시 62228 bytes)"
+    "note": "컴파일 성공 (플래시 62276 bytes, 2026-12-10, 0x6B 전용으로 수정 후 재컴파일)",
+    "compile_date": "2026-12-10"
   },
   "compiled_with": "nucode:nrf52 1.0.2",
   "fqbn": "nucode:nrf52:nu40dk"

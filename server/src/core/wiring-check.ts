@@ -938,6 +938,40 @@ export function analyzeWiring(codeIn: string, extraPins: ExtraPin[] = []): Wirin
     notes.push({ level: "warn", message: `코드에 A4/A5가 있어요. Uno와 달리 NU40DK의 I2C는 SDA=${sda}, SCL=${scl}번이에요.` });
   }
 
+  // I2C 주소: NU40DK는 0x6A를 충전 IC(BQ25186)가 쓴다 → 센서를 0x6A로 열면 센서 대신 충전 IC와 통신한다
+  if (usesWire || /\bbegin_I2C\s*\(/.test(code)) {
+    const defs = new Map<string, number>();
+    for (const m of code.matchAll(/#\s*define\s+([A-Za-z_]\w*)\s+\(?\s*(0[xX][0-9a-fA-F]{1,2})\b/g)) defs.set(m[1], parseInt(m[2], 16));
+    for (const m of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*(0[xX][0-9a-fA-F]{1,2})\s*[;,)]/g)) if (/addr|address|i2c/i.test(m[1])) defs.set(m[1], parseInt(m[2], 16));
+    const used = new Set<number>();
+    for (const m of code.matchAll(/\b(?:begin_I2C|beginTransmission|requestFrom|begin)\s*\(([^()]*)\)/g))
+      for (const tok of m[1].split(",").map((t) => t.trim())) {
+        if (/^0[xX][0-9a-fA-F]{1,2}$/.test(tok)) used.add(parseInt(tok, 16));
+        else if (defs.has(tok)) used.add(defs.get(tok)!);
+      }
+    for (const [name, v] of defs) if (/addr|address/i.test(name)) used.add(v);
+    const lsm6 = /Adafruit_LSM6DS|LSM6DS3|LSM6DSO|NU-IMU/i.test(codeIn ?? "");
+    // Adafruit_LSM6DS의 begin_I2C()를 인자 없이 쓰면 기본 주소 0x6A
+    if (lsm6 && /\bbegin_I2C\s*\(\s*\)/.test(code)) used.add(0x6a);
+    // 충전 IC를 직접 다루는 코드(식별자에 BQ2518x·CHARGER)만 예외. 주석은 stripCode에서 빠짐
+    const aboutCharger = /BQ2518|CHARGER/i.test(code);
+    if (used.has(0x6a) && !aboutCharger)
+      notes.push({
+        // IMU 라이브러리면 확실한 충돌 → 오류(업로드 막음). 그 밖에는 충전 IC를 직접 다루는 코드일 수도 있어 경고만
+        level: lsm6 ? "error" : "warn",
+        message:
+          "코드가 I2C 주소 **0x6A**로 센서를 열어요. NU40DK에서는 0x6A가 보드 충전 IC(BQ25186) 주소라, 센서 대신 충전 IC와 통신하거나 충전 설정을 바꿀 수 있어요. " +
+          (lsm6
+            ? "NU-IMU는 **SDO 핀을 3V3에 연결**(또는 뒷면 SB1 납땜)해 0x6B로 바꾸고, 코드는 `begin_I2C(0x6B)`로 쓰세요. 코드의 주소만 바꾸면 모듈 주소는 그대로예요."
+            : "센서의 주소 점퍼(SA0/SDO/ADDR)로 다른 주소로 바꾸고, 코드도 그 주소로 쓰세요."),
+      });
+    else if (lsm6 && used.has(0x6b))
+      notes.push({
+        level: "info",
+        message: "코드는 IMU를 **0x6B**로 열어요. 모듈 주소는 코드로 바뀌지 않으니, NU-IMU의 **SDO 핀이 3V3에 연결**(또는 뒷면 SB1 납땜)됐는지 확인하세요. 안 됐으면 센서는 0x6A(충전 IC와 같은 주소)에 있어 begin이 실패해요.",
+      });
+  }
+
   // 온보드 LED는 LOW에서 켜짐 (variant.h의 LED_STATE_ON=1은 이 보드와 반대)
   const ledPinsUsed = uses.some((u) => u.source === "code" && u.pin !== null && pm.pins.find((p) => p.arduino_pin === u.pin)?.functions.includes("LED"));
   if (ledPinsUsed && /\bLED_STATE_ON\b|\bledOn\s*\(/.test(code)) {
@@ -1087,6 +1121,7 @@ export function formatWiringReport(r: WiringReport, title = "배선 검사"): st
   }
   const external = r.uses.some((u) => u.pin !== null && !resolvePinIsOnboard(u.pin));
   if (external) lines.push("전원 규칙: 센서 VCC는 3V3, GND는 GND에. 5V 신호를 GPIO에 직접 넣지 마세요.");
+  lines.push("<sub>ℹ️ 이 검사는 코드와 핀맵만 본 것(정적 검사)이에요. 실제로 꽂은 선·모듈 주소 설정은 눈(사진)이나 시리얼 출력으로 확인하세요.</sub>");
   return lines.join("\n");
 }
 

@@ -1,11 +1,17 @@
 // imu: NU-IMU(6축, LSM6DS3TR-C 칩)로 가속도와 회전 속도를 읽습니다.
 // 필요한 라이브러리: "Adafruit LSM6DS" (+ Adafruit BusIO, Adafruit Unified Sensor)
-// 배선: Qwiic 케이블로 보드의 Qwiic 커넥터에 연결 (또는 핀 헤더)
-//   VCC → 3V3,  GND → GND,  SDA → 26번(P0.26),  SCL → 27번(P0.27)
 //
-// [주의] NU40DK 보드에는 충전 IC(BQ25186)가 I2C 주소 0x6A 에 항상 붙어 있습니다.
-//        NU-IMU 의 기본 주소도 0x6A 라서 겹칩니다! NU-IMU 를 0x6B 로 설정해서 쓰세요.
-//        (i2c_scanner 로 0x6B 가 보이는지 먼저 확인)
+// 배선 (Qwiic 케이블 + 점퍼선 1개):
+//   Qwiic 케이블: 모듈 Qwiic ↔ 보드 Qwiic  (3.3V, GND, SDA=26번, SCL=27번이 한 번에 연결)
+//   점퍼선:       모듈 SDO → 보드 3V3       ← I2C 주소를 0x6B로 바꾸는 선 (꼭 필요!)
+//   케이블이 없으면 헤더로: VCC → 3V3, GND → GND, SDA → 26, SCL → 27, SDO → 3V3
+//
+// [왜 SDO 선이 필요한가요?]
+//   NU40DK 보드에는 충전 IC(BQ25186)가 I2C 주소 0x6A에 항상 붙어 있습니다.
+//   NU-IMU의 기본 주소도 0x6A라서 그대로는 충전 IC와 겹칩니다.
+//   SDO를 3V3에 연결하면(또는 모듈 뒷면 SB1을 납땜하면) NU-IMU 주소가 0x6B가 됩니다.
+//   코드의 주소만 0x6B로 바꿔서는 모듈 주소가 바뀌지 않습니다.
+//   (i2c_scanner 예제로 0x6A와 0x6B가 둘 다 보이는지 먼저 확인하세요)
 // MPU6050 모듈이면 mpu6050 예제를 쓰세요.
 #include <Adafruit_TinyUSB.h>
 #include <Wire.h>
@@ -16,13 +22,14 @@ Adafruit_LSM6DS3TRC imu;
 void setup() {
   Serial.begin(115200);
   while (!Serial && millis() < 3000) delay(10);
-  // 0x6B 를 먼저 시도하고, 안 되면 0x6A (칩 ID 를 확인하므로 충전 IC 와 헷갈리지 않음)
+  // NU-IMU는 0x6B로만 엽니다. 0x6A는 보드 충전 IC 주소라 열지 않습니다
+  // (0x6A로 열면 충전 IC의 레지스터를 건드려 충전 설정이 바뀔 수 있음).
   if (imu.begin_I2C(0x6B)) {
     Serial.println("NU-IMU 시작 (주소 0x6B)");
-  } else if (imu.begin_I2C(0x6A)) {
-    Serial.println("NU-IMU 가 0x6A 에서 응답합니다. 충전 IC 와 주소가 겹쳐 값이 틀릴 수 있으니 0x6B 로 바꾸세요.");
   } else {
-    Serial.println("NU-IMU 를 찾지 못했습니다. 배선과 주소(0x6B)를 확인하세요.");
+    Serial.println("NU-IMU를 0x6B에서 찾지 못했습니다.");
+    Serial.println("1) SDO 핀이 3V3에 연결됐는지(또는 뒷면 SB1 납땜) 확인하세요. 안 하면 주소가 0x6A(충전 IC와 같음)입니다.");
+    Serial.println("2) Qwiic 케이블(또는 SDA→26, SCL→27, VCC→3V3, GND→GND)을 확인하세요.");
     while (true) delay(100);
   }
 }

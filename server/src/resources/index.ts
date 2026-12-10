@@ -7,12 +7,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ResourceTemplate, type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { exampleByName, examples, libraries, listDocs, manifest, pinmap, readDoc, sensorById, sensors } from "../core/knowledge.js";
+import { discrepancies, exampleByName, examples, libraries, listDocs, manifest, pinmap, readDoc, sensorById, sensors } from "../core/knowledge.js";
 import type { SensorEntry } from "../core/types.js";
 import { json, mdTable } from "../core/util.js";
 import { pinPositionShort } from "../core/allocator.js";
 import { generatedPinTable, quickFacts } from "../tools/board/knowledge-tools.js";
 import { officialImageBase64 } from "../render/official.js";
+import { sourceText, verificationText } from "../tools/sensor/index.js";
 
 const MD = "text/markdown";
 const JSON_MIME = "application/json";
@@ -101,8 +102,10 @@ export function sensorMarkdown(e: SensorEntry): string {
   if (e.beginner_tip) lines.push(`## 초보 팁\n💡 ${e.beginner_tip}`);
   if (e.uno_conversion) lines.push(`## Uno 매뉴얼 변환\n${e.uno_conversion}`);
   if (e.ideas?.length) lines.push("## 응용 아이디어", e.ideas.map((i) => `- ${i}`).join("\n"));
-  lines.push(`## 검증\n컴파일 ${e.verified?.compile ? "✅" : "—"} · 실보드 ${e.verified?.hardware ? "✅" : "—"}${e.verified?.note ? ` · ${e.verified.note}` : ""}`);
-  if (e.source?.length) lines.push(`출처: ${e.source.join(", ")}`);
+  lines.push(`## 검증\n${verificationText(e)}`);
+  if (e.boards?.length) lines.push(`지원 보드: ${e.boards.join(", ")}`);
+  if (e.conflicts?.length) lines.push(`알려진 충돌: ${e.conflicts.join(" / ")}`);
+  if (e.source?.length) lines.push(`출처: ${e.source.map(sourceText).join(", ")}`);
   lines.push("## 원본 JSON", "```json", json(e), "```");
   return lines.join("\n\n");
 }
@@ -147,9 +150,28 @@ function pinmapMd(): string {
     quickFacts(),
     "## 전체 표",
     generatedPinTable(),
-    ...(pm.discrepancies?.length ? ["## 확인 중인 항목", pm.discrepancies.map((d) => `- ${d}`).join("\n")] : []),
+    ...(pm.discrepancies?.length ? ["## 확인 중인 항목", "근거·검증 날짜가 정리된 표: nu40://board/discrepancies", pm.discrepancies.map((d) => `- ${d}`).join("\n")] : []),
     `출처: ${(pm.sources ?? []).join(" / ")}`,
   ].join("\n\n");
+}
+
+function discrepanciesMd(): string {
+  const d = discrepancies();
+  const out = [`# 공식 문서와 실제가 다른 항목 (v${d.version})`, d.about, ""];
+  for (const it of d.items) {
+    const ev = it.evidence.map((e) => `${e.title}${e.section ? ` ${e.section}` : ""}`).join(" · ");
+    out.push(
+      `## ${it.topic} (${it.id})`,
+      `- 공식 문서: ${it.official_says}`,
+      `- **실제: ${it.actual}**`,
+      `- 근거: ${ev}`,
+      `- 검증: ${it.verified.method} (${it.verified.date}${it.verified.board ? `, ${it.verified.board}` : ", 실보드 아님"})`,
+      `- 영향: ${it.affects.join(" / ")}`,
+      ...(it.mcp_handling ? [`- MCP 처리: ${it.mcp_handling}`] : []),
+      "",
+    );
+  }
+  return out.join("\n");
 }
 
 function overviewMd(): string {
@@ -222,6 +244,16 @@ export function registerResources(server: McpServer): void {
       if (!b64) return md(uri, "# 공식 보드 그림 파일이 없어요\n\nknowledge/board/pinout.png 를 확인하세요. 대신 render_pinout으로 핀맵 그림을 만들 수 있어요.");
       return { contents: [{ uri: uri.href, mimeType: "image/png", blob: b64 }] } as any;
     },
+  );
+  server.registerResource(
+    "board-discrepancies",
+    "nu40://board/discrepancies",
+    {
+      title: "공식 문서와 실제가 다른 항목",
+      description: "LED 극성, TinyUSB include, 배터리 전압 핀(A0), NU-IMU 주소(0x6B), I2C 공유 등 공식 문서·보드 패키지와 실제 회로·실측이 다른 항목. 각 항목의 근거(출처·절)와 검증 방법·날짜.",
+      mimeType: MD,
+    },
+    async (uri) => md(uri, safe(() => discrepanciesMd(), "# 확인 표를 읽지 못했어요 (knowledge/board/discrepancies.json 확인)")),
   );
   server.registerResource(
     "board-power",

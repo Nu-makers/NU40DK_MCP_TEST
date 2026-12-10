@@ -74,7 +74,7 @@ void loop() {
 | SHT31 | 0x44 | 0x45 | |
 | BH1750 조도 | 0x23 | 0x5C | ADDR 핀 |
 | MPU6050 | 0x68 | 0x69 | AD0 핀, DS3231 RTC(0x68)와 충돌 |
-| NU-IMU (LSM6DS3TR) | 0x6A | 0x6B | **보드 충전 IC가 0x6A → 반드시 0x6B로** |
+| NU-IMU (LSM6DS3TR) | 0x6A | 0x6B (SDO → 3V3 또는 SB1 납땜) | **보드 충전 IC가 0x6A → 반드시 0x6B로** (코드 주소만으로는 안 바뀜) |
 | VL53L0X 거리 | 0x29 | 소프트웨어로 변경 | |
 | ADS1115 ADC | 0x48 | 0x49~0x4B | ADDR 핀 |
 | PCF8574 LCD 백팩 | 0x27 | 0x3F 등 | 칩 종류에 따라 다름 |

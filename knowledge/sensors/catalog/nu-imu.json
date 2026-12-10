@@ -29,11 +29,17 @@
   "works_at_3v3": "yes",
   "needs_level_shift": false,
   "qwiic": true,
+  "qwiic_power_pin": "3.3V",
   "module_pins": [
     {
       "name": "VCC",
       "role": "vcc",
-      "description": "전원 (3~5V)"
+      "description": "전원 입력 3~5V (헤더로 연결할 때). 온보드 레귤레이터가 칩 전원을 만듭니다"
+    },
+    {
+      "name": "3.3V",
+      "role": "nc",
+      "description": "온보드 레귤레이터의 3.3V 출력(최대 100mA). Qwiic 커넥터 전원과 같은 선입니다. 헤더로 연결할 때는 비워 둡니다"
     },
     {
       "name": "GND",
@@ -41,14 +47,34 @@
       "description": "GND"
     },
     {
-      "name": "SDA",
-      "role": "sda",
-      "description": "I2C 데이터"
-    },
-    {
       "name": "SCL",
       "role": "scl",
-      "description": "I2C 클럭"
+      "description": "I2C 클럭 (레벨 시프트 + 10kΩ 풀업 내장)"
+    },
+    {
+      "name": "SDA",
+      "role": "sda",
+      "description": "I2C 데이터 (레벨 시프트 + 10kΩ 풀업 내장)"
+    },
+    {
+      "name": "SDO",
+      "role": "other",
+      "description": "I2C 주소 선택: HIGH(3V3) = 0x6B, LOW·연결 안 함 = 0x6A. 뒷면 SB1 납땜과 같은 기능 (SPI 모드에서는 MISO)"
+    },
+    {
+      "name": "CS",
+      "role": "nc",
+      "description": "SPI 칩 선택. 연결하지 않으면 I2C 모드(기본)"
+    },
+    {
+      "name": "INT1",
+      "role": "nc",
+      "description": "인터럽트 출력 1 (탭·자유낙하 감지 등 고급 기능에서만 빈 GPIO에 연결)"
+    },
+    {
+      "name": "INT2",
+      "role": "nc",
+      "description": "인터럽트 출력 2 (고급)"
     }
   ],
   "default_wiring": [
@@ -61,20 +87,32 @@
       "board": "GND"
     },
     {
+      "module_pin": "SCL",
+      "board": 27,
+      "note": "Qwiic 커넥터와 같은 선"
+    },
+    {
       "module_pin": "SDA",
       "board": 26,
       "note": "Qwiic 커넥터와 같은 선"
     },
     {
-      "module_pin": "SCL",
-      "board": 27,
-      "note": "Qwiic 커넥터와 같은 선"
+      "module_pin": "SDO",
+      "board": "3V3",
+      "note": "주소 0x6B 선택선 (NU40DK 필수: 0x6A는 보드 충전 IC). SB1을 납땜했다면 생략"
     }
   ],
   "i2c_addresses": [
     "0x6B",
     "0x6A"
   ],
+  "i2c_address_select": {
+    "pin": "SDO",
+    "high": "0x6B",
+    "low": "0x6A",
+    "default": "0x6A",
+    "alt": "모듈 뒷면 SB1 솔더 브리지를 납땜하면 SDO 선 없이도 0x6B"
+  },
   "library": {
     "name": "Adafruit LSM6DS",
     "include": "Adafruit_LSM6DS3TRC.h",
@@ -87,10 +125,19 @@
   },
   "example": "imu",
   "cautions": [
-    "Qwiic 케이블로 연결하면 배선이 필요 없습니다(Qwiic 전원은 3.3V).",
-    "NU-IMU 기본 주소 0x6A 는 NU40DK 온보드 충전 IC(BQ25186, 0x6A)와 겹칩니다. NU-IMU 를 0x6B 로 설정해서 쓰세요(모듈의 주소 선택 점퍼/SA0 — NU-IMU 회로도 확인). imu 예제는 0x6B 를 먼저 시도합니다.",
-    "i2c_scanner 에서 0x6A 는 항상 보입니다(충전 IC). NU-IMU 가 제대로 설정되면 0x6B 가 추가로 보여야 합니다.",
-    "2.54mm 헤더로 연결할 때는 모듈에 인쇄된 핀 이름을 보고 VCC·GND·SDA·SCL 만 연결하세요."
+    "NU40DK에는 충전 IC(BQ25186)가 I2C 주소 0x6A에 항상 연결되어 있고, NU-IMU 기본 주소도 0x6A라 그대로 쓰면 충돌합니다. 반드시 0x6B로 바꿔 쓰세요.",
+    "0x6B로 바꾸는 방법: ① SDO 핀을 3V3에 점퍼선으로 연결(배선표의 SDO → 3V3) ② 또는 모듈 뒷면 SB1 솔더 브리지를 납땜. 둘 중 하나만 하면 됩니다.",
+    "코드에서 주소만 0x6B로 바꾸면 모듈의 주소는 바뀌지 않습니다. 배선(SDO → 3V3 또는 SB1)과 코드(begin_I2C(0x6B))를 함께 맞추세요.",
+    "Qwiic 케이블은 3.3V·GND·SDA·SCL만 연결합니다. Qwiic으로 연결해도 SDO → 3V3 선 하나는 따로 필요합니다(SB1을 납땜했다면 필요 없음).",
+    "i2c_scanner로 확인: 0x6A(충전 IC)와 0x6B(NU-IMU)가 함께 보이면 정상입니다. 0x6B가 안 보이면 SDO 선이나 SB1을 확인하세요.",
+    "헤더로 연결할 때는 모듈에 인쇄된 이름을 보고 꽂으세요. 아랫줄 순서: VCC, 3.3V, GND, SCL, SDA, SDO, CS, INT1, INT2. 윗줄 SCX·SDX(보조 I2C)는 연결하지 않습니다."
+  ],
+  "conflicts": [
+    "I2C 0x6A: NU40DK 충전 IC(BQ25186)와 충돌 → SDO → 3V3(또는 SB1)으로 0x6B 사용",
+    "NU-IMU 2개: NU40DK에서는 0x6A를 쓸 수 없어 기본 I2C 버스(26/27)에는 1개만 연결할 수 있습니다"
+  ],
+  "boards": [
+    "NU40DK V2 (NU40-DK-Basic-V2, 핀맵 v2026.12.04)"
   ],
   "beginner_tip": "NUCODE 키트에 들어 있는 IMU 입니다. imu 예제를 먼저 실행하고 보드를 기울여 숫자가 바뀌는지 보세요. 탭·자유낙하·걸음 수 감지 기능도 있습니다.",
   "ideas": [
@@ -102,11 +149,29 @@
   "verified": {
     "compile": true,
     "hardware": false,
-    "note": "컴파일(예제 imu 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
+    "compile_method": "예제 imu",
+    "compile_date": "2026-12-10",
+    "core": "nucode:nrf52 1.0.2",
+    "fqbn": "nucode:nrf52:nu40dk",
+    "hardware_date": null,
+    "note": "컴파일(예제 imu 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-10(0x6B 전용 예제로 재컴파일). 실배선 동작은 아직 확인하지 않았습니다.",
+    "hardware_board": null
   },
   "source": [
-    "https://nucode.gitbook.io/nuseries/devices/nu-imu",
-    "https://nucode.gitbook.io/nuseries/downloads/nu-imu",
-    "ST LSM6DS3TR-C datasheet"
+    {
+      "title": "NUCODE WIKI NU-IMU",
+      "url": "https://nucode.gitbook.io/nuseries/devices/nu-imu",
+      "section": "Specifications (I2C Address 0x6A 기본/0x6B, Interface Qwiic·2.54mm header)"
+    },
+    {
+      "title": "NU-IMU 사용자 매뉴얼 KR v1.0 (2026-09-10)",
+      "url": "https://nucode.gitbook.io/nuseries/downloads/nu-imu",
+      "section": "§2 사양, §4 핀아웃(SDO = 주소 선택, Qwiic = 3.3V·GND·SCL·SDA), §5 NUCODE 보드 연결, §6 I2C 주소와 SB1 점퍼"
+    },
+    {
+      "title": "ST LSM6DS3TR-C datasheet",
+      "url": "https://www.st.com/resource/en/datasheet/lsm6ds3tr-c.pdf",
+      "section": "I2C 주소 (SDO/SA0)"
+    }
   ]
 }

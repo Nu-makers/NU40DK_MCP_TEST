@@ -9,6 +9,8 @@ import path from "node:path";
 const tmpProjects = fs.mkdtempSync(path.join(os.tmpdir(), "nu40-render-test-"));
 process.env.NU40_PROJECTS_DIR = tmpProjects;
 process.env.NU40_NO_BROWSER = "1";
+// 도구 호출 기록(~/.nu40)도 임시 폴더에
+process.env.NU40_STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "nu40-state-test-"));
 
 const dist = new URL("../dist/", import.meta.url);
 const { pinmap, resolvePin } = await import(new URL("core/knowledge.js", dist));
@@ -306,4 +308,38 @@ test("MCP 도구: render_pinout은 공식 보드 그림을 먼저, render_wiring
   const w1 = await client.callTool({ name: "render_wiring", arguments: { ...samplePlan(), board_image: false, open_browser: false } });
   if (pngOk) assert.equal(imgs(w1).length, 1);
   await client.close();
+});
+
+test("doctor: 소프트웨어·AI 연결·하드웨어를 나눈 구조화 결과 + 실제 호출 기록 (피드백 P0-2·P0-3)", { timeout: 300_000 }, async () => {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  const { createServer } = await import(new URL("index.js", dist));
+  const call = async (name) => {
+    const server = createServer();
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name, version: "9.9" });
+    await Promise.all([server.connect(a), client.connect(b)]);
+    const res = await client.callTool({ name: "doctor", arguments: {} });
+    await client.close();
+    return res;
+  };
+  const r = await call("student-app");
+  const sc = r.structuredContent;
+  assert.equal(sc.connection.status, "ok");
+  assert.deepEqual(sc.connection.client, { name: "student-app", version: "9.9" });
+  assert.equal(sc.hardware.wiring, "unverified");
+  assert.ok(["connected", "not-connected", "multiple", "unknown"].includes(sc.hardware.board));
+  const t = r.content[0].text;
+  for (const h of ["### 1. 소프트웨어", "### 2. AI 앱 연결", "### 3. 하드웨어", "### 결론"]) assert.ok(t.includes(h), h);
+  // 결론에 소프트웨어 ❌·⚠️가 하나도 빠지지 않음
+  const verdict = t.split("### 결론")[1];
+  for (const c of sc.checks.filter((c) => c.area === "software" && (c.status === "fail" || c.status === "warn"))) assert.ok(verdict.includes(c.item), c.item);
+  assert.match(verdict, /하드웨어: .*센서·배선은 미확인/);
+  // 실제 호출 기록
+  const log = JSON.parse(fs.readFileSync(path.join(process.env.NU40_STATE_DIR, "client-calls.json"), "utf8"));
+  assert.equal(log.clients["student-app"].last_tool, "doctor");
+  // 설치 시험 클라이언트는 'AI 앱 연결'로 치지 않음
+  const s = (await call("nu40-smoke")).structuredContent;
+  assert.equal(s.connection.status, "test-client");
+  assert.ok(s.connection.other_clients.some((c) => c.name === "student-app" && !c.test));
 });

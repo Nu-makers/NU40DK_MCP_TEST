@@ -17,6 +17,11 @@
  *   node scripts/register-clients.mjs --dry-run             바꿀 내용(diff)만 출력
  *   node scripts/register-clients.mjs --uninstall           등록 해제
  *   node scripts/register-clients.mjs --show                이 PC 경로로 만든 설정 예시만 출력
+ *   node scripts/register-clients.mjs --status              도구별 상태: 설정 등록 / 실제 도구 호출 기록 (파일을 바꾸지 않음)
+ *
+ * 연결 상태는 단계별로 따로 봅니다 (설정만 쓰고 "연결 완료"라고 하지 않음)
+ *   ① 설정 등록   ② 앱 재시작 필요   ③ 서버 실행 확인(Claude Code만 'claude mcp list'로 가능)
+ *   ④ 실제 도구 호출 — 서버가 ~/.nu40/client-calls.json 에 앱 이름과 시각을 기록. 앱에서 "nu40 doctor 실행해줘"로 확인
  *
  * 옵션
  *   --clients=auto|all|<id,id>   id: claude-desktop, claude-code, cursor, vscode, codex, gemini
@@ -213,6 +218,106 @@ const CLIENTS = [
     detect: () => ({ installed: exists(path.join(HOME, ".gemini")) || !!which("gemini"), targets: [path.join(HOME, ".gemini", "settings.json")] }),
   },
 ];
+
+/* ------------------------------------------------------------------ 연결 상태 (등록 ≠ 연결) */
+
+// 서버가 남기는 실제 호출 기록 (server/src/core/client-log.ts 와 같은 위치)
+const STATE_DIR = process.env.NU40_STATE_DIR ? path.resolve(process.env.NU40_STATE_DIR) : path.join(HOME, ".nu40");
+const TEST_CLIENTS = new Set(["nu40-smoke"]);
+// clientInfo.name 은 앱마다 다르다 → 이름이 비슷한 기록을 그 앱의 증거로 본다 (추정)
+const CLIENT_NAME_HINT = {
+  "claude-desktop": /claude-ai|claude desktop|^claude$/i,
+  "claude-code": /claude-code/i,
+  cursor: /cursor/i,
+  vscode: /^(?!.*cursor).*(visual studio code|vscode|copilot)/i,
+  codex: /codex|openai|chatgpt/i,
+  gemini: /gemini/i,
+};
+
+function readCallLog() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(STATE_DIR, "client-calls.json"), "utf8"));
+    return Object.values(j.clients ?? {});
+  } catch {
+    return [];
+  }
+}
+
+function localTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** 설정 파일에 nu40 항목이 있는지 (파일을 바꾸지 않음) */
+function isRegistered(c, file) {
+  try {
+    const t = fs.readFileSync(file, "utf8");
+    if (c.kind === "toml") return /^\s*\[\s*mcp_servers\.("?)nu40\1\s*\]/m.test(t);
+    const j = JSON.parse(t.replace(/^﻿/, ""));
+    return !!j?.[c.rootKey]?.[SERVER_NAME];
+  } catch {
+    return false;
+  }
+}
+
+/** Claude Code는 'claude mcp list'가 서버를 실제로 실행해 상태를 점검한다 (✓ Connected / ✗ Failed) */
+function claudeHealth() {
+  const exe = findClaudeCli();
+  if (!exe || FAKE_HOME) return undefined;
+  const isScript = /\.(cmd|bat)$/i.test(exe);
+  const r = isScript
+    ? spawnSync(`${q(exe)} mcp list`, { shell: true, encoding: "utf8", windowsHide: true, timeout: 90_000 })
+    : spawnSync(exe, ["mcp", "list"], { encoding: "utf8", windowsHide: true, timeout: 90_000 });
+  const line = `${r.stdout ?? ""}`.split(/\r?\n/).find((l) => new RegExp(`^\\s*${SERVER_NAME}\\s*:`).test(l));
+  if (!line) return { ok: false, registered: false, text: r.error ? `점검 실패 (${r.error.code ?? r.error.message})` : "목록에 nu40 없음" };
+  const ok = /✓|connected/i.test(line) && !/✗|failed/i.test(line);
+  return { ok, registered: true, text: (line.split(" - ").pop() ?? line).trim() };
+}
+
+function callsFor(id) {
+  return readCallLog()
+    .filter((r) => !TEST_CLIENTS.has(r.name) && CLIENT_NAME_HINT[id]?.test(r.name))
+    .sort((a, b) => b.last_seen.localeCompare(a.last_seen));
+}
+
+/** --status: 앱마다 ① 설정 등록 ③ 서버 실행 ④ 실제 호출 */
+function showStatus() {
+  log("NU40 MCP 연결 상태 (파일을 바꾸지 않습니다)");
+  log(`호출 기록: ${path.join(STATE_DIR, "client-calls.json")}`);
+  log("─".repeat(60));
+  for (const c of CLIENTS) {
+    const d = c.detect();
+    let reg;
+    let health;
+    if (c.kind === "claude-cli") {
+      health = claudeHealth();
+      reg = health?.registered ? "✅ 등록됨" : health ? "➖ 등록 안 됨" : "❔ 확인 못 함 (claude 명령 없음)";
+    } else {
+      const files = d.targets.filter((f) => isRegistered(c, f));
+      reg = files.length ? `✅ 등록됨 (${files[0]})` : "➖ 등록 안 됨";
+    }
+    const calls = callsFor(c.id);
+    log(`${c.label}${d.installed ? "" : "  [설치 안 됨]"}`);
+    log(`   ① 설정 등록:     ${reg}`);
+    if (health?.registered) log(`   ③ 서버 실행 점검: ${health.ok ? "✅" : "❌"} ${health.text}`);
+    log(
+      `   ④ 실제 도구 호출: ${
+        calls.length
+          ? `✅ ${calls[0].name} ${localTime(calls[0].last_seen)} (${calls[0].calls}회, 마지막 ${calls[0].last_tool}) — 이름으로 추정한 연결`
+          : "⚪ 기록 없음 — 앱을 다시 시작한 뒤 \"nu40 doctor 실행해줘\"로 확인"
+      }`,
+    );
+  }
+  const unknown = readCallLog().filter((r) => !Object.values(CLIENT_NAME_HINT).some((re) => re.test(r.name)));
+  if (unknown.length) {
+    log("─".repeat(60));
+    log("그 밖의 호출 기록:");
+    for (const r of unknown) log(`   ${r.name}${TEST_CLIENTS.has(r.name) ? " (설치 시험)" : ""}  ${localTime(r.last_seen)}  ${r.calls}회`);
+  }
+  return 0;
+}
 
 /* ------------------------------------------------------------------ 출력 도우미 */
 
@@ -531,6 +636,7 @@ async function main() {
     showSnippets();
     return 0;
   }
+  if (args.status) return showStatus();
   if (args.detect) {
     // 설치 스크립트가 질문하기 전에 보여주는 목록 (파일을 바꾸지 않음)
     log("      연결할 수 있는 AI 도구:");
@@ -584,10 +690,29 @@ async function main() {
     if (r.command) log(`      ${r.command}`);
     if (r.message) log(`      ${r.message}`);
     if (r.diff) for (const l of r.diff) log(`      ${l}`);
+    // 단계별 상태: 설정에 적은 것과 실제로 연결된 것을 구분한다
+    if (!UNINSTALL && !DRY && ["created", "updated", "unchanged"].includes(r.status)) {
+      log(`      ① 설정 등록: ✅${r.status === "unchanged" ? " (이미 같은 설정)" : ""}`);
+      log(`      ② 앱 재시작: ${r.status === "unchanged" ? "이미 켜져 있던 앱이면 필요 없음" : "필요 — 앱을 완전히 종료했다가 다시 켜야 nu40이 보여요"}`);
+      if (r.client.kind === "claude-cli") {
+        const h = claudeHealth();
+        if (h) log(`      ③ 서버 실행 점검(claude mcp list): ${h.ok ? "✅" : "❌"} ${h.text}`);
+      }
+      const calls = callsFor(r.client.id);
+      log(
+        `      ④ 실제 도구 호출: ${calls.length ? `✅ 기록 있음 (${calls[0].name} ${localTime(calls[0].last_seen)})` : "⚪ 미검증 — 앱에서 \"nu40 doctor 실행해줘\"로 확인"}`,
+      );
+    }
   }
   log("─".repeat(60));
   const changed = results.some((r) => ["created", "updated", "removed"].includes(r.status));
-  if (changed) log("다음 단계: AI 도구를 완전히 종료했다가 다시 켜면 nu40 도구가 보입니다.");
+  if (changed && !UNINSTALL) {
+    log("등록은 '설정 파일에 적음'까지입니다. 실제 연결 확인:");
+    log("  1) AI 앱을 완전히 종료했다가 다시 켜기");
+    log("  2) 앱에서 \"nu40 doctor 실행해줘\" 입력");
+    log("  3) doctor 결과 '2. AI 앱 연결'이 ✅면 연결 완료");
+    log("  상태 다시 보기: node scripts/register-clients.mjs --status");
+  } else if (changed) log("다음 단계: AI 도구를 완전히 종료했다가 다시 켜면 nu40 도구가 사라집니다.");
   if (DRY) log("dry-run이라 실제로 바꾼 파일은 없습니다. 적용하려면 --dry-run 없이 실행하세요.");
   return results.some((r) => r.status === "error") ? 1 : 0;
 }

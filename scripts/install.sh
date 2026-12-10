@@ -142,14 +142,20 @@ fi
 echo "설치 폴더: $ROOT"
 
 # ------------------------------------------------------------------ 1. Node.js
-step "Node.js 20 이상 확인"
-NODE=""
-for c in "$(command -v node 2>/dev/null || true)" "$NODE_HOME/bin/node" /opt/homebrew/bin/node /usr/local/bin/node; do
-  [ -n "$c" ] || continue
-  if [ "$(node_major "$c")" -ge 20 ] 2>/dev/null; then NODE="$c"; break; fi
+step "Node.js 20 이상 + npm 확인"
+# npm이 실제로 실행되는 Node만 쓴다 (AI 앱에 들어 있는 Node는 npm이 없어 빌드가 실패함)
+npm_cli_of() { local d; d="$(cd "$(dirname "$1")/.." 2>/dev/null && pwd)"; for p in "$d/lib/node_modules/npm/bin/npm-cli.js" "$(dirname "$1")/node_modules/npm/bin/npm-cli.js"; do [ -f "$p" ] && { echo "$p"; return; }; done; }
+NODE=""; NPM_CLI=""
+for c in "${NU40_NODE:-}" "$(command -v node 2>/dev/null || true)" "$NODE_HOME/bin/node" /opt/homebrew/bin/node /usr/local/bin/node; do
+  [ -n "$c" ] && [ -x "$c" ] || continue
+  if [ "$(node_major "$c")" -ge 20 ] 2>/dev/null; then
+    nc="$(npm_cli_of "$c")"
+    if [ -n "$nc" ] && "$c" "$nc" -v >/dev/null 2>&1; then NODE="$c"; NPM_CLI="$nc"; break; fi
+    info "쓰지 않음: $c (npm 없음 또는 실행 실패)"
+  fi
 done
 if [ -n "$NODE" ]; then
-  ok "Node.js $("$NODE" -v) 사용: $NODE"
+  ok "기존 설치본 사용: Node.js $("$NODE" -v) + npm $("$NODE" "$NPM_CLI" -v 2>/dev/null) ($NODE)"
 else
   if [ "$PLAT" = darwin ]; then NFILE_OS="darwin"; NKEY="osx-$NARCH-tar"; else NFILE_OS="linux"; NKEY="linux-$NARCH"; fi
   TGZ=""; SUMS=""; NAME=""
@@ -180,6 +186,7 @@ else
     tar -xzf "$TGZ" -C "$NODE_HOME" --strip-components=1
   fi
   NODE="$NODE_HOME/bin/node"
+  NPM_CLI="$NODE_HOME/lib/node_modules/npm/bin/npm-cli.js"
   ok "Node.js 설치: $NODE"
 fi
 NODE_DIR="$(dirname "$NODE")"
@@ -282,7 +289,9 @@ fi
 step "MCP 서버 설치·빌드 (server/)"
 SERVER_DIR="$ROOT/server"
 ENTRY="$SERVER_DIR/dist/index.js"
-NPM="$NODE_DIR/npm"; [ -x "$NPM" ] || NPM="$(command -v npm || echo npm)"
+# npm은 확인을 통과한 Node의 npm-cli.js로 실행 (PATH의 다른 npm을 쓰지 않음)
+npm_run() { "$NODE" "$NPM_CLI" "$@"; }
+NPM=npm_run
 build_ok=1
 SDK="$SERVER_DIR/node_modules/@modelcontextprotocol/sdk/package.json"
 HIDDEN="$SERVER_DIR/node_modules/.package-lock.json"
@@ -339,8 +348,8 @@ REG_ARGS=("$REG" "--clients=$SPEC" "--projects-dir=$PROJECTS_DIR" "--node=$NODE"
 [ -n "$CLI_FOR_ENV" ] && REG_ARGS+=("--arduino-cli=$CLI_FOR_ENV")
 [ "$DRY" = 1 ] && REG_ARGS+=("--dry-run")
 if [ -x "$NODE" ]; then
-  if "$NODE" "${REG_ARGS[@]}"; then result ok "AI 도구 등록" "AI 도구를 껐다 켜면 nu40이 보입니다"
-  else result warn "AI 도구 등록" "일부 도구는 수동 설정 필요 → docs/client-setup.md"; fi
+  if "$NODE" "${REG_ARGS[@]}"; then result ok "AI 앱 설정 등록" "설정 파일에 nu40을 적음 (앱 재시작 필요) · 실제 도구 호출은 미검증 → 앱에서 \"nu40 doctor 실행해줘\""
+  else result warn "AI 앱 설정 등록" "일부 도구는 수동 설정 필요 → docs/client-setup.md"; fi
 else dry "node ${REG_ARGS[*]}"; result ok "AI 도구 등록" "(설치 예정)"; fi
 
 # ------------------------------------------------------------------ 7. 연결 점검
@@ -348,7 +357,7 @@ step "연결 점검 (읽기 전용)"
 SMOKE="$SERVER_DIR/test/smoke-client.mjs"
 if [ "$NO_SMOKE" = 1 ]; then warn "--no-smoke: 건너뜀"; result skip "연결 점검" "--no-smoke"
 elif [ -x "$NODE" ] && [ -f "$ENTRY" ] && [ -f "$SMOKE" ]; then
-  if "$NODE" "$SMOKE" --quiet; then result ok "MCP 연결 점검 통과" ""; else result fail "MCP 연결 점검" "node server/test/smoke-client.mjs 결과를 확인하세요"; fi
+  if "$NODE" "$SMOKE" --quiet; then result ok "서버 실행·도구 호출 점검 통과" "설치 시험 클라이언트로 확인 - AI 앱 연결과는 별개"; else result fail "서버 실행·도구 호출 점검" "node server/test/smoke-client.mjs 결과를 확인하세요"; fi
 else
   [ "$DRY" = 1 ] && dry "node server/test/smoke-client.mjs --quiet" || warn "서버 또는 점검 파일이 없어 건너뜀"
   result warn "MCP 연결 점검" "(건너뜀)"
@@ -370,6 +379,7 @@ echo "  claude mcp add --scope user nu40 -- \"$NODE\" \"$ENTRY\""
 echo ""
 if [ "$FAILS" = 0 ]; then
   printf '%s다음 단계: AI 도구를 완전히 껐다 켜고, 이렇게 말해 보세요 →  "NU40 doctor 실행해줘"%s\n' "$c_green" "$c_off"
+  printf '%s  doctor 결과의 "2. AI 앱 연결"이 ✅여야 연결 완료입니다 (설정 등록만으로는 연결 확인이 아님).%s\n' "$c_green" "$c_off"
   printf '%s학생 가이드: docs/student-guide.md%s\n' "$c_green" "$c_off"
   exit 0
 else

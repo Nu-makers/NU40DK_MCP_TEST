@@ -328,8 +328,12 @@ test("sensor_guide → render_wiring 입력: 분압 연결법이 메모 맨 앞,
 test("Qwiic 커넥터가 있는 모듈(NU-IMU)은 Qwiic 케이블 연결이 기본, 헤더는 선택", async () => {
   const { renderWiring, findUnknownRefs } = await import("../dist/render/wiring.js");
   const q = buildSensorGuide({ sensor: "nu-imu" });
-  assert.deepEqual(q.plan.connections.map((c) => c.board_pin), ["QWIIC_3V3", "QWIIC_GND", "QWIIC_SDA", "QWIIC_SCL"]);
-  assert.match(q.text, /Qwiic 케이블 하나로 연결/);
+  // Qwiic 4선 + 주소 선택선(SDO → 3V3): 0x6A는 보드 충전 IC라 0x6B로 (매뉴얼 KR v1.0 §6)
+  assert.deepEqual(conn(q), { "3.3V": "QWIIC_3V3", GND: "QWIIC_GND", SCL: "QWIIC_SCL", SDA: "QWIIC_SDA", SDO: "3V3" });
+  assert.match(q.text, /Qwiic 케이블 \+ 점퍼선 1개\(SDO → 3V3\)/);
+  assert.match(q.text, /I2C 주소 \*\*0x6B\*\*: SDO → 3V3/);
+  assert.equal(q.plan.modules[0].sensor, "nu-imu");
+  assert.equal(q.plan.modules[0].roles.SDO, "other");
   assert.match(q.text, /Qwiic SDA\*\* \(파란 선, =26\)/);
   // 코드용 번호는 그대로 (Wire 기본 26/27)
   assert.equal(q.rows.find((r) => r.role === "sda").board, 26);
@@ -337,10 +341,13 @@ test("Qwiic 커넥터가 있는 모듈(NU-IMU)은 Qwiic 케이블 연결이 기�
   const pm = pinmap();
   assert.deepEqual(findUnknownRefs(q.plan, pm, resolvePin), []);
   const w = renderWiring(q.plan, pm, resolvePin);
-  assert.ok(w.steps.every((s) => s.viaQwiic && s.spot?.kind === "qwiic"), JSON.stringify(w.steps.map((s) => s.spot)));
+  const qs = w.steps.filter((s) => s.modulePin !== "SDO");
+  assert.equal(qs.length, 4);
+  assert.ok(qs.every((s) => s.viaQwiic && s.spot?.kind === "qwiic"), JSON.stringify(qs.map((s) => s.spot)));
+  assert.ok(!w.steps.find((s) => s.modulePin === "SDO").viaQwiic);
 
   const h = buildSensorGuide({ sensor: "nu-imu", connection: "header" });
-  assert.deepEqual(h.plan.connections.map((c) => c.board_pin), ["3V3", "GND", 26, 27]);
+  assert.deepEqual(conn(h), { VCC: "3V3", GND: "GND", SCL: 27, SDA: 26, SDO: "3V3" });
   assert.match(h.text, /Qwiic 케이블\*\*로도 연결할 수 있어요/);
 
   // Qwiic 커넥터가 없는 모듈은 헤더가 기본, 원하면 Qwiic
@@ -357,7 +364,75 @@ test("'IMU'·'자이로 센서'처럼 여러 센서가 같은 별칭이면 누�
   assert.equal(matchSensor("MPU6050").entry?.id, "mpu6050");
   const g = buildSensorGuide({ sensor: "IMU" });
   assert.match(g.text, /NU-IMU.*로 이해했어요.*sensor="mpu6050"/);
-  assert.ok(g.plan.connections.every((c) => String(c.board_pin).startsWith("QWIIC_")));
+  assert.ok(g.plan.connections.filter((c) => c.module_pin !== "SDO").every((c) => String(c.board_pin).startsWith("QWIIC_")));
+});
+
+/* ---- 외부 검증 피드백 시나리오 5·6·7: 핀 역할 우선, I2C 주소 ---- */
+const profileOf = (m) => {
+  const e = sensors().find((x) => x.id === (m.sensor ?? m.id));
+  return e ? { roles: Object.fromEntries(e.module_pins.map((p) => [p.name, p.role])), i2cAddresses: e.i2c_addresses, addressSelect: e.i2c_address_select, qwiicPowerPin: e.qwiic_power_pin } : undefined;
+};
+
+test("시나리오 5: NU-IMU 주소 선택선(SDO)을 빼면 충전 IC 0x6A와 충돌 오류, SB1 납땜(i2c_address)이면 통과", async () => {
+  const { renderWiring } = await import("../dist/render/wiring.js");
+  const imu = buildSensorGuide({ sensor: "nu-imu" }).plan;
+  const ok = renderWiring(imu, pinmap(), resolvePin, profileOf);
+  assert.ok(!ok.warnings.some((w) => w.level === "error"), JSON.stringify(ok.warnings));
+  assert.deepEqual(ok.i2c.filter((d) => !d.onboard).map((d) => d.address), ["0x6B"]);
+  const noSdo = { ...imu, connections: imu.connections.filter((c) => c.module_pin !== "SDO") };
+  const bad = renderWiring(noSdo, pinmap(), resolvePin, profileOf);
+  assert.ok(bad.warnings.some((w) => w.level === "error" && /0x6A.*충전 IC.*SDO를 3V3에 연결/.test(w.text)), JSON.stringify(bad.warnings));
+  const sb1 = { ...noSdo, modules: [{ ...noSdo.modules[0], i2c_address: "0x6B" }] };
+  assert.ok(!renderWiring(sb1, pinmap(), resolvePin, profileOf).warnings.some((w) => w.level === "error"));
+  // 연결 안내에도 주소가 0x6A가 되는 배선은 ⛔
+  assert.match(buildSensorGuide({ sensor: "nu-imu" }).text, /코드의 주소만 바꾸면 모듈 주소는 그대로/);
+});
+
+test("시나리오 6: RGB LED(KY-016)의 G는 신호 핀, '-'를 전원에 꽂으면 오류 / 이름만 있는 G는 '추정'으로 표시", async () => {
+  const { renderWiring, resolveModulePinRole } = await import("../dist/render/wiring.js");
+  const rgb = buildSensorGuide({ sensor: "ky-016" }).plan;
+  assert.equal(rgb.modules[0].roles.G, "pwm");
+  assert.deepEqual(renderWiring(rgb, pinmap(), resolvePin, profileOf).warnings.filter((w) => w.level !== "info"), []);
+  // 계획에 roles가 없어도 카탈로그 id로 역할을 찾는다
+  const bare = { ...rgb, modules: [{ id: "ky-016", label: "RGB", pins: ["R", "G", "B", "-"] }] };
+  assert.deepEqual(renderWiring(bare, pinmap(), resolvePin, profileOf).warnings.filter((w) => w.level !== "info"), []);
+  // 카탈로그 없이 이름만: R·B가 함께 있으면 G = 신호
+  assert.equal(resolveModulePinRole("G", ["R", "G", "B", "GND"]).kind, "signal");
+  const minus = { ...rgb, connections: rgb.connections.map((c) => (c.module_pin === "-" ? { ...c, board_pin: "3V3" } : c)) };
+  assert.ok(renderWiring(minus, pinmap(), resolvePin, profileOf).warnings.some((w) => w.level === "error" && /GND를 전원 핀에/.test(w.text)));
+  // 모르는 모듈의 'G' → GPIO: 오류가 아니라 '추정·확인' 경고
+  const unk = { title: "x", modules: [{ id: "m", label: "모듈", pins: ["V", "G", "S"] }], connections: [{ module: "m", module_pin: "V", board_pin: "3V3" }, { module: "m", module_pin: "G", board_pin: 42 }, { module: "m", module_pin: "S", board_pin: 43 }] };
+  const u = renderWiring(unk, pinmap(), resolvePin, profileOf);
+  assert.ok(u.warnings.some((w) => w.level === "warn" && /추정.*인쇄된 표시/.test(w.text)), JSON.stringify(u.warnings));
+  assert.ok(!u.warnings.some((w) => w.level === "error"));
+});
+
+test("시나리오 7: OLED(0x3C)+NU-IMU(0x6B)는 I2C 공유 정상, 같은 주소 OLED 2개는 오류", async () => {
+  const { renderWiring } = await import("../dist/render/wiring.js");
+  const oled = buildSensorGuide({ sensor: "ssd1306" }).plan;
+  const imu = buildSensorGuide({ sensor: "nu-imu" }).plan;
+  const both = renderWiring({ title: "t", modules: [...oled.modules, ...imu.modules], connections: [...oled.connections, ...imu.connections] }, pinmap(), resolvePin, profileOf);
+  assert.ok(!both.warnings.some((w) => w.level === "error"), JSON.stringify(both.warnings));
+  assert.deepEqual(both.i2c.map((d) => d.address).sort(), ["0x3C", "0x6A", "0x6B"]);
+  assert.ok(both.warnings.some((w) => w.level === "info" && /주소가 모두 달라 함께 써도 돼요/.test(w.text)));
+  const sh = buildSensorGuide({ sensor: "sh1106" }).plan;
+  const dup = renderWiring(
+    { title: "t", modules: [...oled.modules, ...sh.modules.map((m) => ({ ...m, id: "sh" }))], connections: [...oled.connections, ...sh.connections.map((c) => ({ ...c, module: "sh" }))] },
+    pinmap(),
+    resolvePin,
+    profileOf,
+  );
+  assert.ok(dup.warnings.some((w) => w.level === "error" && /둘 다 0x3C/.test(w.text)));
+});
+
+test("공식 문서와 다른 항목 표(discrepancies.json)에 근거·검증 날짜가 있다", async () => {
+  const { discrepancies } = await import("../dist/core/knowledge.js");
+  const d = discrepancies();
+  for (const id of ["led-polarity", "tinyusb-include", "vbat-pin", "imu-address"]) {
+    const it = d.items.find((x) => x.id === id);
+    assert.ok(it, id);
+    assert.ok(it.evidence.length && /^\d{4}-\d{2}-\d{2}$/.test(it.verified.date), id);
+  }
 });
 
 test("카탈로그: qwiic=true 모듈은 모두 I2C이고 3.3V에서 동작", () => {

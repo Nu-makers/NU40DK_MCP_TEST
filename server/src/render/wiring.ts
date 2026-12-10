@@ -65,6 +65,35 @@ export interface UnknownRef {
   board_pin: string | number;
 }
 
+/** 카탈로그에서 가져온 모듈 정보 (render_wiring 도구가 넘김) */
+export interface ModuleProfile {
+  /** 모듈 핀 → 카탈로그 역할 (vcc, gnd, sda, scl, analog, other, nc, signal …) */
+  roles?: Record<string, string>;
+  i2cAddresses?: string[];
+  addressSelect?: { pin: string; high: string; low: string; default: string; alt?: string };
+  /** Qwiic 전원이 들어가는 모듈 핀 (예: NU-IMU '3.3V') */
+  qwiicPowerPin?: string;
+}
+export type ModuleLookup = (m: WiringPlan["modules"][number]) => ModuleProfile | undefined;
+
+/** 배선 검사에 쓰는 핀 역할 */
+export type PinKind = "power" | "gnd" | "sda" | "scl" | "analog" | "signal" | "other" | "nc";
+export interface ResolvedRole {
+  kind: PinKind;
+  /** 어디서 정했나: 계획(roles) / 카탈로그 / 핀 이름 추측 */
+  source: "plan" | "catalog" | "name";
+  /** 이름만으로는 확실하지 않음 (예: 'G' = GND? 초록?) */
+  ambiguous?: boolean;
+}
+
+export interface I2cDevice {
+  label: string;
+  address?: string;
+  /** 주소를 정한 근거 (예: 'SDO → 3V3', '카탈로그 기본값', '보드 장치') */
+  how: string;
+  onboard?: boolean;
+}
+
 export interface WiringResult {
   /** 그림만 (HTML 삽입용, 제목·표 제외) */
   diagramSvg: string;
@@ -76,6 +105,8 @@ export interface WiringResult {
   height: number;
   steps: WireStep[];
   warnings: WiringWarning[];
+  /** I2C 버스에 있는 장치와 주소 (보드 장치 포함) */
+  i2c: I2cDevice[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -169,6 +200,46 @@ const isPowerName = (s: string) =>
 const isBoardToModule = (s: string) => /^(TRIG|TRIGGER|PWM|SERVO|IN\d*|EN[AB]?|CTRL|RX|RXD|DI|DIN|SDI|MOSI|SCK|SCLK|CLK|CS|SS|CE|DC|RS|RST|RES|RESET|LAT|LATCH|STB|STEP|DIR)$/.test(T(s));
 const isAnalogName = (s: string) => /^(A|AO|A0|AOUT|ANALOG|AIN|ANA|OUTA|AN|AOUT0)$/.test(T(s)) || /ANALOG|아날로그/.test(T(s));
 
+/** 카탈로그·계획의 역할 이름 → 검사용 역할 */
+function kindOf(role: string | undefined): PinKind | undefined {
+  if (!role) return undefined;
+  const r = role.trim().toLowerCase();
+  if (r === "vcc" || r === "power" || r === "vin") return "power";
+  if (r === "gnd" || r === "ground") return "gnd";
+  if (r === "sda" || r === "scl" || r === "analog" || r === "other" || r === "nc") return r;
+  return "signal";
+}
+
+/** 모듈 핀 역할: ① 계획의 roles ② 카탈로그 ③ 핀 이름 추측 (짧은 이름은 '확실하지 않음' 표시) */
+export function resolveModulePinRole(pinName: string, modulePins: string[], planRoles?: Record<string, string>, profile?: ModuleProfile): ResolvedRole {
+  const find = (map?: Record<string, string>) => {
+    if (!map) return undefined;
+    const k = Object.keys(map).find((x) => T(x) === T(pinName));
+    return k === undefined ? undefined : kindOf(map[k]);
+  };
+  const fromPlan = find(planRoles);
+  if (fromPlan) return { kind: fromPlan, source: "plan" };
+  if (profile?.qwiicPowerPin && T(profile.qwiicPowerPin) === T(pinName) && !find(profile.roles)?.match(/power|gnd/)) {
+    // Qwiic 전원(3.3V)이 들어가는 핀: 카탈로그에선 '헤더로는 연결 안 함'이지만 Qwiic으로는 전원
+    return { kind: "power", source: "catalog" };
+  }
+  const fromCat = find(profile?.roles);
+  if (fromCat) return { kind: fromCat, source: "catalog" };
+  const n = T(pinName);
+  const has = (x: string) => modulePins.some((p) => T(p) === x);
+  if (n === "G") {
+    // R·G·B가 함께 있으면 'G'는 초록 LED 신호 (RGB LED 모듈)
+    if (has("R") && has("B")) return { kind: "signal", source: "name" };
+    return { kind: "gnd", source: "name", ambiguous: true };
+  }
+  if (/^(SDA|SDI2C)$/.test(n)) return { kind: "sda", source: "name" };
+  if (/^(SCL|SCLI2C)$/.test(n)) return { kind: "scl", source: "name" };
+  if (isGroundName(pinName)) return { kind: "gnd", source: "name" };
+  if (isPowerName(pinName)) return { kind: "power", source: "name", ambiguous: n === "V" };
+  if (isAnalogName(pinName)) return { kind: "analog", source: "name" };
+  return { kind: "signal", source: "name" };
+}
+
 /* ------------------------------------------------------------------ */
 /* 연결 해석                                                           */
 /* ------------------------------------------------------------------ */
@@ -178,6 +249,10 @@ interface ModuleInfo {
   label: string;
   pins: string[];
   color: string;
+  planRoles?: Record<string, string>;
+  profile?: ModuleProfile;
+  /** 계획에 적은 실제 I2C 주소 (예: SB1 납땜) */
+  i2cAddress?: string;
   side: Frame;
   // 배치 결과 (y)
   top: number;
@@ -273,6 +348,9 @@ function pinRef(p: BoardPin): string {
 /* 메인                                                                */
 /* ------------------------------------------------------------------ */
 
+/** 모든 배선도에 붙는 안내: 핀 순서는 제품마다 다르고, 이 그림·검사는 '계획'을 본 것 */
+export const STATIC_NOTE = "모듈 핀 순서는 제품마다 달라요 — 그림 위치가 아니라 모듈에 인쇄된 이름을 보고 꽂으세요 · 이 검사는 계획만 본 것이라 실제 꽂은 선은 눈(사진)으로 확인하세요";
+
 const EDGE = 24; // 핀 중심 → 보드 가장자리
 const LANE_GAP = 15;
 const ROW = 28;
@@ -281,7 +359,7 @@ const PAD_B = 10;
 const MOD_GAP = 26;
 const FRAMES: Frame[] = ["left", "right"];
 
-export function renderWiring(plan: WiringPlan, pm: PinmapFile, resolve: ResolveFn): WiringResult {
+export function renderWiring(plan: WiringPlan, pm: PinmapFile, resolve: ResolveFn, lookup?: ModuleLookup): WiringResult {
   const G = boardGeometry(pm);
   const warnings: WiringWarning[] = [];
 
@@ -295,7 +373,16 @@ export function renderWiring(plan: WiringPlan, pm: PinmapFile, resolve: ResolveF
     modById.set(id, mi);
     return mi;
   };
-  for (const m of plan.modules) newModule(m.id, m.label, [...m.pins], m.color);
+  for (const m of plan.modules) {
+    const mi = newModule(m.id, m.label, [...m.pins], m.color);
+    mi.planRoles = m.roles;
+    mi.i2cAddress = m.i2c_address;
+    try {
+      mi.profile = lookup?.(m);
+    } catch {
+      mi.profile = undefined;
+    }
+  }
   for (const c of plan.connections) {
     if (!modById.has(c.module)) {
       newModule(c.module, c.module, [], undefined);
@@ -671,6 +758,7 @@ export function renderWiring(plan: WiringPlan, pm: PinmapFile, resolve: ResolveF
 
   /* ---------- 경고 ---------- */
   warnings.push(...computeWarnings(pm, wires, G, modules));
+  const i2c = i2cCheck(pm, wires, modules, warnings);
   const rank = { error: 0, warn: 1, info: 2 } as const;
   warnings.sort((a, b) => rank[a.level] - rank[b.level]);
 
@@ -788,7 +876,7 @@ export function renderWiring(plan: WiringPlan, pm: PinmapFile, resolve: ResolveF
   });
 
   const full = composeFull(plan, pm, body, dW, dH, steps, warnings);
-  return { diagramSvg, diagramWidth: dW, diagramHeight: dH, fullSvg: full.svg, width: full.width, height: full.height, steps, warnings };
+  return { diagramSvg, diagramWidth: dW, diagramHeight: dH, fullSvg: full.svg, width: full.width, height: full.height, steps, warnings, i2c };
 }
 
 /* ------------------------------------------------------------------ */
@@ -904,10 +992,13 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
   const isGpio = (p: BoardPin) => !p.functions.includes("POWER") && !p.functions.includes("GND");
   const isHighV = (p: BoardPin) => p.functions.includes("POWER") && ((p.voltage_max ?? 0) > 3.6 || /VBUS|VIN|5V/i.test(p.name));
 
+  const roleOf = (w: Wire) => resolveModulePinRole(w.modulePin, w.mod.pins, w.mod.planRoles, w.mod.profile);
   for (const w of wires) {
     const p = w.pin;
     const tag = `[${w.step}] ${w.mod.label} ${w.modulePin} → ${pinRef(p)}`;
     const mp = w.modulePin;
+    const role = roleOf(w);
+    const guess = role.source === "name" ? " (핀 이름으로 추정한 역할 — 모듈에 인쇄된 표시를 확인하세요)" : "";
     // 사용 금지 핀
     if (p.status === "reserved") {
       const alt = suggestPins(pm, G, used, w.spot, isAnalogName(mp), 3);
@@ -917,7 +1008,7 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
       const alt = suggestPins(pm, G, used, w.spot, isAnalogName(mp), 2);
       out.push({ level: "warn", text: `${tag}: 이 핀에는 보드의 ${what}${josa(what, "이", "가")} 이미 연결되어 있어요. ${p.restrictions ?? ""}${alt ? ` 다른 장치는 ${alt}에 연결하세요.` : ""}` });
     } else if (p.status === "caution" && isGpio(p)) {
-      const i2cRole = (p.functions.includes("I2C_SDA") && /^SDA$/i.test(mp.trim())) || (p.functions.includes("I2C_SCL") && /^SCL$/i.test(mp.trim()));
+      const i2cRole = (p.functions.includes("I2C_SDA") && role.kind === "sda") || (p.functions.includes("I2C_SCL") && role.kind === "scl");
       const busPin = p.functions.some((f) => f === "I2C_SDA" || f === "I2C_SCL");
       if (i2cRole) {
         // I2C 모듈의 SDA/SCL을 26/27에 꽂는 것은 원래 용도 → 경고 없음
@@ -929,27 +1020,33 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
       }
     }
     // 아날로그
-    const wantsAnalog = isAnalogName(mp) || /아날로그|analog/i.test(w.note ?? "");
+    const wantsAnalog = role.kind === "analog" || /아날로그|analog/i.test(w.note ?? "");
     if (wantsAnalog && isGpio(p) && !p.functions.includes("ADC")) {
       const alt = suggestPins(pm, G, used, w.spot, true, 3);
       out.push({ level: "warn", text: `${tag}: 아날로그 신호인데 이 핀은 아날로그 입력(ADC)이 안 돼요. analogRead는 ${adcList} 에서만 됩니다.${alt ? ` 추천: ${alt}.` : ""}` });
     }
     // 전원/GND 뒤바뀜, 5V
-    if (isPowerName(mp) && !isGroundName(mp)) {
-      if (p.functions.includes("GND")) out.push({ level: "error", text: `${tag}: 모듈의 전원 핀(${mp})이 GND에 연결됐어요. 전원이 거꾸로예요! 3V3(모듈이 5V용이면 VBUS)에 연결하세요.` });
-      else if (isGpio(p)) out.push({ level: "error", text: `${tag}: 모듈의 전원 핀(${mp})을 신호 핀에 연결했어요. GPIO는 전원을 줄 수 없어요. 3V3에 연결하세요.` });
+    if (role.kind === "power") {
+      if (p.functions.includes("GND")) out.push({ level: "error", text: `${tag}: 모듈의 전원 핀(${mp})이 GND에 연결됐어요. 전원이 거꾸로예요! 3V3(모듈이 5V용이면 VBUS)에 연결하세요.${guess}` });
+      else if (isGpio(p)) out.push({ level: "error", text: `${tag}: 모듈의 전원 핀(${mp})을 신호 핀에 연결했어요. GPIO는 전원을 줄 수 없어요. 3V3에 연결하세요.${guess}` });
     }
-    if (isGroundName(mp)) {
-      if (p.functions.includes("POWER")) out.push({ level: "error", text: `${tag}: 모듈의 GND를 전원 핀에 연결했어요. 합선·고장 위험! 보드의 GND 핀에 연결하세요.` });
-      else if (isGpio(p)) out.push({ level: "warn", text: `${tag}: 모듈의 GND는 보드의 GND 핀에 연결해야 해요.` });
+    if (role.kind === "gnd") {
+      if (p.functions.includes("POWER")) out.push({ level: "error", text: `${tag}: 모듈의 GND를 전원 핀에 연결했어요. 합선·고장 위험! 보드의 GND 핀에 연결하세요.${guess}` });
+      else if (isGpio(p))
+        out.push(
+          role.ambiguous
+            ? { level: "warn", text: `${tag}: '${mp}' 핀을 GND로 추정했어요. GND라면 보드 GND에, 초록 LED 같은 신호 핀이라면 지금 연결(GPIO)이 맞아요 → 모듈에 인쇄된 표시를 확인하세요. 카탈로그 센서라면 sensor_guide로 다시 만든 배선을 쓰면 정확해요.` }
+            : { level: "warn", text: `${tag}: 모듈의 GND는 보드의 GND 핀에 연결해야 해요.${guess}` },
+        );
     }
-    if (isHighV(p) && !isPowerName(mp) && !isGroundName(mp)) {
+    if (role.kind === "nc") out.push({ level: "warn", text: `${tag}: 이 핀은 카탈로그에서 '연결하지 않음'으로 되어 있어요. 꼭 필요한 연결인지 확인하세요.` });
+    if (isHighV(p) && role.kind !== "power" && role.kind !== "gnd") {
       out.push({ level: "error", text: `${tag}: ${p.name}(5V)가 모듈의 신호 핀으로 들어가요. 5V 전원 핀은 모듈의 VCC에만 연결하세요.` });
     }
     // I2C·UART 방향
-    if (/^SDA$/i.test(mp.trim()) && p.functions.includes("I2C_SCL")) out.push({ level: "warn", text: `${tag}: SDA와 SCL이 바뀌었어요. 모듈 SDA는 보드 SDA(${i2c?.sda ?? 26}번)에 연결하세요.` });
-    if (/^SCL$/i.test(mp.trim()) && p.functions.includes("I2C_SDA")) out.push({ level: "warn", text: `${tag}: SDA와 SCL이 바뀌었어요. 모듈 SCL은 보드 SCL(${i2c?.scl ?? 27}번)에 연결하세요.` });
-    if (/^(SDA|SCL)$/i.test(mp.trim()) && isGpio(p) && !p.functions.includes("I2C_SDA") && !p.functions.includes("I2C_SCL") && i2c) {
+    if (role.kind === "sda" && p.functions.includes("I2C_SCL")) out.push({ level: "warn", text: `${tag}: SDA와 SCL이 바뀌었어요. 모듈 SDA는 보드 SDA(${i2c?.sda ?? 26}번)에 연결하세요.` });
+    if (role.kind === "scl" && p.functions.includes("I2C_SDA")) out.push({ level: "warn", text: `${tag}: SDA와 SCL이 바뀌었어요. 모듈 SCL은 보드 SCL(${i2c?.scl ?? 27}번)에 연결하세요.` });
+    if ((role.kind === "sda" || role.kind === "scl") && isGpio(p) && !p.functions.includes("I2C_SDA") && !p.functions.includes("I2C_SCL") && i2c) {
       // Uno 습관(A4=SDA, A5=SCL)은 학생이 가장 자주 하는 실수 → check_wiring과 같은 기준으로 ⛔
       if (p.analog === "A4" || p.analog === "A5")
         out.push({ level: "error", text: `${tag}: Arduino Uno에서는 ${p.analog}가 I2C 핀이지만 NU40DK는 아니에요. 이대로면 센서를 찾지 못해요 → SDA는 ${i2c.sda}번, SCL은 ${i2c.scl}번(또는 Qwiic 커넥터)에 연결하세요.` });
@@ -964,7 +1061,7 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
     const ws = wires.filter((w) => w.mod === m);
     if (!ws.length) continue;
     if (!ws.some((w) => w.pin.functions.includes("GND"))) out.push({ level: "warn", text: `${m.label}: GND 연결이 없어요. 모든 모듈은 GND를 보드 GND와 연결해야 동작해요.` });
-    const hv = ws.find((w) => isHighV(w.pin) && isPowerName(w.modulePin));
+    const hv = ws.find((w) => isHighV(w.pin) && roleOf(w).kind === "power");
     // 보드가 모듈로 보내는 신호(Trig, PWM, CS, MOSI …)는 3.3V라 안전. 모듈이 보드로 보내는 신호만 문제
     const sig = ws.filter((w) => isGpio(w.pin) && !isBoardToModule(w.modulePin));
     if (hv && sig.length) {
@@ -986,8 +1083,8 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
     if (ws.length < 2) continue;
     const p = ws[0].pin;
     const busOk =
-      (p.functions.includes("I2C_SDA") && ws.every((w) => /^SDA$/i.test(w.modulePin.trim()))) ||
-      (p.functions.includes("I2C_SCL") && ws.every((w) => /^SCL$/i.test(w.modulePin.trim()))) ||
+      (p.functions.includes("I2C_SDA") && ws.every((w) => roleOf(w).kind === "sda")) ||
+      (p.functions.includes("I2C_SCL") && ws.every((w) => roleOf(w).kind === "scl")) ||
       (p.functions.some((f) => f === "SPI_MOSI" || f === "SPI_MISO" || f === "SPI_SCK") && ws.every((w) => /^(MOSI|MISO|SCK|SCLK|CLK|DIN|SDI|SDO|DO|DI)$/i.test(w.modulePin.trim())));
     const list = ws.map((w) => `${w.step}번(${w.mod.label} ${w.modulePin})`).join(", ");
     if (busOk) out.push({ level: "info", text: `${pinRef(p)} 핀을 여러 모듈이 함께 써요 (${list}). 버스라서 괜찮아요. 핀 하나에 선을 여러 개 꽂기 어려우면 브레드보드에서 나누세요.` });
@@ -1013,8 +1110,90 @@ function computeWarnings(pm: PinmapFile, wires: Wire[], G: BoardGeom, modules: M
   return out;
 }
 
+const hexAddr = (s?: string) => {
+  if (!s) return undefined;
+  const m = /^\s*0x([0-9a-f]{1,2})\s*$/i.exec(s);
+  return m ? `0x${m[1].toUpperCase().padStart(2, "0")}` : undefined;
+};
+
+/**
+ * I2C 주소 검사: 버스(26/27·Qwiic)에 연결된 모듈의 실제 주소를 정하고(주소 선택 핀 배선 > 계획에 적은 주소 > 카탈로그 기본값)
+ * 보드 장치(충전 IC 0x6A)·다른 모듈과 겹치는지 본다. 결과는 warnings에 더하고, 장치 목록을 돌려준다.
+ */
+function i2cCheck(pm: PinmapFile, wires: Wire[], modules: ModuleInfo[], out: WiringWarning[]): I2cDevice[] {
+  const bus = pm.buses?.i2c?.[0];
+  if (!bus) return [];
+  const onBus = (w: Wire) => w.pin.functions.includes("I2C_SDA") || w.pin.functions.includes("I2C_SCL") || w.viaQwiic;
+  const roleOf = (w: Wire) => resolveModulePinRole(w.modulePin, w.mod.pins, w.mod.planRoles, w.mod.profile);
+  const devs: I2cDevice[] = (bus.devices ?? []).map((d) => ({ label: `보드 ${d.name}`, address: hexAddr(d.address), how: "보드에 늘 연결됨", onboard: true }));
+  const found: (I2cDevice & { mod: ModuleInfo })[] = [];
+  for (const m of modules) {
+    const ws = wires.filter((w) => w.mod === m);
+    if (!ws.some((w) => onBus(w) && (roleOf(w).kind === "sda" || roleOf(w).kind === "scl"))) continue;
+    const sel = m.profile?.addressSelect;
+    let address: string | undefined;
+    let how = "";
+    if (m.i2cAddress && hexAddr(m.i2cAddress)) {
+      address = hexAddr(m.i2cAddress);
+      how = "계획에 적은 주소";
+    } else if (sel) {
+      const sw = ws.find((w) => T(w.modulePin) === T(sel.pin));
+      if (sw && sw.pin.functions.includes("POWER") && !isHighVolt(sw.pin)) {
+        address = hexAddr(sel.high);
+        how = `${sel.pin} → ${sw.pin.name}`;
+      } else if (sw && sw.pin.functions.includes("GND")) {
+        address = hexAddr(sel.low);
+        how = `${sel.pin} → GND`;
+      } else {
+        address = hexAddr(sel.default);
+        how = `${sel.pin} 연결 안 함 (기본값)`;
+      }
+    } else if (m.profile?.i2cAddresses?.length) {
+      address = hexAddr(m.profile.i2cAddresses[0]);
+      how = "카탈로그 기본값";
+    } else how = "모름";
+    found.push({ label: m.label, address, how, mod: m });
+  }
+  if (!found.length) return [];
+  let problems = 0;
+  for (const d of found) {
+    const sel = d.mod.profile?.addressSelect;
+    const clash = devs.find((x) => x.address && x.address === d.address);
+    if (clash) {
+      problems++;
+      const fix = sel
+        ? `${sel.pin}${josa(sel.pin, "을", "를")} 3V3에 연결해 ${hexAddr(sel.high)}로 바꾸세요${sel.alt ? ` (또는 ${sel.alt})` : ""}. 그 다음 코드도 ${hexAddr(sel.high)}로 여세요 — 코드의 주소만 바꾸면 모듈 주소는 그대로예요.`
+        : "모듈의 주소 점퍼(SA0/SDO/ADDR)로 다른 주소로 바꾸고, 코드의 주소도 같이 바꾸세요.";
+      out.push({ level: "error", text: `${d.label}: I2C 주소 ${d.address}(${d.how})가 ${clash.label}(${clash.address})와 겹쳐요. 이대로면 센서 대신 ${clash.label}와 통신하거나 값이 틀려요 → ${fix}` });
+    }
+  }
+  for (let i = 0; i < found.length; i++)
+    for (let j = i + 1; j < found.length; j++) {
+      const a = found[i];
+      const b = found[j];
+      if (!a.address || a.address !== b.address) continue;
+      problems++;
+      const alt = (x: typeof a) => (x.mod.profile?.i2cAddresses ?? []).map(hexAddr).filter((v) => v && v !== x.address);
+      const alts = [...alt(a).map((v) => `${a.label} ${v}`), ...alt(b).map((v) => `${b.label} ${v}`)];
+      out.push({ level: "error", text: `${a.label}와 ${b.label}의 I2C 주소가 둘 다 ${a.address}예요. 한 버스에서 같은 주소는 쓸 수 없어요 → ${alts.length ? `주소 점퍼로 바꿀 수 있어요: ${alts.join(", ")}` : "주소를 바꿀 수 없는 모듈이면 둘 중 하나만 쓰세요"}.` });
+    }
+  const unknown = found.filter((d) => !d.address);
+  if (unknown.length) out.push({ level: "info", text: `I2C 주소를 모르는 모듈: ${unknown.map((d) => d.label).join(", ")} → 예제 i2c_scanner를 올려 실제 주소를 확인하세요 (0x6A는 보드 충전 IC).` });
+  const all = [...found.map(({ mod: _m, ...d }) => d), ...devs];
+  if (!problems)
+    out.push({
+      level: "info",
+      text: `I2C 버스(SDA ${bus.sda}번·SCL ${bus.scl}번${bus.qwiic ? "·Qwiic" : ""}) 공유: ${all.map((d) => `${d.label} ${d.address ?? "?"}${d.onboard ? "" : ` (${d.how})`}`).join(" · ")}${unknown.length ? "" : " — 주소가 모두 달라 함께 써도 돼요. 코드에서도 같은 주소로 여세요."}`,
+    });
+  return all;
+}
+
+function isHighVolt(p: BoardPin): boolean {
+  return p.functions.includes("POWER") && ((p.voltage_max ?? 0) > 3.6 || /VBUS|VIN|5V/i.test(p.name));
+}
+
 /** 받침에 따라 조사 고르기 (이/가, 은/는 …). 숫자는 한국어 읽기 기준 */
-function josa(word: string, withFinal: string, withoutFinal: string): string {
+export function josa(word: string, withFinal: string, withoutFinal: string): string {
   const ch = [...word.trim()].pop() ?? "";
   const c = ch.codePointAt(0) ?? 0;
   if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? withFinal : withoutFinal;
@@ -1152,6 +1331,7 @@ function composeFull(plan: WiringPlan, pm: PinmapFile, diagramBody: string, dW: 
     y += 8;
   }
   parts.push(svgText(M, y + 4, `${pm.board} 핀맵 v${pm.version} 기준 · GPIO는 3.3V 전용`, { size: 12, fill: "#64748b" }));
-  const height = Math.ceil(y + 24);
+  parts.push(svgText(M, y + 24, STATIC_NOTE, { size: 12, fill: "#64748b" }));
+  const height = Math.ceil(y + 44);
   return { svg: svgDoc(width, height, parts.join("\n"), title), width, height };
 }

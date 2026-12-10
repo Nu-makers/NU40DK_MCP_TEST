@@ -37,7 +37,7 @@
 | `dks__nu-40-dk.md` | "NU-40 DK V1과 V2는 핀 배치·연결이 같다" | 헤더·Qwiic·SWD는 같지만 **배터리 커넥터(J2) 극성이 반대**다. V2: 1번 = `+`, V1: 1번 = `−`. 꽂기 전에 실크의 `+`/`−`를 확인 (`board/power.md`) |
 | `dks__nu-40-dk.md` 핀 그림(Pinmap.png) | 헤더에 `P0.00`, `P0.01` 표기 | 이 두 헤더 패드는 MCU와 **연결되어 있지 않다**(32 kHz 크리스털 전용). LED 그림 표기 LED0~LED3 = 코드 `PIN_LED1`~`PIN_LED4` |
 | `dks__nu-40-dk.md` 핀 그림 | `VIN`, `3V3` | 보드 실크는 `VEXT`, `VMOD`(같은 핀). VIN 5~12 V, 3V3 센서 합계 300 mA 미만 |
-| `devices__nu-imu.md` | I2C 주소 `0x6A`(기본값) | NU40DK I2C 버스에는 충전 IC BQ25186이 항상 `0x6A`로 있다 → NU-IMU는 반드시 **`0x6B`**로 바꿔 쓴다 |
+| `devices__nu-imu.md` | I2C 주소 `0x6A`(기본값) | NU40DK I2C 버스에는 충전 IC BQ25186이 항상 `0x6A`로 있다 → NU-IMU는 반드시 **`0x6B`**로 바꿔 쓴다 (SDO → 3V3 선 또는 SB1 납땜, 매뉴얼 KR v1.0 §6) |
 | `modules__nu-40.md`, `module-comparison.md` | Supply/Operating voltage 1.7 V ~ 5.5 V | 칩 전원(VDDH) 범위일 뿐이다. NU40DK의 **GPIO는 3.3 V 전용**이며 5 V를 넣으면 안 된다 |
 | `downloads__nu-40-dk.md`, `downloads-1__nu-40-dk.md` | 부트로더 = `github.com/chcbaram/Adafruit_nRF52_Bootloader` | 그 저장소의 NU40 보드는 PID `0x00B4`인데, 코어 1.0.2에 든 부트로더는 `Board-ID: NU40DK-v2`, PID `0x00AC`다. 복구는 설치된 코어의 hex를 쓴다 (`firmware/bootloader/README.md`) |
 | `orbital__arduino-ide.md`, `dks__nu-40-dk.md` 설치 안내 | 스케치 작성 규칙 언급 없음 | 모든 스케치 맨 위에 `#include <Adafruit_TinyUSB.h>` 필수. 보드 LED는 LOW = 켜짐, 버튼은 `INPUT_PULLUP`(누르면 LOW), `A0`은 배터리 측정 전용 |

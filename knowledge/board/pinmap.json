@@ -1342,7 +1342,8 @@
         "scl": 27,
         "wire": "Wire",
         "qwiic": true,
-        "notes": "Qwiic(J3)과 같은 버스. 보드에 4.7kΩ 풀업 2쌍(합성 약 2.35kΩ)과 충전 IC BQ25186(주소 0x6A)이 항상 연결됨. 0x6A 주소 센서와 충돌."
+        "notes": "Qwiic(J3)과 같은 버스. 보드에 4.7kΩ 풀업 2쌍(합성 약 2.35kΩ)과 충전 IC BQ25186(주소 0x6A)이 항상 연결됨. 0x6A 주소 센서와 충돌.",
+        "devices": [{ "address": "0x6A", "name": "충전 IC BQ25186" }]
       }
     ],
     "spi": [

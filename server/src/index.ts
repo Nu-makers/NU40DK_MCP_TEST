@@ -20,13 +20,23 @@ import { registerConnectTools } from "./tools/connect/index.js";
 import { registerResources } from "./resources/index.js";
 import { registerPrompts } from "./prompts/index.js";
 
-export const SERVER_VERSION = "0.1.0";
+import { recordClientCall, SERVER_VERSION } from "./core/client-log.js";
+
+export { SERVER_VERSION };
 
 export function createServer(): McpServer {
   const server = new McpServer(
     { name: "nu40", title: "NU40DK 코딩 도우미", version: SERVER_VERSION },
     { instructions: INSTRUCTIONS, capabilities: { logging: {} } },
   );
+  // 도구가 실제로 호출되면 AI 앱 이름(clientInfo)을 기록한다 → "설정 등록"과 "실제 호출 성공"을 구분하는 증거
+  const register = server.registerTool.bind(server) as (...a: any[]) => any;
+  (server as any).registerTool = (name: string, config: unknown, cb: (...a: any[]) => any) =>
+    register(name, config, async (...args: any[]) => {
+      const r = await cb(...args);
+      recordClientCall(server.server.getClientVersion(), name, !!r?.isError);
+      return r;
+    });
   const GROUPS: ((s: McpServer) => void)[] = [
     registerSetupTools,
     registerBoardTools,

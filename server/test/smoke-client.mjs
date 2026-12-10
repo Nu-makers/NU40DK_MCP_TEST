@@ -95,6 +95,7 @@ async function main() {
 
   const client = new Client({ name: "nu40-smoke", version: "1.0.0" });
   let code = 0;
+  let doctorResult;
   try {
     await withTimeout(client.connect(transport), 30_000, "서버 연결");
   } catch (e) {
@@ -163,10 +164,28 @@ async function main() {
           .map((c) => c.text)
           .join("\n")
           .trim();
-        const lines = text.split(/\r?\n/);
-        const shown = quiet ? lines.slice(0, 8) : lines.slice(0, 40);
-        for (const l of shown) out(`   ${l}`);
-        if (lines.length > shown.length) out(`   … (${lines.length - shown.length}줄 생략)`);
+        const sc = res.structuredContent;
+        if (sc && Array.isArray(sc.checks)) {
+          // 구조화된 결과: 영역별 결론 + ❌·⚠️는 하나도 빼지 않고 출력 (quiet여도)
+          const sw = sc.software;
+          const board = {
+            connected: `✅ 연결됨 (${sc.hardware.ports.join(", ")})`,
+            "not-connected": "⚠️ 미연결 (수업 전에 USB-C로 연결)",
+            multiple: `⚠️ 여러 개 (${sc.hardware.ports.join(", ")})`,
+            unknown: "⚠️ 확인 못 함",
+          }[sc.hardware.board];
+          out(`   소프트웨어: ${sw.status === "ok" ? "✅ 준비됨" : sw.status === "warn" ? "⚠️ 확인 필요" : "❌ 고칠 것 있음"}`);
+          out(`   서버 실행·도구 호출: ✅ 정상 (${sc.connection.client?.name ?? "?"})`);
+          out(`   보드: ${board}`);
+          out("   센서·배선: 확인 안 함 (설치 점검 범위 밖)");
+          for (const c of sc.checks.filter((x) => x.status === "fail" || x.status === "warn")) out(`   ${c.status === "fail" ? "❌" : "⚠️"} ${c.item}: ${c.value} → ${c.fix}`);
+          doctorResult = sc;
+          if (!quiet) for (const l of text.split(/\r?\n/).slice(0, 60)) out(`   | ${l}`);
+        } else {
+          const lines = text.split(/\r?\n/);
+          for (const l of lines.slice(0, 60)) out(`   ${l}`);
+          if (lines.length > 60) out(`   … (${lines.length - 60}줄 생략)`);
+        }
         if (res.isError) warn("doctor가 문제를 보고했습니다 (위 내용을 확인하세요)");
       } catch (e) {
         warn(`doctor 실행 실패: ${e?.message ?? e}`);
@@ -178,7 +197,10 @@ async function main() {
       bad("--strict: 예정된 도구/프롬프트가 빠져 있습니다");
       code = 2;
     } else {
-      ok("MCP 연결 점검 통과 - AI 도구에서 nu40 서버를 사용할 수 있습니다");
+      ok("서버 실행·도구 호출 점검 통과 (설치 프로그램의 시험 클라이언트로 확인)");
+      if (doctorResult?.software?.status === "fail") warn("소프트웨어 문제(❌)가 남아 있습니다 - 위 목록을 먼저 고치세요");
+      out("   AI 앱 연결은 아직 확인 전입니다: AI 앱을 완전히 종료했다가 다시 켠 뒤 \"nu40 doctor 실행해줘\"라고 하면");
+      out("   그 앱에서 실제 호출이 되는지 확인됩니다 (doctor 결과의 '2. AI 앱 연결').");
     }
   } catch (e) {
     bad(`목록 조회 실패: ${e?.message ?? e}`);

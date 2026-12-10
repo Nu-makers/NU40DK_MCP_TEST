@@ -84,10 +84,18 @@
   "verified": {
     "compile": true,
     "hardware": false,
+    "compile_method": "예제 ds18b20",
+    "compile_date": "2026-12-04",
+    "core": "nucode:nrf52 1.0.2",
+    "fqbn": "nucode:nrf52:nu40dk",
+    "hardware_date": null,
     "note": "컴파일(예제 ds18b20 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
   },
   "source": [
     "Keyes/KY 37종 센서 키트 매뉴얼 (Arduino Uno 5V 기준)",
     "NU40DK 핀맵: knowledge/board/pinmap.json"
+  ],
+  "boards": [
+    "NU40DK V2 (NU40-DK-Basic-V2, 핀맵 v2026.12.04)"
   ]
 }

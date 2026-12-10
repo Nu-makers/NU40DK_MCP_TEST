@@ -217,7 +217,7 @@
       "purpose": "LSM6DS3TR-C (NU-IMU) 등 LSM6DS 계열 IMU",
       "include": "Adafruit_LSM6DS3TRC.h",
       "verified_compile": true,
-      "notes": "NU-IMU 는 Adafruit_LSM6DS3TRC 클래스 사용. NU40DK 에서는 주소 0x6B 로 설정해서 씀(기본 0x6A 는 보드 충전 IC BQ25186 과 충돌). [컴파일: 예제 imu 통과]",
+      "notes": "NU-IMU 는 Adafruit_LSM6DS3TRC 클래스 사용. NU40DK 에서는 SDO 핀을 3V3에 연결(또는 SB1 납땜)해 주소 0x6B 로 설정하고 begin_I2C(0x6B) 로 씀(기본 0x6A 는 보드 충전 IC BQ25186 과 충돌, 인자 없는 begin_I2C() 도 0x6A). [컴파일: 예제 imu 통과]",
       "bundled": false
     },
     {

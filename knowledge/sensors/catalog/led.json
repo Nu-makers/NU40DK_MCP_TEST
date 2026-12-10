@@ -64,10 +64,18 @@
   "verified": {
     "compile": true,
     "hardware": false,
+    "compile_method": "snippet 통과, 예제 pwm_fade",
+    "compile_date": "2026-12-04",
+    "core": "nucode:nrf52 1.0.2",
+    "fqbn": "nucode:nrf52:nu40dk",
+    "hardware_date": null,
     "note": "컴파일(snippet 통과, 예제 pwm_fade 통과) - nucode:nrf52 1.0.2, FQBN nucode:nrf52:nu40dk, 2026-12-04. 실배선 동작은 아직 확인하지 않았습니다."
   },
   "source": [
     "NU40DK 핀맵: knowledge/board/pinmap.json",
     "제조사 데이터시트 및 라이브러리 문서"
+  ],
+  "boards": [
+    "NU40DK V2 (NU40-DK-Basic-V2, 핀맵 v2026.12.04)"
   ]
 }

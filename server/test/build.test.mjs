@@ -255,3 +255,20 @@ test("arduino-cli 환경변수: TMP가 없어도 채워 넣는다 (MCP 클라이
   const env3 = cliEnv({ PATH: "x", Tmp: "C:\A" });
   assert.equal(Object.keys(env3).filter((k) => k.toUpperCase() === "TMP").length, 1, "대소문자만 다른 같은 이름을 또 만들지 않음");
 });
+
+test("I2C 주소: 코드가 0x6A(보드 충전 IC)로 센서를 열면 오류, NU-IMU 0x6B는 하드웨어 설정 안내", () => {
+  const imu = (open, extra = "") => `#include <Adafruit_TinyUSB.h>\n#include <Wire.h>\n#include <Adafruit_LSM6DS3TRC.h>\n${extra}Adafruit_LSM6DS3TRC imu;\nvoid setup(){ imu.${open}; }\nvoid loop(){}`;
+  for (const open of ["begin_I2C(0x6A)", "begin_I2C()", "begin_I2C(IMU_ADDR)"]) {
+    const r = analyzeWiring(imu(open, open.includes("IMU_ADDR") ? "#define IMU_ADDR 0x6A\n" : ""));
+    assert.ok(r.notes.some((n) => n.level === "error" && /0x6A.*SDO 핀을 3V3에 연결/.test(n.message)), open);
+    assert.equal(r.pass, false, open);
+  }
+  const ok = analyzeWiring(imu("begin_I2C(0x6B)"));
+  assert.equal(ok.pass, true);
+  assert.ok(ok.notes.some((n) => n.level === "info" && /SDO 핀이 3V3에 연결/.test(n.message)));
+  // WHO_AM_I 값 비교(0x6A)나 충전 IC를 직접 다루는 코드는 오류가 아니다
+  assert.equal(analyzeWiring(`#include <Wire.h>\nvoid setup(){ Wire.begin(); uint8_t who = 0; if (who == 0x6A) {} }\nvoid loop(){}`).pass, true);
+  assert.equal(analyzeWiring(`#include <Wire.h>\n#define BQ25186_ADDR 0x6A\nvoid setup(){ Wire.begin(); Wire.beginTransmission(BQ25186_ADDR); }\nvoid loop(){}`).pass, true);
+  // 보고서는 정적 검사임을 밝힌다
+  assert.match(formatWiringReport(ok), /정적 검사/);
+});

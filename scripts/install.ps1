@@ -2,13 +2,19 @@
   NU40 MCP 설치 스크립트 (Windows, 관리자 권한 불필요)
 
   하는 일
-    1. Node.js 20 이상 찾기 → 없으면 공식 LTS zip 내려받기(SHA256 확인) → %LOCALAPPDATA%\Programs\nodejs
-    2. arduino-cli 찾기 (Arduino IDE 2.x 내장본 / PATH) → 없으면 공식 zip → %LOCALAPPDATA%\Programs\arduino-cli
-    3. 누코드 보드 주소 등록(기존 주소 유지) → 인덱스 갱신 → 보드 패키지 nucode:nrf52 설치(이미 있으면 건너뜀)
-    4. server 폴더에서 npm ci + npm run build
-    5. <문서>\NU40-Projects 폴더 만들기
-    6. AI 도구에 nu40 서버 등록 (scripts\register-clients.mjs)
-    7. 연결 점검 (server\test\smoke-client.mjs) 후 체크리스트 출력
+    1. Node.js 20 이상 + npm 찾기 (npm이 실제로 실행되는 설치본만 사용 - AI 앱에 들어 있는 npm 없는 Node는 건너뜀)
+       → 없으면 공식 zip(검증된 버전, SHA256 확인) → %LOCALAPPDATA%\Programs\nodejs
+    2. arduino-cli 찾기 (Arduino IDE 2.x 내장본 / PATH) → 없으면 공식 zip(검증된 버전) → %LOCALAPPDATA%\Programs\arduino-cli
+    3. 누코드 보드 주소 등록(기존 주소 유지) → 인덱스 갱신 → 보드 패키지 nucode:nrf52(검증된 버전) 설치(이미 있으면 건너뜀)
+    4. server 폴더에서 npm ci + npm run build (npm은 'node npm-cli.js'로 실행)
+    5. <문서>\NU40-Projects 폴더 만들기 (이미 있으면 그대로)
+    6. AI 도구 설정에 nu40 서버 등록 (scripts\register-clients.mjs) - '등록'일 뿐, 실제 연결은 앱 재시작 후 doctor로 확인
+    7. 서버 실행·도구 호출 점검 (server\test\smoke-client.mjs) 후 영역별 결과 출력
+
+  검증된 버전은 scripts\versions.json 에 있습니다. -Latest 를 주면 최신 버전을 받습니다.
+  다시 실행해도 안전합니다: 이미 된 단계는 건너뛰고, 설치 폴더에서 사용자가 고치거나 추가한 파일은
+  덮어쓰기 전에 <설치 폴더>.backup-<날짜시간> 에 백업합니다. 설치 기록: <설치 폴더>\.nu40-install.json
+  시험용 환경변수: NU40_NODE_HOME, NU40_CLI_HOME (Node·arduino-cli를 설치할 폴더), NU40_NODE (먼저 검사할 node.exe)
 
   사용법 (PowerShell)
     powershell -ExecutionPolicy Bypass -File scripts\install.ps1
@@ -29,6 +35,7 @@ param(
   [switch]$DryRun,             # 아무것도 바꾸지 않고 할 일만 출력
   [switch]$SkipCore,           # 보드 패키지 설치 건너뛰기
   [switch]$NoSmoke,            # 마지막 연결 점검 건너뛰기
+  [switch]$Latest,             # 검증된 버전 대신 최신 Node LTS·arduino-cli·보드 패키지 설치
   [string]$RepoZipUrl = "https://github.com/Nu-makers/NU40DK_MCP_TEST/archive/refs/heads/main.zip"
 )
 
@@ -42,13 +49,30 @@ $BoardUrl = "https://raw.githubusercontent.com/Nucode01/Adafruit_nRF52_Arduino/r
 $CoreId = "nucode:nrf52"
 # -Clients auto,chatgpt 처럼 따옴표 없이 쓰면 PowerShell이 배열로 바꿔 'auto chatgpt'가 된다 → 쉼표 목록으로 되돌린다
 if ($Clients) { $Clients = (($Clients -split '[\s,;]+') | Where-Object { $_ }) -join ',' }
-$NodeHome = Join-Path $env:LOCALAPPDATA "Programs\nodejs"
-$CliHome = Join-Path $env:LOCALAPPDATA "Programs\arduino-cli"
+$NodeHome = if ($env:NU40_NODE_HOME) { [IO.Path]::GetFullPath($env:NU40_NODE_HOME) } else { Join-Path $env:LOCALAPPDATA "Programs\nodejs" }
+$CliHome = if ($env:NU40_CLI_HOME) { [IO.Path]::GetFullPath($env:NU40_CLI_HOME) } else { Join-Path $env:LOCALAPPDATA "Programs\arduino-cli" }
 $DefaultInstallDir = Join-Path $env:LOCALAPPDATA "NU40-MCP"
 $Stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$StateName = ".nu40-install.json"
 $script:Results = New-Object System.Collections.ArrayList
 $script:StepNo = 0
+$script:BackupDir = $null
+$script:BackupCount = 0
 $TotalSteps = 7
+
+# 검증된 버전 (scripts\versions.json). install.ps1만 따로 받은 경우에는 기본값
+function Get-NuVersions {
+  $f = if ($PSScriptRoot) { Join-Path $PSScriptRoot "versions.json" } else { "" }
+  if ($f -and (Test-Path -LiteralPath $f)) {
+    try { return (Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json) } catch {}
+  }
+  return [pscustomobject]@{
+    node = [pscustomobject]@{ version = "26.14.0"; min_major = 20 }
+    arduino_cli = [pscustomobject]@{ version = "1.6.0" }
+    core = [pscustomobject]@{ version = "1.0.2" }
+  }
+}
+$Versions = Get-NuVersions
 
 # ------------------------------------------------------------------ 출력 도우미
 function Write-NuStep([string]$Msg) {
@@ -61,8 +85,9 @@ function Write-NuOk([string]$Msg) { Write-Host "  ✅ $Msg" -ForegroundColor Gre
 function Write-NuWarn([string]$Msg) { Write-Host "  ⚠️  $Msg" -ForegroundColor Yellow }
 function Write-NuFail([string]$Msg) { Write-Host "  ❌ $Msg" -ForegroundColor Red }
 function Write-NuDry([string]$Msg) { Write-Host "      [dry-run] $Msg" -ForegroundColor DarkGray }
-function Add-NuResult([string]$Status, [string]$Name, [string]$Detail) {
-  [void]$script:Results.Add([pscustomobject]@{ Status = $Status; Name = $Name; Detail = $Detail })
+# Area: software(설치) / server(서버 실행) / connection(AI 앱 연결) / hardware(보드·배선) - 결과를 영역별로 따로 보여 준다
+function Add-NuResult([string]$Status, [string]$Name, [string]$Detail, [string]$Area = "software") {
+  [void]$script:Results.Add([pscustomobject]@{ Status = $Status; Name = $Name; Detail = $Detail; Area = $Area })
 }
 
 # 외부 프로그램 실행 후 출력 받기 (stderr 포함, 5.1의 NativeCommandError 방지)
@@ -121,15 +146,85 @@ function Get-NuNodeMajor([string]$Exe) {
   return 0
 }
 
-# 저장소 복사 (robocopy, 같은 폴더면 건너뜀)
+# 설치 폴더의 파일 해시 (.git, node_modules, server\dist, 설치 기록 제외) - '사용자가 고친 파일'을 찾는 기준
+function Get-NuFileHashes([string]$Root) {
+  $h = @{}
+  if (-not $Root -or -not (Test-Path -LiteralPath $Root)) { return $h }
+  $base = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
+  $stack = New-Object System.Collections.Stack
+  $stack.Push($base)
+  while ($stack.Count) {
+    $d = $stack.Pop()
+    foreach ($it in @(Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)) {
+      $rel = $it.FullName.Substring($base.Length + 1)
+      if ($it.PSIsContainer) {
+        if ($it.Name -eq ".git" -or $it.Name -eq "node_modules" -or $rel -eq "server\dist") { continue }
+        $stack.Push($it.FullName)
+      } elseif ($rel -ne $StateName) {
+        $h[$rel] = (Get-FileHash -Algorithm SHA256 -LiteralPath $it.FullName).Hash
+      }
+    }
+  }
+  return $h
+}
+
+# 지난 설치 기록 (.nu40-install.json)
+function Read-NuState([string]$Root) {
+  $f = Join-Path $Root $StateName
+  if (-not (Test-Path -LiteralPath $f)) { return $null }
+  try { return (Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json) } catch { return $null }
+}
+
+# 저장소 복사 (robocopy, 같은 폴더면 건너뜀).
+# 다시 설치할 때: 지난 설치 뒤 사용자가 고친 파일·새로 만든 파일은 덮어쓰기 전에 <설치 폴더>.backup-<날짜시간> 으로 백업하고,
+# 새로 만든 파일은 복사가 끝난 뒤 제자리에 되돌려 놓는다.
 function Copy-NuRepo([string]$From, [string]$To, [switch]$KeepNodeModules) {
   $xd = @(".git")
   if ($KeepNodeModules) { $xd += "node_modules" }
-  $robo = @($From, $To, "/MIR", "/XD") + $xd + @("/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS", "/NP")
+  $added = @()
+  if (Test-Path -LiteralPath $To) {
+    $src = Get-NuFileHashes $From
+    $dst = Get-NuFileHashes $To
+    $prev = @{}
+    $st = Read-NuState $To
+    if ($st -and $st.files) { foreach ($p in $st.files.PSObject.Properties) { $prev[$p.Name] = $p.Value } }
+    $save = @()
+    foreach ($rel in $dst.Keys) {
+      $mine = $prev.ContainsKey($rel) -and $prev[$rel] -eq $dst[$rel]   # 지난 설치 그대로 (사용자가 안 고침)
+      if ($src.ContainsKey($rel)) {
+        if ($src[$rel] -ne $dst[$rel] -and -not $mine) { $save += $rel }
+      } elseif (-not $mine) {
+        $save += $rel
+        $added += $rel
+      }
+    }
+    if ($save.Count) {
+      $bk = "$($To.TrimEnd('\')).backup-$Stamp"
+      Write-NuInfo "$(if ($prev.Count) { '사용자가 고쳤거나 새로 만든 파일' } else { '지난 설치 기록이 없어, 새 버전과 다른 파일' }) $($save.Count)개를 먼저 백업합니다 → $bk"
+      foreach ($rel in ($save | Sort-Object | Select-Object -First 8)) { Write-NuInfo "  - $rel" }
+      if ($save.Count -gt 8) { Write-NuInfo "  … 외 $($save.Count - 8)개" }
+      if (-not $DryRun) {
+        foreach ($rel in $save) {
+          $dest = Join-Path $bk $rel
+          New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
+          Copy-Item -LiteralPath (Join-Path $To $rel) -Destination $dest -Force
+        }
+      }
+      $script:BackupDir = $bk
+      $script:BackupCount += $save.Count
+    }
+  }
+  $robo = @($From, $To, "/MIR", "/XD") + $xd + @("/XF", $StateName, "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS", "/NP")
   if ($DryRun) { Write-NuDry "robocopy $($robo -join ' ')"; return }
   $ErrorActionPreference = "Continue"
   & robocopy.exe @robo | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "저장소 복사 실패 (robocopy 코드 $LASTEXITCODE)" }
+  # 사용자가 새로 만든 파일은 제자리로 (백업에도 남아 있음)
+  foreach ($rel in $added) {
+    $dest = Join-Path $To $rel
+    New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:BackupDir $rel) -Destination $dest -Force
+  }
 }
 
 # ------------------------------------------------------------------ 0. 저장소 위치
@@ -165,21 +260,54 @@ function Invoke-NuBootstrap {
   if ($ProjectsDir) { $fwd.ProjectsDir = $ProjectsDir }
   if ($SkipCore) { $fwd.SkipCore = $true }
   if ($NoSmoke) { $fwd.NoSmoke = $true }
+  if ($Latest) { $fwd.Latest = $true }
   $fwd.InstallDir = $target
   & (Join-Path $target "scripts\install.ps1") @fwd
   return $LASTEXITCODE
 }
 
 # ------------------------------------------------------------------ 1. Node.js
+# npm-cli.js 위치: 공식 Windows zip/설치본은 <node 폴더>\node_modules\npm\bin\npm-cli.js
+function Get-NuNpmCli([string]$NodeExe) {
+  $dir = Split-Path $NodeExe -Parent
+  foreach ($c in @((Join-Path $dir "node_modules\npm\bin\npm-cli.js"), (Join-Path (Split-Path $dir -Parent) "lib\node_modules\npm\bin\npm-cli.js"))) {
+    if (Test-Path -LiteralPath $c) { return $c }
+  }
+  return $null
+}
+
+# Node.js 후보 검사: 20 이상 + npm이 실제로 실행되어야 통과
+# (AI 앱에 들어 있는 Node는 npm이 없어 빌드가 실패한다 - 외부 검증 피드백 P0-1)
+function Test-NuNodeCandidate([string]$Exe) {
+  $major = Get-NuNodeMajor $Exe
+  $min = [int]$Versions.node.min_major
+  if ($major -lt $min) { return [pscustomobject]@{ Ok = $false; Exe = $Exe; Why = $(if ($major) { "v$major - $min 미만" } else { "실행 안 됨" }) } }
+  $npmCli = Get-NuNpmCli $Exe
+  if (-not $npmCli) { return [pscustomobject]@{ Ok = $false; Exe = $Exe; Why = "npm 없음" } }
+  $r = Invoke-NuCapture $Exe @($npmCli, "-v")
+  if ($r.Code -ne 0 -or $r.Text -notmatch "(?m)^\s*\d+\.\d+\.\d+\s*$") { return [pscustomobject]@{ Ok = $false; Exe = $Exe; Why = "npm 실행 실패" } }
+  $ver = (Invoke-NuCapture $Exe @("-v")).Text.Trim()
+  $npmVer = ([regex]::Match($r.Text, "\d+\.\d+\.\d+")).Value
+  return [pscustomobject]@{ Ok = $true; Exe = (Resolve-Path -LiteralPath $Exe).Path; Major = $major; Version = $ver; NpmCli = $npmCli; NpmVersion = $npmVer }
+}
+
+# 쓸 수 있는 기존 설치본을 먼저 찾는다 (PATH의 node 전부 → NU40 설치 폴더 → Program Files)
 function Find-NuNode {
-  $cands = @()
-  $cmd = Get-Command node -ErrorAction SilentlyContinue
-  if ($cmd) { $cands += $cmd.Source }
-  $cands += (Join-Path $NodeHome "node.exe")
-  if ($env:ProgramFiles) { $cands += (Join-Path $env:ProgramFiles "nodejs\node.exe") }
+  $cands = New-Object System.Collections.ArrayList
+  if ($env:NU40_NODE) { [void]$cands.Add($env:NU40_NODE) }
+  foreach ($cmd in @(Get-Command node -All -CommandType Application -ErrorAction SilentlyContinue)) { if ($cmd.Source) { [void]$cands.Add($cmd.Source) } }
+  [void]$cands.Add((Join-Path $NodeHome "node.exe"))
+  if ($env:ProgramFiles) { [void]$cands.Add((Join-Path $env:ProgramFiles "nodejs\node.exe")) }
+  $script:NodeRejected = @()
+  $seen = @{}
   foreach ($c in $cands) {
-    $major = Get-NuNodeMajor $c
-    if ($major -ge 20) { return [pscustomobject]@{ Exe = (Resolve-Path -LiteralPath $c).Path; Major = $major } }
+    if (-not $c -or -not (Test-Path -LiteralPath $c)) { continue }
+    $key = (Resolve-Path -LiteralPath $c).Path.ToLower()
+    if ($seen.ContainsKey($key)) { continue }
+    $seen[$key] = $true
+    $t = Test-NuNodeCandidate $c
+    if ($t.Ok) { return $t }
+    $script:NodeRejected += "$c ($($t.Why))"
   }
   return $null
 }
@@ -193,12 +321,18 @@ function Install-NuNode {
     $zip = $f.FullName; $name = $f.Name; $sums = Join-Path $f.DirectoryName "SHASUMS256.txt"
     Write-NuInfo "USB에서 설치: $name"
   } else {
-    Write-NuInfo "nodejs.org에서 최신 LTS 버전을 확인합니다..."
+    $want = if ($Latest) { $null } else { "v" + $Versions.node.version }
+    Write-NuInfo "nodejs.org에서 버전을 확인합니다..."
     $index = Invoke-RestMethod -UseBasicParsing -Uri "https://nodejs.org/dist/index.json"
-    $rel = $index | Where-Object { $_.lts -and ($_.files -contains "win-$arch-zip") } | Select-Object -First 1
-    if (-not $rel) { throw "Node.js LTS 버전을 찾지 못했습니다" }
+    $rel = $null
+    if ($want) {
+      $rel = $index | Where-Object { $_.version -eq $want -and ($_.files -contains "win-$arch-zip") } | Select-Object -First 1
+      if (-not $rel) { Write-NuWarn "검증된 버전 $want 을 찾지 못해 최신 LTS를 받습니다" }
+    }
+    if (-not $rel) { $rel = $index | Where-Object { $_.lts -and ($_.files -contains "win-$arch-zip") } | Select-Object -First 1 }
+    if (-not $rel) { throw "Node.js 버전을 찾지 못했습니다" }
     $v = $rel.version; $name = "node-$v-win-$arch.zip"
-    Write-NuInfo "Node.js $v (LTS) 내려받는 중... (약 35MB)"
+    Write-NuInfo "Node.js $v $(if ($v -eq $want) { '(검증된 버전)' } else { '(최신 LTS)' }) 내려받는 중... (약 35MB)"
     if ($DryRun) { Write-NuDry "다운로드 https://nodejs.org/dist/$v/$name + SHASUMS256.txt, SHA256 확인, $NodeHome 에 풀기"; return (Join-Path $NodeHome "node.exe") }
     $tmp = New-NuTempDir "node"
     $zip = Join-Path $tmp $name; $sums = Join-Path $tmp "SHASUMS256.txt"
@@ -247,10 +381,13 @@ function Install-NuArduinoCli {
     Write-NuInfo "USB에서 설치: $name"
   } else {
     $ver = $null
-    try {
-      $rel = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/arduino/arduino-cli/releases/latest" -Headers @{ "User-Agent" = "nu40-installer" }
-      $ver = $rel.tag_name.TrimStart("v")
-    } catch { Write-NuWarn "GitHub에서 최신 버전을 확인하지 못했습니다 (latest 주소 사용, SHA256 확인 생략)" }
+    if (-not $Latest -and $Versions.arduino_cli.version) { $ver = [string]$Versions.arduino_cli.version }
+    else {
+      try {
+        $rel = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/arduino/arduino-cli/releases/latest" -Headers @{ "User-Agent" = "nu40-installer" }
+        $ver = $rel.tag_name.TrimStart("v")
+      } catch { Write-NuWarn "GitHub에서 최신 버전을 확인하지 못했습니다 (latest 주소 사용, SHA256 확인 생략)" }
+    }
     if ($ver) {
       $name = "arduino-cli_${ver}_Windows_64bit.zip"
       $url = "https://downloads.arduino.cc/arduino-cli/$name"
@@ -340,11 +477,16 @@ function Install-NuCore([string]$Cli) {
   $list = (Invoke-NuCapture $Cli ($cfg + @("core", "list"))).Text
   if ($list -match "(?m)^nucode:nrf52\s+(\S+)") {
     $script:CoreVersion = $Matches[1]
-    Write-NuInfo "보드 패키지 $CoreId $($Matches[1]): 이미 설치됨"
+    Write-NuInfo "보드 패키지 $CoreId $($Matches[1]): 이미 설치됨 (그대로 둠)"
     return
   }
-  Write-NuInfo "보드 패키지 $CoreId 설치 중... (컴파일러 포함 약 300MB, 몇 분 걸립니다)"
-  $code = Invoke-NuRun $Cli ($cfg + @("core", "install", $CoreId))
+  $spec = if ($Latest) { $CoreId } else { "$CoreId@$($Versions.core.version)" }
+  Write-NuInfo "보드 패키지 $spec 설치 중... (컴파일러 포함 약 300MB, 몇 분 걸립니다)"
+  $code = Invoke-NuRun $Cli ($cfg + @("core", "install", $spec))
+  if ($code -ne 0 -and $spec -ne $CoreId) {
+    Write-NuWarn "검증된 버전($spec) 설치 실패 - 최신 버전으로 다시 시도합니다"
+    $code = Invoke-NuRun $Cli ($cfg + @("core", "install", $CoreId))
+  }
   if ($code -ne 0) { throw "보드 패키지 설치 실패 (코드 $code)" }
   if (-not $DryRun) {
     $list = (Invoke-NuCapture $Cli ($cfg + @("core", "list"))).Text
@@ -380,6 +522,7 @@ function Invoke-NuInstall {
 
   $repo = Resolve-NuRepo
   if (-not $repo) { return (Invoke-NuBootstrap) }
+  Write-Host "검증된 버전: Node v$($Versions.node.version) · arduino-cli $($Versions.arduino_cli.version) · $CoreId $($Versions.core.version)$(if ($Latest) { '  (-Latest: 새로 받는 것은 최신 버전)' })"
 
   # USB 묶음 자동 감지: <저장소>\..\offline
   if (-not $Offline) {
@@ -402,29 +545,40 @@ function Invoke-NuInstall {
     if (-not $DryRun) { $root = $target }
   }
   Write-Host "설치 폴더: $root"
+  $prevState = Read-NuState $root
+  if ($prevState) {
+    $prevFail = @($prevState.steps | Where-Object { $_.status -eq "fail" } | ForEach-Object { $_.name })
+    Write-Host "지난 설치: $($prevState.installed_at)$(if ($prevFail.Count) { ' - 실패했던 단계: ' + ($prevFail -join ', ') + ' (이번에 다시 시도)' } else { ' - 모두 성공 (이미 된 단계는 건너뜀)' })"
+  }
 
   # 1. Node.js -----------------------------------------------------------
-  Write-NuStep "Node.js 20 이상 확인"
+  Write-NuStep "Node.js 20 이상 + npm 확인"
   $node = Find-NuNode
+  foreach ($rj in $script:NodeRejected) { Write-NuInfo "쓰지 않음: $rj" }
   if ($node) {
-    $nodeExe = $node.Exe
-    Write-NuOk "Node.js v$($node.Major) 사용: $nodeExe"
+    Write-NuOk "기존 설치본 사용: Node.js $($node.Version) + npm $($node.NpmVersion) ($($node.Exe))"
   } else {
     try {
-      $nodeExe = Install-NuNode
-      $major = Get-NuNodeMajor $nodeExe
-      if (-not $DryRun -and $major -lt 20) { throw "설치한 Node.js를 실행할 수 없습니다: $nodeExe" }
-      Write-NuOk "Node.js 설치 완료: $nodeExe"
+      $exe = Install-NuNode
+      if ($DryRun) {
+        $node = [pscustomobject]@{ Exe = $exe; Version = "(설치 예정)"; NpmCli = (Join-Path (Split-Path $exe -Parent) "node_modules\npm\bin\npm-cli.js"); NpmVersion = "(설치 예정)" }
+      } else {
+        $node = Test-NuNodeCandidate $exe
+        if (-not $node.Ok) { throw "설치한 Node.js를 쓸 수 없습니다: $exe ($($node.Why))" }
+      }
+      Write-NuOk "Node.js 설치 완료: $($node.Version) + npm $($node.NpmVersion) ($($node.Exe))"
     } catch {
       Write-NuFail "Node.js 설치 실패: $($_.Exception.Message)"
-      Add-NuResult "fail" "Node.js" $_.Exception.Message
+      Add-NuResult "fail" "Node.js + npm" $_.Exception.Message
       return 1
     }
   }
+  $nodeExe = $node.Exe
+  $npmCli = $node.NpmCli
   $nodeDir = Split-Path $nodeExe -Parent
   $env:Path = "$nodeDir;$env:Path"   # 이 창에서만 (사용자 PATH는 바꾸지 않음)
-  $nodeVer = if (Test-Path $nodeExe) { (Invoke-NuCapture $nodeExe @("-v")).Text } else { "(설치 예정)" }
-  Add-NuResult "ok" "Node.js $nodeVer" $nodeExe
+  $nodeNote = if ($DryRun -or $node.Version -eq "v$($Versions.node.version)") { "" } else { " · 검증 버전 v$($Versions.node.version)과 다르지만 20 이상이라 그대로 사용" }
+  Add-NuResult "ok" "Node.js $($node.Version) + npm $($node.NpmVersion)" "$nodeExe$nodeNote"
 
   # 2. arduino-cli ---------------------------------------------------------
   Write-NuStep "arduino-cli 확인"
@@ -445,9 +599,12 @@ function Invoke-NuInstall {
       Add-NuResult "fail" "arduino-cli" $_.Exception.Message
     }
   }
+  $cliVer = $null
   if ($cliPath) {
     $cliVer = if (Test-Path $cliPath) { ((Invoke-NuCapture $cliPath @("version")).Text -replace "(?s).*Version:\s*(\S+).*", '$1') } else { "(설치 예정)" }
-    Add-NuResult "ok" "arduino-cli $cliVer" $cliPath
+    $okVers = @([string]$Versions.arduino_cli.version) + @($Versions.arduino_cli.also_verified)
+    $cliNote = if ($DryRun -or ($okVers -contains $cliVer)) { "" } else { " · 검증 버전 $($Versions.arduino_cli.version)과 다름 (기존 설치본 그대로 사용)" }
+    Add-NuResult "ok" "arduino-cli $cliVer" "$cliPath$cliNote"
   }
 
   # 3. 보드 패키지 ---------------------------------------------------------
@@ -461,7 +618,8 @@ function Invoke-NuInstall {
       Install-NuCore $cliPath
       $v = if ($script:CoreVersion) { $script:CoreVersion } else { "(설치 예정)" }
       Write-NuOk "보드 패키지 준비: $CoreId $v"
-      Add-NuResult "ok" "보드 패키지 $CoreId $v" "FQBN nucode:nrf52:nu40dk"
+      $coreNote = if (-not $script:CoreVersion -or $script:CoreVersion -eq $Versions.core.version) { "" } else { " · 검증 버전 $($Versions.core.version)과 다름 (그대로 둠. 맞추려면: arduino-cli core install $CoreId@$($Versions.core.version))" }
+      Add-NuResult "ok" "보드 패키지 $CoreId $v" "FQBN nucode:nrf52:nu40dk$coreNote"
     } catch {
       Write-NuFail "$($_.Exception.Message)"
       Add-NuResult "fail" "보드 패키지" $_.Exception.Message
@@ -472,8 +630,7 @@ function Invoke-NuInstall {
   Write-NuStep "MCP 서버 설치·빌드 (server\)"
   $serverDir = Join-Path $root "server"
   $entry = Join-Path $serverDir "dist\index.js"
-  $npm = Join-Path $nodeDir "npm.cmd"
-  if (-not (Test-Path $npm)) { $c = Get-Command npm.cmd -ErrorAction SilentlyContinue; if ($c) { $npm = $c.Source } }
+  # npm은 확인을 통과한 Node와 같은 폴더의 npm-cli.js로 실행 (PATH의 다른 npm.cmd를 쓰지 않음)
   try {
     $sdk = Join-Path $serverDir "node_modules\@modelcontextprotocol\sdk\package.json"
     $lock = Join-Path $serverDir "package-lock.json"
@@ -487,17 +644,17 @@ function Invoke-NuInstall {
       Push-Location $serverDir
       try {
         $offArgs = if ($Offline) { @("--offline") } else { @() }
-        $code = Invoke-NuRun $npm (@($sub, "--no-audit", "--no-fund") + $offArgs)
+        $code = Invoke-NuRun $nodeExe (@($npmCli, $sub, "--no-audit", "--no-fund") + $offArgs) "npm: "
         if ($code -ne 0 -and $sub -eq "ci") {
           Write-NuWarn "npm ci 실패 - npm install로 다시 시도합니다"
-          $code = Invoke-NuRun $npm (@("install", "--no-audit", "--no-fund") + $offArgs)
+          $code = Invoke-NuRun $nodeExe (@($npmCli, "install", "--no-audit", "--no-fund") + $offArgs) "npm: "
         }
       } finally { Pop-Location }
       if ($code -ne 0) { throw "npm 패키지 설치 실패 (코드 $code)" }
     }
     if (Test-Path (Join-Path $serverDir "node_modules\typescript")) {
       Push-Location $serverDir
-      try { $code = Invoke-NuRun $npm @("run", "build") } finally { Pop-Location }
+      try { $code = Invoke-NuRun $nodeExe @($npmCli, "run", "build") "npm: " } finally { Pop-Location }
       if ($code -ne 0) { throw "빌드 실패 (npm run build 코드 $code)" }
     } elseif (Test-Path $entry) {
       Write-NuInfo "TypeScript가 없어 미리 빌드된 dist를 사용합니다"
@@ -518,7 +675,7 @@ function Invoke-NuInstall {
   Add-NuResult "ok" "프로젝트 폴더" $proj
 
   # 6. AI 도구 등록 --------------------------------------------------------
-  Write-NuStep "AI 도구에 nu40 서버 등록"
+  Write-NuStep "AI 도구 설정에 nu40 서버 등록"
   $reg = Join-Path $root "scripts\register-clients.mjs"
   $spec = $Clients
   if (-not $spec -and -not $DryRun -and (Test-Path $nodeExe)) {
@@ -539,15 +696,19 @@ function Invoke-NuInstall {
     & $nodeExe @regArgs | Out-Host
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
-    if ($code -eq 0) { Add-NuResult "ok" "AI 도구 등록" "AI 도구를 껐다 켜면 nu40이 보입니다" }
-    else { Add-NuResult "warn" "AI 도구 등록" "일부 도구는 수동 설정 필요 → docs\client-setup.md" }
+    if ($spec -eq "none") { Add-NuResult "skip" "AI 앱 설정 등록" "건너뜀 (-Clients none)" "connection" }
+    elseif ($code -eq 0) { Add-NuResult "ok" "AI 앱 설정 등록" "설정 파일에 nu40을 적었습니다 (앱을 다시 시작해야 적용)" "connection" }
+    else { Add-NuResult "warn" "AI 앱 설정 등록" "일부 도구는 수동 설정 필요 → docs\client-setup.md" "connection" }
   } else {
     Write-NuDry "node register-clients.mjs $($regArgs[1..($regArgs.Count-1)] -join ' ')"
-    Add-NuResult "ok" "AI 도구 등록" "(설치 예정)"
+    Add-NuResult "ok" "AI 앱 설정 등록" "(설치 예정)" "connection"
+  }
+  if ($spec -ne "none") {
+    Add-NuResult "info" "AI 앱 → nu40 실제 도구 호출" "미검증 - AI 앱을 완전히 종료했다가 다시 켜고 `"nu40 doctor 실행해줘`" → doctor의 '2. AI 앱 연결'이 ✅면 연결 완료 (상태 보기: node scripts\register-clients.mjs --status)" "connection"
   }
 
   # 7. 연결 점검 -----------------------------------------------------------
-  Write-NuStep "연결 점검 (읽기 전용)"
+  Write-NuStep "서버 실행·도구 호출 점검 (읽기 전용)"
   $smoke = Join-Path $serverDir "test\smoke-client.mjs"
   if ($NoSmoke) { Write-NuWarn "-NoSmoke: 건너뜀"; Add-NuResult "skip" "연결 점검" "-NoSmoke" }
   elseif ((Test-Path $nodeExe) -and (Test-Path $entry) -and (Test-Path $smoke)) {
@@ -555,10 +716,30 @@ function Invoke-NuInstall {
     & $nodeExe $smoke "--quiet" | Out-Host
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
-    if ($code -eq 0) { Add-NuResult "ok" "MCP 연결 점검 통과" "" } else { Add-NuResult "fail" "MCP 연결 점검" "node server\test\smoke-client.mjs 결과를 확인하세요" }
+    if ($code -eq 0) { Add-NuResult "ok" "서버 실행·도구 호출 점검 통과" "설치 프로그램의 시험 클라이언트(nu40-smoke)로 확인 - AI 앱 연결과는 별개" "server" }
+    else { Add-NuResult "fail" "서버 실행·도구 호출 점검" "node server\test\smoke-client.mjs 결과를 확인하세요" "server" }
   } else {
     if ($DryRun) { Write-NuDry "node server\test\smoke-client.mjs --quiet" } else { Write-NuWarn "서버 또는 점검 파일이 없어 건너뜀" }
-    Add-NuResult ($(if ($DryRun) { "ok" } else { "warn" })) "MCP 연결 점검" "(건너뜀)"
+    Add-NuResult ($(if ($DryRun) { "ok" } else { "warn" })) "서버 실행·도구 호출 점검" "(건너뜀)" "server"
+  }
+  Add-NuResult "info" "보드·센서·배선" "설치 단계에서는 확인하지 않음 → AI 앱에서 doctor(보드 연결), 배선은 사진·serial_read로 확인" "hardware"
+
+  # 설치 기록: 다음 실행 때 '이미 된 단계'와 '사용자가 고친 파일'을 판단하는 기준
+  if (-not $DryRun) {
+    try {
+      $state = [ordered]@{
+        installed_at = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+        verified_versions = [ordered]@{ node = $Versions.node.version; arduino_cli = $Versions.arduino_cli.version; core = $Versions.core.version }
+        latest_mode = [bool]$Latest
+        node = [ordered]@{ exe = $nodeExe; version = $node.Version; npm = $node.NpmVersion }
+        arduino_cli = [ordered]@{ path = $cliPath; version = $cliVer }
+        core = $script:CoreVersion
+        steps = @($script:Results | ForEach-Object { [ordered]@{ area = $_.Area; status = $_.Status; name = $_.Name; detail = $_.Detail } })
+        backup = $script:BackupDir
+        files = (Get-NuFileHashes $root)
+      }
+      [IO.File]::WriteAllText((Join-Path $root $StateName), ($state | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
+    } catch { Write-NuWarn "설치 기록($StateName)을 쓰지 못했습니다: $($_.Exception.Message)" }
   }
 
   # 결과 -------------------------------------------------------------------
@@ -567,12 +748,23 @@ function Invoke-NuInstall {
   Write-Host "  NU40 MCP 설치 결과$(if ($DryRun) { ' (dry-run)' })" -ForegroundColor Cyan
   Write-Host "==============================================" -ForegroundColor Cyan
   $fail = 0
-  foreach ($r in $script:Results) {
-    $icon = @{ ok = "✅"; warn = "⚠️ "; fail = "❌"; skip = "➖" }[$r.Status]
-    $color = @{ ok = "Green"; warn = "Yellow"; fail = "Red"; skip = "DarkGray" }[$r.Status]
-    Write-Host ("{0} {1}" -f $icon, $r.Name) -ForegroundColor $color
-    if ($r.Detail) { Write-Host "     $($r.Detail)" -ForegroundColor DarkGray }
-    if ($r.Status -eq "fail") { $fail++ }
+  $areas = [ordered]@{ software = "소프트웨어 (설치)"; server = "서버 실행"; connection = "AI 앱 연결"; hardware = "하드웨어 (보드·배선)" }
+  foreach ($a in $areas.Keys) {
+    $rs = @($script:Results | Where-Object { $_.Area -eq $a })
+    if (-not $rs.Count) { continue }
+    Write-Host $areas[$a] -ForegroundColor Cyan
+    foreach ($r in $rs) {
+      $icon = @{ ok = "✅"; warn = "⚠️ "; fail = "❌"; skip = "➖"; info = "⚪" }[$r.Status]
+      $color = @{ ok = "Green"; warn = "Yellow"; fail = "Red"; skip = "DarkGray"; info = "Gray" }[$r.Status]
+      Write-Host ("  {0} {1}" -f $icon, $r.Name) -ForegroundColor $color
+      if ($r.Detail) { Write-Host "       $($r.Detail)" -ForegroundColor DarkGray }
+      if ($r.Status -eq "fail") { $fail++ }
+    }
+  }
+  if ($script:BackupDir) {
+    Write-Host ""
+    Write-Host "백업: 설치 폴더에서 사용자가 고쳤거나 만든 파일 $($script:BackupCount)개 → $($script:BackupDir)" -ForegroundColor Yellow
+    Write-Host "  되돌리기: robocopy `"$($script:BackupDir)`" `"$root`" /E" -ForegroundColor Yellow
   }
   Write-Host ""
   Write-Host "Claude Code를 쓴다면 (터미널):"
@@ -580,6 +772,7 @@ function Invoke-NuInstall {
   Write-Host ""
   if ($fail -eq 0) {
     Write-Host "다음 단계: AI 도구를 완전히 껐다 켜고, 이렇게 말해 보세요 →  `"NU40 doctor 실행해줘`"" -ForegroundColor Green
+    Write-Host "  doctor 결과의 '2. AI 앱 연결'이 ✅여야 연결 완료입니다 (설정 등록만으로는 연결 확인이 아닙니다)." -ForegroundColor Green
     Write-Host "학생 가이드: docs\student-guide.md" -ForegroundColor Green
   } else {
     Write-Host "실패한 항목이 있습니다. 위 메시지를 확인하고 다시 실행하세요 (다시 실행해도 안전합니다)." -ForegroundColor Yellow

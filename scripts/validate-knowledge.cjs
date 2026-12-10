@@ -11,10 +11,13 @@ const W = (m) => warns.push(m);
 
 const pinmap = JSON.parse(fs.readFileSync(path.join(K, "board", "pinmap.json"), "utf8"));
 const pinByNum = new Map(pinmap.pins.filter((p) => p.arduino_pin !== null).map((p) => [p.arduino_pin, p]));
+// 보드에 늘 붙어 있는 I2C 장치 (충전 IC 0x6A 등)
+const onboardI2c = new Map(((pinmap.buses && pinmap.buses.i2c) || []).flatMap((b) => (b.devices || []).map((d) => [d.address.toUpperCase().replace("0X", "0x"), d.name])));
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const CATS = ["environment", "light", "sound", "motion", "distance", "input", "output", "display", "actuator", "communication", "power", "other"];
 const IFS = ["digital-in", "digital-out", "pwm", "analog", "i2c", "spi", "uart", "onewire", "single-wire", "ir", "pulse", "quadrature"];
-const ROLES = ["vcc", "gnd", "signal", "sda", "scl", "mosi", "miso", "sck", "cs", "tx", "rx", "analog", "digital", "trig", "echo", "other"];
+const ROLES = ["vcc", "gnd", "signal", "sda", "scl", "mosi", "miso", "sck", "cs", "tx", "rx", "analog", "digital", "trig", "echo", "other", "nc"];
 const POWER = ["3V3", "GND", "VBUS", "VIN"];
 
 let libs = [];
@@ -93,7 +96,31 @@ for (const f of fs.readdirSync(catDir)) {
   if (e.snippet && /LED_BUILTIN,\s*HIGH\);\s*\/\/[^\n]*켜/.test(e.snippet)) P("snippet 이 온보드 LED 를 HIGH 로 켬");
   if (!Array.isArray(e.cautions) || !e.cautions.length) P("cautions 없음");
   if (!e.verified || typeof e.verified.compile !== "boolean" || typeof e.verified.hardware !== "boolean") P("verified 잘못됨");
-  else if (e.verified.compile) stats.compileOk++; else stats.compileFail.push(id);
+  else {
+    if (e.verified.compile) stats.compileOk++; else stats.compileFail.push(id);
+    // 검증 근거: 날짜·방법 (피드백 8)
+    const v = e.verified;
+    if (v.compile && (!v.compile_method || !DATE.test(v.compile_date || "") || !v.core || !v.fqbn)) P("verified.compile=true 인데 compile_method/compile_date/core/fqbn 없음");
+    if (v.hardware_date !== undefined && v.hardware_date !== null && !DATE.test(v.hardware_date)) P("verified.hardware_date 형식(YYYY-MM-DD)");
+    if (v.hardware && !v.hardware_date) P("verified.hardware=true 인데 hardware_date 없음");
+  }
+  if (e.boards !== undefined && (!Array.isArray(e.boards) || !e.boards.every((b) => typeof b === "string" && b))) P("boards 형식");
+  if (e.conflicts !== undefined && (!Array.isArray(e.conflicts) || !e.conflicts.every((c) => typeof c === "string" && c))) P("conflicts 형식");
+  if (e.source !== undefined && (!Array.isArray(e.source) || !e.source.every((s) => (typeof s === "string" && s) || (s && typeof s.title === "string" && s.title)))) P("source 형식 (문자열 또는 {title, url?, section?})");
+  if (e.qwiic_power_pin !== undefined && !mpRole.has(e.qwiic_power_pin)) P(`qwiic_power_pin '${e.qwiic_power_pin}' 이 module_pins 에 없음`);
+  // I2C 주소 선택 핀: 배선 결과 주소가 보드 장치와 겹치면 안 됨 (예: NU-IMU SDO 선 누락 → 0x6A = 충전 IC)
+  const sel = e.i2c_address_select;
+  if (sel) {
+    if (!mpRole.has(sel.pin)) P(`i2c_address_select.pin '${sel.pin}' 이 module_pins 에 없음`);
+    for (const k of ["high", "low", "default"]) if (!/^0x[0-9A-F]{2}$/.test(sel[k] || "")) P(`i2c_address_select.${k} 형식: ${sel[k]}`);
+    if (sel.default !== sel.high && sel.default !== sel.low) P("i2c_address_select.default 는 high 나 low 중 하나");
+    for (const k of ["high", "low"]) if (!(e.i2c_addresses || []).includes(sel[k])) P(`i2c_address_select.${k}(${sel[k]}) 이 i2c_addresses 에 없음`);
+    const w = (e.default_wiring || []).find((x) => x.module_pin === sel.pin);
+    const addr = !w ? sel.default : w.board === "GND" ? sel.low : w.board === "3V3" ? sel.high : sel.default;
+    if (onboardI2c.has(addr)) P(`기본 배선의 I2C 주소 ${addr} 가 보드 장치(${onboardI2c.get(addr)})와 겹침 → ${sel.pin} 배선을 바꾸세요`);
+  } else if ((e.i2c_addresses || []).length && onboardI2c.has(e.i2c_addresses[0])) {
+    W(`${id}: 기본 I2C 주소 ${e.i2c_addresses[0]} 가 보드 장치(${onboardI2c.get(e.i2c_addresses[0])})와 겹침 — i2c_address_select 나 cautions 로 안내 필요`);
+  }
   if (e.needs_level_shift) stats.levelShift.push(id);
   if (e.kits && e.kits.includes("keyes-37") && !e.uno_conversion) P("KY 모듈인데 uno_conversion 없음");
 }
@@ -118,6 +145,31 @@ for (const d of exNames) {
   if (!ino.includes("Adafruit_TinyUSB.h")) E(`example ${d}: Adafruit_TinyUSB.h 없음`);
   if (/LED_STATE_ON\)/.test(ino)) E(`example ${d}: LED_STATE_ON 사용`);
   if (!m.verified.compile) W(`example ${d}: compile=false`);
+}
+
+// 공식 문서와 다른 항목 (근거·검증 날짜)
+{
+  const f = path.join(K, "board", "discrepancies.json");
+  if (!fs.existsSync(f)) E("board/discrepancies.json 없음");
+  else {
+    try {
+      const d = JSON.parse(fs.readFileSync(f, "utf8"));
+      const seen = new Set();
+      for (const it of d.items || []) {
+        const P = (m) => E(`discrepancies ${it.id}: ${m}`);
+        if (seen.has(it.id)) P("id 중복");
+        seen.add(it.id);
+        for (const k of ["id", "topic", "official_says", "actual"]) if (typeof it[k] !== "string" || !it[k]) P(`${k} 없음`);
+        if (!Array.isArray(it.evidence) || !it.evidence.length || !it.evidence.every((e) => e && e.title)) P("evidence 없음");
+        if (!it.verified || !it.verified.method || !DATE.test(it.verified.date || "")) P("verified.method/date 없음");
+        if (!Array.isArray(it.affects) || !it.affects.length) P("affects 없음");
+      }
+      for (const must of ["led-polarity", "tinyusb-include", "vbat-pin", "imu-address"]) if (!seen.has(must)) E(`discrepancies: '${must}' 항목 없음`);
+      console.log("discrepancies:", seen.size);
+    } catch (x) {
+      E("discrepancies.json 파싱 실패: " + x.message);
+    }
+  }
 }
 
 // 공용 json

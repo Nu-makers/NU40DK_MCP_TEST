@@ -60,6 +60,26 @@ export function pinmap(): PinmapFile {
   return readCached(f, (t) => JSON.parse(t) as PinmapFile);
 }
 
+/* ---------------- 공식 문서와 다른 항목 ---------------- */
+
+export interface DiscrepancyItem {
+  id: string;
+  topic: string;
+  official_says: string;
+  actual: string;
+  evidence: { title: string; section?: string; url?: string }[];
+  verified: { method: string; date: string; board: string | null };
+  affects: string[];
+  mcp_handling?: string;
+}
+
+/** knowledge/board/discrepancies.json (없으면 빈 목록) */
+export function discrepancies(): { version: string; about: string; items: DiscrepancyItem[] } {
+  const f = path.join(knowledgeDir(), "board", "discrepancies.json");
+  if (!fs.existsSync(f)) return { version: "", about: "", items: [] };
+  return readCached(f, (t) => JSON.parse(t));
+}
+
 function norm(s: string): string {
   return s.trim().toUpperCase().replace(/\s+/g, "").replace(/^D(?=\d+$)/, "");
 }

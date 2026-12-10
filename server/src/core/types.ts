@@ -77,7 +77,7 @@ export interface PinmapFile {
   headers: HeaderLayout[];
   pins: BoardPin[];
   buses: {
-    i2c: { sda: number; scl: number; wire: string; qwiic: boolean; notes?: string }[];
+    i2c: { sda: number; scl: number; wire: string; qwiic: boolean; notes?: string; /** 보드에 늘 붙어 있는 I2C 장치 (예: 충전 IC 0x6A) */ devices?: { address: string; name: string }[] }[];
     spi: { mosi: number; miso: number; sck: number; ss: number; notes?: string }[];
     uart: { rx: number; tx: number; serial: string; notes?: string }[];
   };
@@ -135,6 +135,18 @@ export interface SensorEntry {
   needs_level_shift: boolean;
   /** 모듈에 Qwiic(STEMMA QT) 커넥터가 있음 → sensor_guide가 Qwiic 케이블 연결을 먼저 안내 */
   qwiic?: boolean;
+  /** Qwiic 케이블의 전원(빨간 선)이 들어가는 모듈 핀 이름 (예: NU-IMU는 VCC가 아니라 '3.3V') */
+  qwiic_power_pin?: string;
+  /** I2C 주소를 정하는 핀 (예: NU-IMU SDO: HIGH=0x6B, LOW·연결 안 함=0x6A) */
+  i2c_address_select?: {
+    pin: string;
+    high: string;
+    low: string;
+    /** 그 핀을 연결하지 않았을 때 주소 */
+    default: string;
+    /** 납땜 점퍼 등 다른 방법 (예: 'SB1 솔더 브리지 연결 = 0x6B') */
+    alt?: string;
+  };
   module_pins: SensorModulePin[];
   /** NU40DK 기본 추천 배선 */
   default_wiring: SensorWiring[];
@@ -157,13 +169,26 @@ export interface SensorEntry {
   beginner_tip: string;
   /** 응용 아이디어 */
   ideas?: string[];
-  /** 검증 상태 */
+  /** 검증 상태 (근거·날짜·버전) */
   verified: {
     compile: boolean;
     hardware: boolean;
     note?: string;
+    /** 무엇으로 컴파일했나 (예: '예제 imu', 'snippet') */
+    compile_method?: string;
+    compile_date?: string; // YYYY-MM-DD
+    hardware_date?: string | null;
+    /** 실배선 확인에 쓴 보드 리비전 (예: 'NU40-DK-Basic-V2') */
+    hardware_board?: string | null;
+    core?: string; // 예: 'nucode:nrf52 1.0.2'
+    fqbn?: string;
   };
-  source?: string[];
+  /** 지원 보드 버전 (헤더 배치 기준) */
+  boards?: string[];
+  /** 알려진 제약·충돌 (보드 장치·다른 센서와의 주소 충돌 등) */
+  conflicts?: string[];
+  /** 출처: 문자열 또는 {제목, 주소, 절} */
+  source?: (string | { title: string; url?: string; section?: string })[];
 }
 
 /** 시각화용 배선 계획: render_wiring 도구의 입력 */
@@ -174,6 +199,12 @@ export interface WiringPlan {
     label: string; // 표시 이름
     pins: string[]; // 모듈 핀 이름 순서 (그림에 위→아래로 그림)
     color?: string;
+    /** 센서 카탈로그 id (sensor_guide가 채움) → 핀 역할·I2C 주소를 카탈로그에서 가져옴 */
+    sensor?: string;
+    /** 모듈 핀 → 역할 (vcc, gnd, sda, scl, signal, analog, other, nc …). 이름 추측보다 우선 */
+    roles?: Record<string, string>;
+    /** 실제로 설정한 I2C 주소 (예: SB1 납땜으로 '0x6B') */
+    i2c_address?: string;
   }[];
   connections: {
     module: string; // modules[].id

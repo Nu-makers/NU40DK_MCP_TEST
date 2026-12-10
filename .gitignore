@@ -41,3 +41,6 @@ desktop.ini
 /기존 프롬프트 참고용.md
 # 공식 보드 그림 원본(AVIF) — 같은 그림이 knowledge/board/pinout.png 에 있음
 /NU40DK_image.avif
+
+# 설치 기록 (install.ps1)
+.nu40-install.json

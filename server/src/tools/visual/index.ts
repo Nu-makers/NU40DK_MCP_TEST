@@ -9,12 +9,12 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { pinmap, resolvePin } from "../../core/knowledge.js";
+import { pinmap, resolvePin, sensorById } from "../../core/knowledge.js";
 import { ensureDir, isInside, projectsDir, safeSketchName } from "../../core/paths.js";
 import { fail, LOCAL_WRITE, mdTable } from "../../core/util.js";
 import type { BoardPin, PinmapFile, ToolTextResult, WiringPlan } from "../../core/types.js";
 import { FILTERS, FUNC_KO, STATUS_KO, friendlyName, pinPositions, renderPinoutSvg, type FilterKey } from "../../render/board.js";
-import { findUnknownRefs, renderWiring } from "../../render/wiring.js";
+import { findUnknownRefs, renderWiring, STATIC_NOTE, type ModuleProfile } from "../../render/wiring.js";
 import { pinoutHtml, wiringHtml } from "../../render/html.js";
 import { svgToPng } from "../../render/png.js";
 import { marksForPins, renderOfficialSvg, type OfficialMark } from "../../render/official.js";
@@ -185,7 +185,29 @@ const moduleSchema = z.object({
   label: z.string().min(1).max(40).describe("그림에 보일 이름 (예: DHT11 온습도 센서)"),
   pins: z.array(z.string().min(1).max(16)).min(1).max(24).describe("모듈에 인쇄된 핀 이름을 실제 순서대로 (예: [\"VCC\",\"DATA\",\"GND\"])"),
   color: z.string().max(20).optional().describe("모듈 상자 색 (#rrggbb 또는 red/파랑 등, 생략 가능)"),
+  sensor: z.string().max(40).optional().describe("센서 카탈로그 id (sensor_guide가 준 JSON 그대로). 있으면 핀 역할·I2C 주소를 카탈로그에서 가져와 검사해요"),
+  roles: z
+    .record(z.string().max(16), z.string().max(16))
+    .optional()
+    .describe("모듈 핀 → 역할 (vcc, gnd, sda, scl, signal, analog, other, nc). 'G'처럼 이름만으로 헷갈리는 핀은 역할을 적어 주세요 (sensor_guide JSON에 들어 있음)"),
+  i2c_address: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{1,2}$/)
+    .optional()
+    .describe("실제로 설정한 I2C 주소 (예: NU-IMU의 SB1을 납땜해 '0x6B'). 주소 선택선 없이 납땜으로 바꿨을 때만"),
 });
+
+/** 카탈로그 센서 → 배선 검사용 정보 */
+function moduleProfile(m: { id: string; sensor?: string }): ModuleProfile | undefined {
+  const e = (m.sensor && sensorById(m.sensor)) || sensorById(m.id);
+  if (!e) return undefined;
+  return {
+    roles: Object.fromEntries((e.module_pins ?? []).map((p) => [p.name, p.role])),
+    i2cAddresses: e.i2c_addresses,
+    addressSelect: e.i2c_address_select,
+    qwiicPowerPin: e.qwiic_power_pin,
+  };
+}
 
 const connectionSchema = z.object({
   module: z.string().min(1).max(40).describe("modules[].id"),
@@ -328,7 +350,7 @@ export function registerVisualTools(server: McpServer): void {
           });
           return fail([`보드 핀 이름을 찾을 수 없어 배선도를 만들지 않았어요:`, ...lines, "", `쓸 수 있는 표기: ${PIN_EXAMPLES}`, "핀 목록은 get_pin_info / find_pins 또는 render_pinout으로 확인하세요."].join("\n"));
         }
-        const r = renderWiring(plan, pm, resolvePin);
+        const r = renderWiring(plan, pm, resolvePin, moduleProfile);
         const official =
           args.board_image === false
             ? null
@@ -357,6 +379,8 @@ export function registerVisualTools(server: McpServer): void {
         if (r.warnings.length) {
           parts.push("", "**확인할 점**", ...r.warnings.map((w) => `- ${icon[w.level]} ${w.text}`));
         }
+        if (r.i2c.length) parts.push("", `**I2C 주소** (코드에서 이 주소로 여세요): ${r.i2c.map((d) => `${d.label} ${d.address ?? "?"}${d.onboard ? "" : ` — ${d.how}`}`).join(" · ")}`);
+        parts.push("", `ℹ️ ${STATIC_NOTE}.`);
         parts.push(
           "",
           errors

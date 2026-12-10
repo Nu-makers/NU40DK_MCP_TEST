@@ -1,0 +1,19 @@
+{
+  "about": "설치 프로그램이 기본으로 설치하는 '검증된 버전'. 이 조합으로 예제 컴파일·서버 테스트를 확인했다. -Latest(설치 스크립트 --latest)를 주면 최신 버전을 받는다. 이미 설치된 프로그램은 다시 설치하지 않고, 버전이 다르면 결과에 알려 준다.",
+  "verified_on": "2026-12-10",
+  "node": {
+    "version": "26.14.0",
+    "min_major": 20,
+    "note": "Node.js 20 이상이고 npm이 함께 있는 설치본이면 그대로 쓴다 (AI 앱에 들어 있는 npm 없는 Node는 쓰지 않음)"
+  },
+  "arduino_cli": {
+    "version": "1.6.0",
+    "also_verified": ["1.5.1"],
+    "note": "Arduino IDE 2.x 내장본이 있으면 그것을 쓴다"
+  },
+  "core": {
+    "id": "nucode:nrf52",
+    "version": "1.0.2",
+    "fqbn": "nucode:nrf52:nu40dk"
+  }
+}
